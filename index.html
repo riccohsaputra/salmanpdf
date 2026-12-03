@@ -134,7 +134,11 @@
   .opt-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
   .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}
   .field label{font-size:13px;font-weight:600;color:var(--ink-2)}
-  .field input[type="text"],.field input[type="number"],.field select{border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:15px;background:var(--surface);color:var(--ink);min-height:42px;width:100%}
+  .field input[type="text"],.field input[type="number"],.field input[type="password"],.field select{border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:15px;background:var(--surface);color:var(--ink);min-height:42px;width:100%}
+  .check-row{display:flex;align-items:flex-start;gap:10px;margin-top:12px;cursor:pointer}
+  .check-row input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin:1px 0 0;accent-color:var(--red);flex:none;cursor:pointer}
+  .check-row span{font-size:14px;font-weight:600;color:var(--ink-2);line-height:1.45}
+  .check-row small{display:block;font-size:12.5px;font-weight:400;color:var(--ink-3);margin-top:2px;line-height:1.5}
   .field input[type="range"]{width:100%;accent-color:var(--red);min-height:42px}
   .hint{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin-top:8px}
   .radio-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -395,7 +399,9 @@ var ICONS = {
   crop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>',
   rotate: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
   droplet: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6.5 6.8 6.5 11.2A6.5 6.5 0 0 1 12 20.7a6.5 6.5 0 0 1-6.5-6.5C5.5 9.8 12 3 12 3z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2 2.7"/></svg>',
-  code: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>'
+  code: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>',
+  lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="#fff" stroke="none"/></svg>',
+  unlock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.6"/><circle cx="12" cy="16" r="1.4" fill="#fff" stroke="none"/></svg>'
 };
 
 var TOOLS = [
@@ -431,6 +437,14 @@ var TOOLS = [
     title:"Watermark PDF", desc:"Tempel tulisan watermark ke semua halaman PDF, misalnya DRAFT, RAHASIA, atau nama instansi. Watermark ini berupa teks yang digambar di halaman — cukup untuk penanda sehari-hari, tapi bisa dihapus dengan editor PDF, jadi jangan andalkan untuk pengamanan dokumen rahasia.",
     cardDesc:"Tambahkan tulisan watermark seperti DRAFT atau RAHASIA ke halaman PDF.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tambahkan Watermark", options:"watermarkpdf" },
+  { id:"protect-pdf", cat:"atur", catLabel:"Atur PDF", color:"#922B21", icon:"lock",
+    title:"Protect PDF", desc:"Lindungi PDF dengan password memakai enkripsi AES-256 asli (mesin qpdf). File hasil hanya bisa dibuka dengan password yang kamu pasang di sini. Simpan passwordnya baik-baik: kalau lupa, file tidak bisa dibuka siapa pun \u2014 termasuk oleh kami, karena semua proses berjalan di browser ini dan passwordmu tidak pernah dikirim ke mana pun.",
+    cardDesc:"Kunci PDF dengan password \u2014 enkripsi AES-256.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Kunci PDF", options:"protectpdf" },
+  { id:"unlock-pdf", cat:"atur", catLabel:"Atur PDF", color:"#1E8449", icon:"unlock",
+    title:"Unlock PDF", desc:"Hapus proteksi dari PDF: masukkan password yang benar untuk melepas kunci buka, atau kosongkan password bila file hanya kena kunci pemilik (bisa dibuka tapi tidak bisa dicetak/disalin). Ini BUKAN alat bobol password \u2014 password yang tidak diketahui tidak bisa ditebak oleh tool ini. Struktur dan teks dokumen dipertahankan utuh oleh mesin qpdf.",
+    cardDesc:"Lepas password dan proteksi dari PDF milikmu sendiri.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Buka Proteksi", options:"unlockpdf" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
     title:"PDF ke JPG / PNG", desc:"Ubah setiap halaman PDF menjadi gambar. Banyak halaman akan dibungkus dalam satu file ZIP.",
     cardDesc:"Setiap halaman PDF jadi gambar JPG atau PNG berkualitas tinggi.",
@@ -785,6 +799,43 @@ function buildOptions(tool){
     wirePills(box.querySelector("#optHtmlPaper"));
     wirePills(box.querySelector("#optHtmlOrient"));
     wireHtmlOptions(box);
+  } else if (tool.options === "protectpdf"){
+    box.innerHTML =
+      '<h3>Password &amp; izin</h3>' +
+      '<div class="opt-row">' +
+      '<div class="field"><label for="optProtectPw1">Password untuk membuka PDF</label>' +
+      '<input type="password" id="optProtectPw1" autocomplete="new-password" placeholder="Ketik password baru" /></div>' +
+      '<div class="field"><label for="optProtectPw2">Ulangi password</label>' +
+      '<input type="password" id="optProtectPw2" autocomplete="new-password" placeholder="Ketik ulang password yang sama" /></div></div>' +
+      '<label class="check-row" for="optProtectShow"><input type="checkbox" id="optProtectShow" /><span>Tampilkan password</span></label>' +
+      '<h3 style="margin-top:20px">Izin untuk pembaca</h3>' +
+      '<label class="check-row" for="optProtectPrint"><input type="checkbox" id="optProtectPrint" checked /><span>Izinkan mencetak<small>Kalau dimatikan, tombol cetak di pembaca PDF akan dikunci oleh kunci pemilik.</small></span></label>' +
+      '<label class="check-row" for="optProtectCopy"><input type="checkbox" id="optProtectCopy" checked /><span>Izinkan menyalin teks &amp; gambar<small>Kalau dimatikan, teks dan gambar tidak bisa disalin, diubah, atau diberi anotasi.</small></span></label>' +
+      '<p class="hint">Izin yang dimatikan ditegakkan oleh kunci pemilik (password yang sama). Mesin enkripsinya (qpdf) diunduh sekali dari internet saat pertama kali dipakai \u2014 file dan passwordmu tetap hanya di browser ini, tidak dikirim ke mana pun. Enkripsi yang dipakai: AES-256.</p>';
+    (function(){
+      var show = box.querySelector("#optProtectShow");
+      var pw1 = box.querySelector("#optProtectPw1");
+      var pw2 = box.querySelector("#optProtectPw2");
+      if (show) show.addEventListener("change", function(){
+        var typ = show.checked ? "text" : "password";
+        if (pw1) pw1.type = typ;
+        if (pw2) pw2.type = typ;
+      });
+    })();
+  } else if (tool.options === "unlockpdf"){
+    box.innerHTML =
+      '<h3>Password PDF</h3>' +
+      '<div class="opt-row"><div class="field"><label for="optUnlockPw">Password PDF (kosongkan bila hanya kunci pemilik)</label>' +
+      '<input type="password" id="optUnlockPw" autocomplete="off" placeholder="Kosongkan bila file bisa dibuka tanpa password" /></div></div>' +
+      '<label class="check-row" for="optUnlockShow"><input type="checkbox" id="optUnlockShow" /><span>Tampilkan password</span></label>' +
+      '<p class="hint">Dua kasus: (1) file minta password saat dibuka \u2014 isi password yang benar di atas. (2) file bisa dibuka bebas tapi tidak bisa dicetak/disalin (kunci pemilik) \u2014 kosongkan saja passwordnya. Mesinnya (qpdf) diunduh sekali dari internet saat pertama kali dipakai; file dan passwordmu tetap hanya di browser ini.</p>';
+    (function(){
+      var show = box.querySelector("#optUnlockShow");
+      var pw = box.querySelector("#optUnlockPw");
+      if (show) show.addEventListener("change", function(){
+        if (pw) pw.type = show.checked ? "text" : "password";
+      });
+    })();
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
       '<label for="optTarget">Ubah ke</label><select id="optTarget"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
@@ -907,6 +958,10 @@ function hapusSesi(){
   if (state.tool && state.tool.id === "tanda-tangan") { resetSignState(); setupSignPreview(); }
   if (state.tool && state.tool.id === "crop-pdf") { resetCropState(); setupCropPreview(); }
   if (state.tool && state.tool.id === "html-pdf") { var ta = $("optHtmlCode"); if (ta) { ta.value = ""; updateHtmlPreview(); } }
+  ["optProtectPw1","optProtectPw2","optUnlockPw"].forEach(function(id){ var el = $(id); if (el) el.value = ""; });
+  ["optProtectShow","optUnlockShow"].forEach(function(id){ var el = $(id); if (el) el.checked = false; });
+  var pp1 = $("optProtectPw1"), pp2 = $("optProtectPw2"), pu = $("optUnlockPw");
+  if (pp1) pp1.type = "password"; if (pp2) pp2.type = "password"; if (pu) pu.type = "password";
   toast("Sesi dibersihkan — semua file sudah dihapus dari memori.");
 }
 $("btnHapusSesi").addEventListener("click", hapusSesi);
@@ -1976,6 +2031,58 @@ function loadImageFromFile(file){
   });
 }
 
+/* ---------- Mesin qpdf (WebAssembly) — dipakai Protect & Unlock ---------- */
+var qpdfFactoryPromise = null;
+function loadQpdfFactory(){
+  if (qpdfFactoryPromise) return qpdfFactoryPromise;
+  qpdfFactoryPromise = (async function(){
+    if (typeof window.Module === "function") return window.Module;
+    await new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/dist/qpdf.js";
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error("script qpdf.js gagal dimuat")); };
+      document.head.appendChild(s);
+    }).catch(function(e){
+      qpdfFactoryPromise = null;
+      console.error(e);
+      throw new Error("Mesin qpdf gagal dimuat \u2014 periksa koneksi internet lalu coba lagi.");
+    });
+    if (typeof window.Module !== "function") {
+      qpdfFactoryPromise = null;
+      throw new Error("Mesin qpdf gagal dimuat \u2014 periksa koneksi internet lalu coba lagi.");
+    }
+    return window.Module;
+  })();
+  return qpdfFactoryPromise;
+}
+async function createQpdfInstance(){
+  var factory = await loadQpdfFactory();
+  try {
+    var instance = await factory({
+      locateFile: function(){
+        return "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/dist/qpdf.wasm";
+      }
+    });
+    return instance;
+  } catch (e) {
+    console.error(e);
+    throw new Error("Mesin qpdf gagal dimuat \u2014 periksa koneksi internet lalu coba lagi.");
+  }
+}
+/* Jalankan qpdf pada instance BARU. Kembalikan Uint8Array hasil, atau null bila gagal. */
+async function runQpdf(inputBytes, args){
+  var q = await createQpdfInstance();
+  var out = null, code = -1;
+  try { q.FS.writeFile("/in.pdf", inputBytes); } catch (e) { console.error(e); return null; }
+  try { code = q.callMain(args); } catch (e) { console.error(e); code = -1; }
+  try { out = q.FS.readFile("/out.pdf"); } catch (e) { out = null; }
+  try { q.FS.unlink("/in.pdf"); } catch (e) {}
+  try { q.FS.unlink("/out.pdf"); } catch (e) {}
+  if (code !== 0 || !out || !out.length) return null;
+  return new Uint8Array(out);
+}
+
 var bgRemoveFn = null;
 
 var processors = {
@@ -2648,6 +2755,59 @@ var processors = {
         capture.remove();
       }
     })();
+  },
+
+  "protect-pdf": function(){
+    return (async function(){
+      var pw1El = $("optProtectPw1"), pw2El = $("optProtectPw2");
+      var pw = pw1El ? pw1El.value : "";
+      var pw2 = pw2El ? pw2El.value : "";
+      if (!pw) throw new Error("Password tidak boleh kosong.");
+      if (pw !== pw2) throw new Error("Kedua password tidak sama.");
+      var allowPrint = $("optProtectPrint") ? $("optProtectPrint").checked : true;
+      var allowCopy = $("optProtectCopy") ? $("optProtectCopy").checked : true;
+      var file = state.files[0].file;
+      setProgress(12, "Memuat mesin qpdf\u2026 (diunduh sekali saat pertama kali dipakai)");
+      var buf = await file.arrayBuffer();
+      var inputBytes = new Uint8Array(buf);
+      var flags = [];
+      if (!allowPrint) flags.push("--print=none");
+      if (!allowCopy) { flags.push("--extract=n"); flags.push("--modify=none"); flags.push("--annotate=n"); }
+      var args = ["--encrypt", pw, pw, "256"].concat(flags).concat(["--", "/in.pdf", "/out.pdf"]);
+      setProgress(45, "Mengenkripsi PDF dengan AES-256\u2026");
+      var outBytes = await runQpdf(inputBytes, args);
+      if (!outBytes) throw new Error("Gagal mengunci PDF \u2014 file mungkin rusak atau sudah terproteksi. Coba buka proteksinya dulu dengan Unlock PDF.");
+      setProgress(95, "Menyimpan hasil\u2026");
+      var blob = new Blob([outBytes], { type: "application/pdf" });
+      var name = baseName(file.name) + "-terproteksi.pdf";
+      var url = downloadBlob(blob, name);
+      setProgress(100, "Selesai");
+      var izin = [];
+      izin.push(allowPrint ? "boleh dicetak" : "tidak boleh dicetak");
+      izin.push(allowCopy ? "teks & gambar boleh disalin" : "teks & gambar tidak boleh disalin/diubah");
+      showResult("PDF berhasil dikunci dengan <b>enkripsi AES-256</b> (" + izin.join(", ") + "). Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. File ini hanya bisa dibuka dengan password yang kamu pasang \u2014 simpan baik-baik, password tidak tersimpan di mana pun.", [{ url: url, name: name }]);
+    })();
+  },
+
+  "unlock-pdf": function(){
+    return (async function(){
+      var pwEl = $("optUnlockPw");
+      var pw = pwEl ? pwEl.value : "";
+      var file = state.files[0].file;
+      setProgress(12, "Memuat mesin qpdf\u2026 (diunduh sekali saat pertama kali dipakai)");
+      var buf = await file.arrayBuffer();
+      var inputBytes = new Uint8Array(buf);
+      var args = pw ? ["--password=" + pw, "--decrypt", "/in.pdf", "/out.pdf"] : ["--decrypt", "/in.pdf", "/out.pdf"];
+      setProgress(45, "Melepas proteksi PDF\u2026");
+      var outBytes = await runQpdf(inputBytes, args);
+      if (!outBytes) throw new Error("Gagal membuka proteksi \u2014 password salah, atau file memakai proteksi sertifikat/DRM yang tidak didukung.");
+      setProgress(95, "Menyimpan hasil\u2026");
+      var blob = new Blob([outBytes], { type: "application/pdf" });
+      var name = baseName(file.name) + "-dibuka.pdf";
+      var url = downloadBlob(blob, name);
+      setProgress(100, "Selesai");
+      showResult("Proteksi berhasil dilepas" + (pw ? " memakai password yang kamu masukkan" : " (kunci pemilik)") + ". Hasilnya <b>" + fmtSize(blob.size) + "</b>, struktur dan teks dokumen dipertahankan utuh, dan sudah terunduh otomatis.", [{ url: url, name: name }]);
+    })();
   }
 
 };
@@ -2662,7 +2822,7 @@ $("btnProcess").addEventListener("click", function(){
     console.error(err);
     $("progressWrap").style.display = "none";
     var msg = (err && err.message) ? err.message : "Terjadi kesalahan saat memproses file.";
-    if (/encrypt|password/i.test(msg)) msg = "PDF ini dilindungi kata sandi, jadi tidak bisa dibuka. Lepaskan dulu perlindungannya, lalu coba lagi.";
+    if (state.tool && state.tool.id !== "protect-pdf" && state.tool.id !== "unlock-pdf" && /encrypt|password/i.test(msg)) msg = "PDF ini dilindungi kata sandi, jadi tidak bisa dibuka. Lepaskan dulu perlindungannya dengan tool Unlock PDF, lalu coba lagi.";
     showError("Gagal memproses: " + msg);
   }).finally(function(){
     btn.disabled = state.files.length < state.tool.minFiles;
