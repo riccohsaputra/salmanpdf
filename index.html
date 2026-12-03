@@ -205,6 +205,19 @@
   .sign-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
   .sign-page-nav span{font-size:13.5px;font-weight:600;color:var(--ink-2);min-width:130px;text-align:center}
   .sign-upload-name{font-size:13px;color:var(--ink-2);margin-top:8px;word-break:break-all}
+  /* Crop PDF — pratinjau & kotak potong */
+  .crop-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+  .crop-preview-wrap canvas{display:block;width:100%;height:auto}
+  .crop-preview-empty{padding:38px 16px;text-align:center;color:var(--ink-3);font-size:14px;background:var(--surface-2)}
+  .crop-box{position:absolute;border:2px solid var(--red);box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box;z-index:3}
+  .crop-handle{position:absolute;width:24px;height:24px;min-height:24px;background:var(--red);border:2px solid #fff;border-radius:50%;padding:0;z-index:4;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .crop-handle[data-corner="nw"]{left:-13px;top:-13px;cursor:nwse-resize}
+  .crop-handle[data-corner="ne"]{right:-13px;top:-13px;cursor:nesw-resize}
+  .crop-handle[data-corner="sw"]{left:-13px;bottom:-13px;cursor:nesw-resize}
+  .crop-handle[data-corner="se"]{right:-13px;bottom:-13px;cursor:nwse-resize}
+  .crop-margins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:640px){.crop-margins{grid-template-columns:1fr 1fr 1fr 1fr}}
+  .crop-margins .field{min-width:0}
 </style>
 </head>
 <body>
@@ -352,7 +365,8 @@ var ICONS = {
   swap: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13m0 0-3.5-3.5M17 7 13.5 10.5"/><path d="M20 17H7m0 0 3.5 3.5M7 17l3.5-3.5"/></svg>',
   scissors: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>',
   pages: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22H6a2 2 0 0 1-2-2V6"/><path d="M8 18V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/><path d="M15.5 8.2v3h-3"/><path d="M15.5 8.2a3.4 3.4 0 1 0 .8 3.1"/></svg>',
-  sign: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5c1.8-5.5 3.4-8.5 4.6-8.5 1.3 0 .9 3.2-.4 6.2C6 16.6 4.8 18.3 5.9 19.2c1.3 1.1 4-1.2 6.1-4.2 1.4 2.1 2.4 3.1 3.9 2.3.9-.5 1.2-1.8 2.1-3.8"/><path d="M3 21.2h18"/></svg>'
+  sign: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5c1.8-5.5 3.4-8.5 4.6-8.5 1.3 0 .9 3.2-.4 6.2C6 16.6 4.8 18.3 5.9 19.2c1.3 1.1 4-1.2 6.1-4.2 1.4 2.1 2.4 3.1 3.9 2.3.9-.5 1.2-1.8 2.1-3.8"/><path d="M3 21.2h18"/></svg>',
+  crop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>'
 };
 
 var TOOLS = [
@@ -376,6 +390,10 @@ var TOOLS = [
     title:"Tanda Tangan PDF", desc:"Tempelkan gambar tanda tangan ke halaman PDF pada posisi yang kamu atur sendiri. Bisa beberapa gambar sekaligus — tanda tangan, stempel, materai, sampai logo — masing-masing diatur posisi dan halamannya sendiri, lalu ditempel dalam sekali proses. Catatan jujur: ini tanda tangan visual (gambar yang ditempel), bukan Tanda Tangan Elektronik tersertifikasi — untuk dokumen resmi yang membutuhkan kekuatan hukum, gunakan penyedia TTE tersertifikasi. PNG transparan hasilnya paling rapi; foto tanda tangan di kertas bisa dibersihkan dulu lewat tool Hapus Background.",
     cardDesc:"Tempel tanda tangan, stempel, dan gambar lain ke PDF — bisa banyak gambar sekaligus.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tempel ke PDF", options:"signpdf" },
+  { id:"crop-pdf", cat:"atur", catLabel:"Atur PDF", color:"#2E86C1", icon:"crop",
+    title:"Crop PDF", desc:"Potong bagian tepi halaman PDF dan pertahankan area yang kamu pilih, misalnya untuk membuang margin putih yang lebar. Catatan jujur: crop menyembunyikan tampilan di luar kotak potong, bukan menghapus isinya dari file — jangan gunakan untuk menyensor data sensitif. Semua proses berjalan di browser ini; file kamu tidak diunggah ke server mana pun.",
+    cardDesc:"Potong tepi halaman PDF — buang margin lebar atau rapikan area halaman.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Potong PDF", options:"croppdf" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
     title:"PDF ke JPG / PNG", desc:"Ubah setiap halaman PDF menjadi gambar. Banyak halaman akan dibungkus dalam satu file ZIP.",
     cardDesc:"Setiap halaman PDF jadi gambar JPG atau PNG berkualitas tinggi.",
@@ -492,6 +510,7 @@ function openTool(id){
   buildOptions(tool);
   if (tool.id === "edit-halaman") setupEditPages();
   if (tool.id === "tanda-tangan") resetSignState();
+  if (tool.id === "crop-pdf") resetCropState();
   homeView.style.display = "none";
   toolView.style.display = "block";
   window.scrollTo({top:0, behavior:"smooth"});
@@ -598,6 +617,32 @@ function buildOptions(tool){
       '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="btnSignBack" disabled>Ke Belakang</button><button type="button" class="btn" id="btnSignFront" disabled>Ke Depan</button><button type="button" class="btn btn-ghost-danger" id="btnSignDelete" disabled>Hapus Elemen Terpilih</button></div>' +
       '<p class="hint">Klik elemen di daftar atau di pratinjau untuk memilihnya, lalu geser posisinya dan atur ukurannya — slider dan pilihan halaman di atas mengubah elemen yang sedang terpilih. Elemen yang tidak terpakai gampang dihapus: tombol \u2715 di barisnya, tombol Hapus Elemen Terpilih, atau tombol Delete di keyboard. Kalau memilih "Semua halaman", posisi yang sama (relatif terhadap ukuran tiap halaman) diterapkan ke semua halaman — cocok untuk paraf.</p>';
     wireSignOptions(box);
+  } else if (tool.options === "croppdf"){
+    box.innerHTML =
+      '<h3>1 — Atur kotak potong di pratinjau</h3>' +
+      '<div class="sign-page-nav"><button type="button" class="icon-btn" id="btnCropPrev" aria-label="Halaman sebelumnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+      '<span id="cropPageInfo">Pilih file PDF dulu</span>' +
+      '<button type="button" class="icon-btn" id="btnCropNext" aria-label="Halaman berikutnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
+      '<div class="crop-preview-wrap" id="cropPreviewWrap"><div class="crop-preview-empty" id="cropPreviewEmpty">Pratinjau halaman PDF akan muncul di sini.<br>Geser kotak potongnya, atau tarik gagang di sudutnya untuk mengubah ukuran.</div><canvas id="cropPreviewCanvas" style="display:none"></canvas><div class="crop-box" id="cropBox" style="display:none" aria-label="Kotak potong — seret untuk menggeser, tarik gagang sudut untuk mengubah ukuran"><button type="button" class="crop-handle" data-corner="nw" aria-label="Ubah ukuran dari sudut kiri atas"></button><button type="button" class="crop-handle" data-corner="ne" aria-label="Ubah ukuran dari sudut kanan atas"></button><button type="button" class="crop-handle" data-corner="sw" aria-label="Ubah ukuran dari sudut kiri bawah"></button><button type="button" class="crop-handle" data-corner="se" aria-label="Ubah ukuran dari sudut kanan bawah"></button></div></div>' +
+      '<p class="hint">Area di luar kotak yang digelapkan akan disembunyikan. Kotak bisa digeser, dan ukurannya diubah lewat 4 gagang di sudutnya (minimum 10% dari lebar/tinggi halaman).</p>' +
+      '<h3 style="margin-top:22px">2 — Atau isi margin dalam persen</h3>' +
+      '<div class="crop-margins">' +
+      '<div class="field"><label for="cropMarginTop">Atas (%)</label><input type="number" id="cropMarginTop" min="0" max="45" step="0.5" value="5" inputmode="decimal" /></div>' +
+      '<div class="field"><label for="cropMarginRight">Kanan (%)</label><input type="number" id="cropMarginRight" min="0" max="45" step="0.5" value="5" inputmode="decimal" /></div>' +
+      '<div class="field"><label for="cropMarginBottom">Bawah (%)</label><input type="number" id="cropMarginBottom" min="0" max="45" step="0.5" value="5" inputmode="decimal" /></div>' +
+      '<div class="field"><label for="cropMarginLeft">Kiri (%)</label><input type="number" id="cropMarginLeft" min="0" max="45" step="0.5" value="5" inputmode="decimal" /></div></div>' +
+      '<div style="margin-top:12px"><button type="button" class="btn" id="btnCropReset">Reset — pakai seluruh halaman</button></div>' +
+      '<p class="hint">Margin dan kotak potong tersinkron dua arah: mengubah angka menggerakkan kotak, menggeser kotak memperbarui angka. Tiap margin 0–45%.</p>' +
+      '<h3 style="margin-top:22px">3 — Potong halaman mana?</h3>' +
+      '<div class="radio-row" id="cropScopeRow">' +
+      '<button type="button" class="radio-pill" data-val="ini">Halaman ini saja</button>' +
+      '<button type="button" class="radio-pill active" data-val="semua">Semua halaman</button>' +
+      '<button type="button" class="radio-pill" data-val="rentang">Rentang halaman</button></div>' +
+      '<div class="opt-row" id="cropRangeWrap" style="display:none;margin-top:14px"><div class="field">' +
+      '<label for="cropRange">Rentang halaman</label>' +
+      '<input type="text" id="cropRange" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" /></div></div>' +
+      '<p class="hint">Kotak potong disimpan relatif terhadap ukuran halaman, jadi halaman yang ukurannya beda tetap terpotong proporsional. Ingat: crop hanya menyembunyikan tampilan di luar kotak — isinya masih ada di dalam file, jadi jangan pakai untuk menyensor data sensitif.</p>';
+    wireCropOptions(box);
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
       '<label for="optTarget">Ubah ke</label><select id="optTarget"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
@@ -660,6 +705,7 @@ function addFiles(fileList){
   renderFiles();
   if (tool.id === "edit-halaman") setupEditPages();
   if (tool.id === "tanda-tangan") setupSignPreview();
+  if (tool.id === "crop-pdf") setupCropPreview();
   state.files.forEach(function(item){
     if (fileKind(item.file) === "PDF" && item.pages === null) {
       item.file.arrayBuffer().then(function(buf){
@@ -697,6 +743,7 @@ $("fileList").addEventListener("click", function(e){
   clearFeedback(); renderFiles();
   if (state.tool && state.tool.id === "edit-halaman") setupEditPages();
   if (state.tool && state.tool.id === "tanda-tangan") setupSignPreview();
+  if (state.tool && state.tool.id === "crop-pdf") setupCropPreview();
 });
 function escapeHtml(s){
   return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
@@ -714,6 +761,7 @@ function hapusSesi(){
   if (state.tool) renderFiles();
   if (state.tool && state.tool.id === "edit-halaman") setupEditPages();
   if (state.tool && state.tool.id === "tanda-tangan") { resetSignState(); setupSignPreview(); }
+  if (state.tool && state.tool.id === "crop-pdf") { resetCropState(); setupCropPreview(); }
   toast("Sesi dibersihkan — semua file sudah dihapus dari memori.");
 }
 $("btnHapusSesi").addEventListener("click", hapusSesi);
@@ -1426,6 +1474,227 @@ function renderSignPage(){
   })();
 }
 
+/* ---------- Crop PDF: kotak potong di pratinjau ---------- */
+var cropState = {
+  pdfDoc: null, numPages: 0, currentPage: 1, pageRatio: 1.414, token: 0,
+  box: { xRel: 0.05, yRel: 0.05, wRel: 0.90, hRel: 0.90 }
+};
+var CROP_MIN_REL = 0.10;
+
+function clampCropBox(){
+  var b = cropState.box;
+  b.wRel = Math.min(Math.max(b.wRel, CROP_MIN_REL), 1);
+  b.hRel = Math.min(Math.max(b.hRel, CROP_MIN_REL), 1);
+  b.xRel = Math.min(Math.max(b.xRel, 0), 1 - b.wRel);
+  b.yRel = Math.min(Math.max(b.yRel, 0), 1 - b.hRel);
+}
+function positionCropBox(){
+  var el = $("cropBox"); if (!el) return;
+  if (!cropState.pdfDoc) { el.style.display = "none"; return; }
+  clampCropBox();
+  var b = cropState.box;
+  el.style.display = "";
+  el.style.left = (b.xRel * 100) + "%";
+  el.style.top = (b.yRel * 100) + "%";
+  el.style.width = (b.wRel * 100) + "%";
+  el.style.height = (b.hRel * 100) + "%";
+}
+function cropMargins(){
+  var b = cropState.box;
+  return {
+    left: b.xRel * 100,
+    top: b.yRel * 100,
+    right: (1 - b.xRel - b.wRel) * 100,
+    bottom: (1 - b.yRel - b.hRel) * 100
+  };
+}
+function syncCropInputsFromBox(){
+  var m = cropMargins();
+  var map = { cropMarginTop: m.top, cropMarginRight: m.right, cropMarginBottom: m.bottom, cropMarginLeft: m.left };
+  Object.keys(map).forEach(function(id){
+    var el = $(id);
+    if (el && document.activeElement !== el) el.value = String(Math.round(map[id] * 10) / 10);
+  });
+}
+function syncCropBoxFromInputs(){
+  function read(id){
+    var el = $(id); if (!el) return 0;
+    var v = parseFloat(String(el.value).replace(",", "."));
+    if (!isFinite(v)) v = 0;
+    return Math.min(Math.max(v, 0), 45);
+  }
+  var left = read("cropMarginLeft"), right = read("cropMarginRight");
+  var top = read("cropMarginTop"), bottom = read("cropMarginBottom");
+  if (left + right > 90) right = 90 - left;
+  if (top + bottom > 90) bottom = 90 - top;
+  cropState.box = {
+    xRel: left / 100, yRel: top / 100,
+    wRel: 1 - (left + right) / 100, hRel: 1 - (top + bottom) / 100
+  };
+  clampCropBox();
+  positionCropBox();
+}
+function cropScopeValue(){
+  var el = document.querySelector("#cropScopeRow .radio-pill.active");
+  return el ? el.dataset.val : "semua";
+}
+function resetCropState(){
+  cropState.pdfDoc = null; cropState.numPages = 0; cropState.currentPage = 1;
+  cropState.token++;
+  cropState.box = { xRel: 0.05, yRel: 0.05, wRel: 0.90, hRel: 0.90 };
+  ["cropMarginTop", "cropMarginRight", "cropMarginBottom", "cropMarginLeft"].forEach(function(id){
+    var el = $(id); if (el) el.value = "5";
+  });
+  var scopeRow = $("cropScopeRow");
+  if (scopeRow) {
+    scopeRow.querySelectorAll(".radio-pill").forEach(function(p){
+      p.classList.toggle("active", p.dataset.val === "semua");
+    });
+  }
+  var rangeWrap = $("cropRangeWrap"); if (rangeWrap) rangeWrap.style.display = "none";
+  var range = $("cropRange"); if (range) range.value = "";
+  positionCropBox();
+}
+function wireCropOptions(box){
+  ["cropMarginTop", "cropMarginRight", "cropMarginBottom", "cropMarginLeft"].forEach(function(id){
+    var el = box.querySelector("#" + id);
+    if (el) el.addEventListener("input", syncCropBoxFromInputs);
+  });
+  box.querySelector("#btnCropReset").addEventListener("click", function(){
+    cropState.box = { xRel: 0, yRel: 0, wRel: 1, hRel: 1 };
+    ["cropMarginTop", "cropMarginRight", "cropMarginBottom", "cropMarginLeft"].forEach(function(id){
+      var el = $(id); if (el) el.value = "0";
+    });
+    positionCropBox();
+    toast("Kotak potong dikembalikan ke seluruh halaman (margin 0).");
+  });
+  var scopeRow = box.querySelector("#cropScopeRow");
+  scopeRow.addEventListener("click", function(e){
+    var p = e.target.closest(".radio-pill"); if (!p) return;
+    scopeRow.querySelectorAll(".radio-pill").forEach(function(x){ x.classList.remove("active"); });
+    p.classList.add("active");
+    box.querySelector("#cropRangeWrap").style.display = p.dataset.val === "rentang" ? "" : "none";
+  });
+  box.querySelector("#btnCropPrev").addEventListener("click", function(){
+    if (cropState.currentPage > 1) { cropState.currentPage--; renderCropPage(); }
+  });
+  box.querySelector("#btnCropNext").addEventListener("click", function(){
+    if (cropState.currentPage < cropState.numPages) { cropState.currentPage++; renderCropPage(); }
+  });
+  /* Geser & ubah ukuran kotak potong */
+  var cropBoxEl = box.querySelector("#cropBox");
+  var drag = null;
+  function relPoint(e){
+    var wrap = box.querySelector("#cropPreviewWrap").getBoundingClientRect();
+    return { dx: 0, dy: 0, w: wrap.width, h: wrap.height, wrap: wrap, clientX: e.clientX, clientY: e.clientY };
+  }
+  cropBoxEl.addEventListener("pointerdown", function(e){
+    if (!cropState.pdfDoc) return;
+    e.preventDefault();
+    var handle = e.target.closest(".crop-handle");
+    try { cropBoxEl.setPointerCapture(e.pointerId); } catch (err) {}
+    var info = relPoint(e);
+    drag = {
+      mode: handle ? "resize" : "move",
+      corner: handle ? handle.dataset.corner : null,
+      startX: e.clientX, startY: e.clientY,
+      w: info.w, h: info.h,
+      box: { xRel: cropState.box.xRel, yRel: cropState.box.yRel, wRel: cropState.box.wRel, hRel: cropState.box.hRel }
+    };
+  });
+  cropBoxEl.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    var dx = (e.clientX - drag.startX) / drag.w;
+    var dy = (e.clientY - drag.startY) / drag.h;
+    var s = drag.box, b = cropState.box;
+    if (drag.mode === "move") {
+      b.xRel = s.xRel + dx;
+      b.yRel = s.yRel + dy;
+    } else {
+      var c = drag.corner;
+      var left = s.xRel, top = s.yRel, right = s.xRel + s.wRel, bottom = s.yRel + s.hRel;
+      if (c.indexOf("e") !== -1) right = s.xRel + s.wRel + dx;
+      if (c.indexOf("s") !== -1) bottom = s.yRel + s.hRel + dy;
+      if (c.indexOf("w") !== -1) left = s.xRel + dx;
+      if (c.indexOf("n") !== -1) top = s.yRel + dy;
+      left = Math.min(Math.max(left, 0), 1); right = Math.min(Math.max(right, 0), 1);
+      top = Math.min(Math.max(top, 0), 1); bottom = Math.min(Math.max(bottom, 0), 1);
+      if (right - left < CROP_MIN_REL) {
+        if (c.indexOf("w") !== -1) left = right - CROP_MIN_REL; else right = left + CROP_MIN_REL;
+      }
+      if (bottom - top < CROP_MIN_REL) {
+        if (c.indexOf("n") !== -1) top = bottom - CROP_MIN_REL; else bottom = top + CROP_MIN_REL;
+      }
+      b.xRel = left; b.yRel = top; b.wRel = right - left; b.hRel = bottom - top;
+    }
+    clampCropBox();
+    positionCropBox();
+    syncCropInputsFromBox();
+  });
+  function endDrag(){ drag = null; }
+  cropBoxEl.addEventListener("pointerup", endDrag);
+  cropBoxEl.addEventListener("pointercancel", endDrag);
+  positionCropBox();
+  syncCropInputsFromBox();
+}
+function setupCropPreview(){
+  var wrap = $("cropPreviewWrap"); if (!wrap) return;
+  cropState.token++;
+  var token = cropState.token;
+  cropState.pdfDoc = null; cropState.numPages = 0; cropState.currentPage = 1;
+  var canvas = $("cropPreviewCanvas"), empty = $("cropPreviewEmpty"), info = $("cropPageInfo");
+  if (!state.files.length) {
+    if (canvas) canvas.style.display = "none";
+    if (empty) empty.style.display = "";
+    if (info) info.textContent = "Pilih file PDF dulu";
+    var p = $("btnCropPrev"), n = $("btnCropNext");
+    if (p) p.disabled = true;
+    if (n) n.disabled = true;
+    positionCropBox();
+    return;
+  }
+  if (info) info.textContent = "Memuat pratinjau\u2026";
+  positionCropBox();
+  var file = state.files[0].file;
+  (async function(){
+    var buf = await file.arrayBuffer();
+    var pdf = await loadPdfJs(buf.slice(0));
+    if (token !== cropState.token) return;
+    cropState.pdfDoc = pdf;
+    cropState.numPages = pdf.numPages;
+    cropState.currentPage = 1;
+    await renderCropPage();
+  })().catch(function(err){
+    console.error(err);
+    if (token === cropState.token && info) info.textContent = "Pratinjau gagal dimuat — file mungkin rusak atau terproteksi kata sandi.";
+  });
+}
+function renderCropPage(){
+  return (async function(){
+    if (!cropState.pdfDoc) return;
+    var token = cropState.token;
+    var page = await cropState.pdfDoc.getPage(cropState.currentPage);
+    if (token !== cropState.token) return;
+    var baseVp = page.getViewport({ scale: 1 });
+    cropState.pageRatio = baseVp.width / baseVp.height;
+    var vp = page.getViewport({ scale: 680 / baseVp.width });
+    var canvas = $("cropPreviewCanvas"); if (!canvas) return;
+    canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    if (token !== cropState.token) return;
+    canvas.style.display = "block";
+    var empty = $("cropPreviewEmpty"); if (empty) empty.style.display = "none";
+    var info = $("cropPageInfo");
+    if (info) info.textContent = "Halaman " + cropState.currentPage + " dari " + cropState.numPages;
+    var p = $("btnCropPrev"), n = $("btnCropNext");
+    if (p) p.disabled = cropState.currentPage <= 1;
+    if (n) n.disabled = cropState.currentPage >= cropState.numPages;
+    positionCropBox();
+  })();
+}
+
 /* ---------- Mesin proses ---------- */
 function parseRange(str, total){
   var pages = [];
@@ -1959,6 +2228,57 @@ var processors = {
       var url = downloadBlob(blob, name);
       setProgress(100, "Selesai");
       showResult("<b>" + signState.elements.length + " gambar</b> berhasil ditempel (" + placed + " penempelan di " + pages.length + " halaman). Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. Ingat, ini tanda tangan visual (gambar) — bukan Tanda Tangan Elektronik tersertifikasi.", [{ url: url, name: name }]);
+    })();
+  },
+
+  "crop-pdf": function(){
+    return (async function(){
+      var file = state.files[0].file;
+      var buf = await file.arrayBuffer();
+      var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      var pages = doc.getPages();
+      var total = pages.length;
+      var scope = cropScopeValue();
+      var targets;
+      if (scope === "ini") {
+        targets = [Math.min(Math.max(cropState.currentPage, 1), total)];
+      } else if (scope === "rentang") {
+        var rangeStr = (($("cropRange") && $("cropRange").value) || "").trim();
+        if (!rangeStr) throw new Error("Isi dulu rentang halamannya, contoh: 1-3, 5, 8-10.");
+        targets = parseRange(rangeStr, total);
+        if (!targets.length) throw new Error("Tidak ada halaman yang cocok. PDF ini punya " + total + " halaman — pastikan nomor yang kamu tulis di antara 1 dan " + total + ".");
+      } else {
+        targets = pages.map(function(_, i){ return i + 1; });
+      }
+      var b = cropState.box;
+      clampCropBox();
+      if (b.wRel >= 0.999 && b.hRel >= 0.999 && b.xRel <= 0.001 && b.yRel <= 0.001) {
+        throw new Error("Kotak potong masih mencakup seluruh halaman — kecilkan kotaknya atau isi margin dulu sebelum memotong.");
+      }
+      var targetSet = {};
+      targets.forEach(function(n){ targetSet[n] = true; });
+      for (var i = 0; i < pages.length; i++) {
+        if (!targetSet[i + 1]) continue;
+        setProgress(10 + Math.round(i / total * 78), "Memotong halaman " + (i + 1) + " dari " + total + "…");
+        var page = pages[i];
+        var box = null;
+        try { box = page.getCropBox(); } catch (e) { box = null; }
+        if (!box || !(box.width > 0) || !(box.height > 0)) box = page.getMediaBox();
+        var newX = box.x + b.xRel * box.width;
+        var newY = box.y + (1 - b.yRel - b.hRel) * box.height;
+        var newW = b.wRel * box.width;
+        var newH = b.hRel * box.height;
+        page.setCropBox(newX, newY, newW, newH);
+        page.setMediaBox(newX, newY, newW, newH);
+      }
+      setProgress(95, "Menyimpan hasil…");
+      var bytes = await doc.save();
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var name = baseName(file.name) + "-crop.pdf";
+      var url = downloadBlob(blob, name);
+      setProgress(100, "Selesai");
+      var scopeNote = scope === "semua" ? "semua halaman" : (targets.length + " halaman (" + targets.join(", ") + ")");
+      showResult("Berhasil memotong <b>" + scopeNote + "</b> — area yang dipertahankan " + Math.round(b.wRel * 100) + "% × " + Math.round(b.hRel * 100) + "% dari ukuran halaman. Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. Ingat, isi di luar kotak potong hanya disembunyikan, bukan dihapus dari file.", [{ url: url, name: name }]);
     })();
   }
 
