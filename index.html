@@ -218,6 +218,15 @@
   .crop-margins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(min-width:640px){.crop-margins{grid-template-columns:1fr 1fr 1fr 1fr}}
   .crop-margins .field{min-width:0}
+  /* HTML ke PDF — textarea & pratinjau */
+  .html-textarea{width:100%;min-height:180px;border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;background:var(--surface);color:var(--ink);resize:vertical}
+  .html-textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+  .html-preview-shell{width:100%;max-width:680px;margin:0 auto;overflow:hidden;border:1px solid var(--line-2);border-radius:8px;background:#E9E6E0}
+  :root[data-theme="dark"] .html-preview-shell{background:#0E1013}
+  .html-preview-paper{background:#fff;color:#111;margin:0 auto;overflow:hidden;position:relative;box-shadow:0 2px 14px rgba(0,0,0,.14)}
+  .html-preview-inner{transform-origin:top left;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:break-word}
+  .html-preview-inner img{max-width:100%}
+  .html-preview-empty{padding:38px 16px;text-align:center;color:#7A8087;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -366,7 +375,10 @@ var ICONS = {
   scissors: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>',
   pages: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22H6a2 2 0 0 1-2-2V6"/><path d="M8 18V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/><path d="M15.5 8.2v3h-3"/><path d="M15.5 8.2a3.4 3.4 0 1 0 .8 3.1"/></svg>',
   sign: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5c1.8-5.5 3.4-8.5 4.6-8.5 1.3 0 .9 3.2-.4 6.2C6 16.6 4.8 18.3 5.9 19.2c1.3 1.1 4-1.2 6.1-4.2 1.4 2.1 2.4 3.1 3.9 2.3.9-.5 1.2-1.8 2.1-3.8"/><path d="M3 21.2h18"/></svg>',
-  crop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>'
+  crop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>',
+  rotate: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  droplet: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6.5 6.8 6.5 11.2A6.5 6.5 0 0 1 12 20.7a6.5 6.5 0 0 1-6.5-6.5C5.5 9.8 12 3 12 3z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2 2.7"/></svg>',
+  code: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>'
 };
 
 var TOOLS = [
@@ -394,6 +406,14 @@ var TOOLS = [
     title:"Crop PDF", desc:"Potong bagian tepi halaman PDF dan pertahankan area yang kamu pilih, misalnya untuk membuang margin putih yang lebar. Catatan jujur: crop menyembunyikan tampilan di luar kotak potong, bukan menghapus isinya dari file — jangan gunakan untuk menyensor data sensitif. Semua proses berjalan di browser ini; file kamu tidak diunggah ke server mana pun.",
     cardDesc:"Potong tepi halaman PDF — buang margin lebar atau rapikan area halaman.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Potong PDF", options:"croppdf" },
+  { id:"putar-pdf", cat:"atur", catLabel:"Atur PDF", color:"#795548", icon:"rotate",
+    title:"Putar PDF", desc:"Putar halaman PDF yang miring atau terbalik. Pilih sudut putarnya, terapkan ke semua halaman atau rentang tertentu, selesai.",
+    cardDesc:"Putar halaman PDF 90°, 180°, atau 270° — semua halaman atau rentang tertentu.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Putar PDF", options:"rotatepdf" },
+  { id:"watermark", cat:"atur", catLabel:"Atur PDF", color:"#607D8B", icon:"droplet",
+    title:"Watermark PDF", desc:"Tempel tulisan watermark ke semua halaman PDF, misalnya DRAFT, RAHASIA, atau nama instansi. Watermark ini berupa teks yang digambar di halaman — cukup untuk penanda sehari-hari, tapi bisa dihapus dengan editor PDF, jadi jangan andalkan untuk pengamanan dokumen rahasia.",
+    cardDesc:"Tambahkan tulisan watermark seperti DRAFT atau RAHASIA ke halaman PDF.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tambahkan Watermark", options:"watermarkpdf" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
     title:"PDF ke JPG / PNG", desc:"Ubah setiap halaman PDF menjadi gambar. Banyak halaman akan dibungkus dalam satu file ZIP.",
     cardDesc:"Setiap halaman PDF jadi gambar JPG atau PNG berkualitas tinggi.",
@@ -402,6 +422,10 @@ var TOOLS = [
     title:"PDF ke TXT", desc:"Ekstrak semua teks dari PDF menjadi file teks (.txt) yang bisa diedit di mana saja.",
     cardDesc:"Ambil isi teks dari PDF jadi file .txt biasa.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Ekstrak Teks" },
+  { id:"html-pdf", cat:"konversi", catLabel:"Konversi", color:"#C0392B", icon:"code",
+    title:"HTML ke PDF", desc:"Ubah HTML menjadi PDF: pilih file .html atau tempel kodenya, lihat pratinjaunya, lalu unduh sebagai PDF. Hasil PDF berupa gambar hasil render (teksnya tidak bisa diseleksi atau disalin), skrip di dalam HTML tidak dijalankan, dan tampilan mengikuti CSS yang tertanam di HTML itu sendiri.",
+    cardDesc:"Ubah file HTML atau tempelan kode HTML menjadi PDF.",
+    accept:".html,.htm", acceptLabel:"HTML", multiple:false, reorder:false, minFiles:0, actionLabel:"Buat PDF", options:"htmlpdf", dzTitle:"Pilih File HTML" },
   { id:"gambar-pdf", cat:"gambar", catLabel:"Gambar", color:"#2F6DB3", icon:"photoPdf",
     title:"JPG/PNG/WebP ke PDF", desc:"Satukan beberapa gambar JPG, PNG, atau WebP menjadi satu file PDF — satu gambar per halaman.",
     cardDesc:"Beberapa foto atau scan jadi satu PDF rapi.",
@@ -513,6 +537,7 @@ function openTool(id){
   if (tool.id === "crop-pdf") resetCropState();
   homeView.style.display = "none";
   toolView.style.display = "block";
+  if (tool.id === "html-pdf") setTimeout(updateHtmlPreview, 60);
   window.scrollTo({top:0, behavior:"smooth"});
 }
 function goHome(){
@@ -643,6 +668,73 @@ function buildOptions(tool){
       '<input type="text" id="cropRange" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" /></div></div>' +
       '<p class="hint">Kotak potong disimpan relatif terhadap ukuran halaman, jadi halaman yang ukurannya beda tetap terpotong proporsional. Ingat: crop hanya menyembunyikan tampilan di luar kotak — isinya masih ada di dalam file, jadi jangan pakai untuk menyensor data sensitif.</p>';
     wireCropOptions(box);
+  } else if (tool.options === "rotatepdf"){
+    box.innerHTML =
+      '<h3>Sudut putar</h3><div class="radio-row" id="optRotateAngle">' +
+      '<button type="button" class="radio-pill active" data-val="90">90° ke kanan</button>' +
+      '<button type="button" class="radio-pill" data-val="270">90° ke kiri</button>' +
+      '<button type="button" class="radio-pill" data-val="180">180°</button></div>' +
+      '<h3 style="margin-top:18px">Terapkan ke</h3><div class="radio-row" id="optRotateScope">' +
+      '<button type="button" class="radio-pill active" data-val="semua">Semua halaman</button>' +
+      '<button type="button" class="radio-pill" data-val="rentang">Rentang halaman</button></div>' +
+      '<div class="opt-row" id="rotateRangeWrap" style="display:none;margin-top:14px"><div class="field">' +
+      '<label for="optRotateRange">Rentang halaman</label>' +
+      '<input type="text" id="optRotateRange" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" /></div></div>' +
+      '<p class="hint">Putaran ditambahkan ke rotasi halaman yang sudah ada. Contoh: halaman yang sudah miring 90° diputar 90° ke kanan lagi menjadi 180°.</p>';
+    wirePills(box.querySelector("#optRotateAngle"));
+    var rotScope = box.querySelector("#optRotateScope");
+    rotScope.addEventListener("click", function(e){
+      var p = e.target.closest(".radio-pill"); if (!p) return;
+      rotScope.querySelectorAll(".radio-pill").forEach(function(x){ x.classList.remove("active"); });
+      p.classList.add("active");
+      box.querySelector("#rotateRangeWrap").style.display = p.dataset.val === "rentang" ? "" : "none";
+    });
+  } else if (tool.options === "watermarkpdf"){
+    box.innerHTML =
+      '<h3>Teks watermark</h3><div class="opt-row"><div class="field">' +
+      '<label for="optWmText">Tulisan yang ditempel di semua halaman</label>' +
+      '<input type="text" id="optWmText" value="DRAFT" maxlength="60" /></div></div>' +
+      '<h3 style="margin-top:18px">Posisi</h3><div class="radio-row" id="optWmPos">' +
+      '<button type="button" class="radio-pill active" data-val="diagonal">Diagonal di tengah</button>' +
+      '<button type="button" class="radio-pill" data-val="tengah">Lurus di tengah</button>' +
+      '<button type="button" class="radio-pill" data-val="bawah">Di bawah</button>' +
+      '<button type="button" class="radio-pill" data-val="ulang">Diulang ke seluruh halaman</button></div>' +
+      '<div class="opt-row" style="margin-top:16px">' +
+      '<div class="field"><label for="optWmSize">Ukuran tulisan: <span id="optWmSizeVal">64</span> pt</label>' +
+      '<input type="range" id="optWmSize" min="24" max="120" value="64" /></div>' +
+      '<div class="field"><label for="optWmOpacity">Kepekatan: <span id="optWmOpacityVal">25</span>%</label>' +
+      '<input type="range" id="optWmOpacity" min="5" max="60" value="25" /></div></div>' +
+      '<h3 style="margin-top:18px">Warna</h3><div class="radio-row" id="optWmColor">' +
+      '<button type="button" class="radio-pill active" data-val="#888888">Abu-abu</button>' +
+      '<button type="button" class="radio-pill" data-val="#E5322D">Merah</button>' +
+      '<button type="button" class="radio-pill" data-val="#2E86C1">Biru</button>' +
+      '<button type="button" class="radio-pill" data-val="#1C1E21">Hitam</button></div>' +
+      '<p class="hint">Watermark digambar di atas isi halaman pada semua halaman. Makin besar kepekatan, makin jelas tulisannya — 25% biasanya cukup terbaca tanpa menutupi isi.</p>';
+    wirePills(box.querySelector("#optWmPos"));
+    wirePills(box.querySelector("#optWmColor"));
+    box.querySelector("#optWmSize").addEventListener("input", function(){
+      box.querySelector("#optWmSizeVal").textContent = this.value;
+    });
+    box.querySelector("#optWmOpacity").addEventListener("input", function(){
+      box.querySelector("#optWmOpacityVal").textContent = this.value;
+    });
+  } else if (tool.options === "htmlpdf"){
+    box.innerHTML =
+      '<h3>Tempel kode HTML di sini</h3>' +
+      '<textarea class="html-textarea" id="optHtmlCode" placeholder="&lt;h1&gt;Halo&lt;/h1&gt;&#10;&lt;p&gt;Tulis atau tempel kode HTML di sini — atau pilih file .html di atas, isinya akan masuk ke kotak ini.&lt;/p&gt;" spellcheck="false" aria-label="Kode HTML"></textarea>' +
+      '<p class="hint">Bisa juga memilih file .html/.htm lewat area pilih file di atas — isinya dibaca sebagai teks dan dimasukkan ke kotak ini. Skrip di dalam HTML tidak dijalankan.</p>' +
+      '<h3 style="margin-top:18px">Ukuran kertas</h3><div class="radio-row" id="optHtmlPaper">' +
+      '<button type="button" class="radio-pill active" data-val="a4">A4</button>' +
+      '<button type="button" class="radio-pill" data-val="letter">Letter</button></div>' +
+      '<h3 style="margin-top:18px">Orientasi</h3><div class="radio-row" id="optHtmlOrient">' +
+      '<button type="button" class="radio-pill active" data-val="portrait">Potret</button>' +
+      '<button type="button" class="radio-pill" data-val="landscape">Lanskap</button></div>' +
+      '<h3 style="margin-top:18px">Pratinjau</h3>' +
+      '<div class="html-preview-shell"><div class="html-preview-paper" id="htmlPreviewPaper"><div class="html-preview-inner" id="htmlPreviewInner"><div class="html-preview-empty">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div></div></div></div>' +
+      '<p class="hint">Pratinjau diperbarui langsung saat kode atau pilihan kertas berubah. Konten yang lebih panjang dari satu halaman akan otomatis dipecah menjadi beberapa halaman di PDF hasil.</p>';
+    wirePills(box.querySelector("#optHtmlPaper"));
+    wirePills(box.querySelector("#optHtmlOrient"));
+    wireHtmlOptions(box);
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
       '<label for="optTarget">Ubah ke</label><select id="optTarget"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
@@ -682,6 +774,7 @@ function fileKind(f){
   if (/\.(jpe?g)$/.test(n)) return "JPG";
   if (n.endsWith(".png")) return "PNG";
   if (n.endsWith(".webp")) return "WEBP";
+  if (n.endsWith(".html") || n.endsWith(".htm")) return "HTML";
   return "FILE";
 }
 function addFiles(fileList){
@@ -706,6 +799,7 @@ function addFiles(fileList){
   if (tool.id === "edit-halaman") setupEditPages();
   if (tool.id === "tanda-tangan") setupSignPreview();
   if (tool.id === "crop-pdf") setupCropPreview();
+  if (tool.id === "html-pdf") setupHtmlFromFile();
   state.files.forEach(function(item){
     if (fileKind(item.file) === "PDF" && item.pages === null) {
       item.file.arrayBuffer().then(function(buf){
@@ -762,6 +856,7 @@ function hapusSesi(){
   if (state.tool && state.tool.id === "edit-halaman") setupEditPages();
   if (state.tool && state.tool.id === "tanda-tangan") { resetSignState(); setupSignPreview(); }
   if (state.tool && state.tool.id === "crop-pdf") { resetCropState(); setupCropPreview(); }
+  if (state.tool && state.tool.id === "html-pdf") { var ta = $("optHtmlCode"); if (ta) { ta.value = ""; updateHtmlPreview(); } }
   toast("Sesi dibersihkan — semua file sudah dihapus dari memori.");
 }
 $("btnHapusSesi").addEventListener("click", hapusSesi);
@@ -1695,6 +1790,105 @@ function renderCropPage(){
   })();
 }
 
+/* ---------- HTML ke PDF: sanitasi, pratinjau & library ---------- */
+var html2pdfLibPromise = null;
+
+function loadHtml2pdfLib(){
+  if (window.html2pdf) return Promise.resolve(window.html2pdf);
+  if (html2pdfLibPromise) return html2pdfLibPromise;
+  html2pdfLibPromise = new Promise(function(res, rej){
+    var s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+    s.onload = function(){ window.html2pdf ? res(window.html2pdf) : rej(new Error("Library HTML ke PDF gagal dimuat.")); };
+    s.onerror = function(){ html2pdfLibPromise = null; rej(new Error("Library HTML ke PDF gagal dimuat — periksa koneksi internetmu, lalu coba lagi.")); };
+    document.head.appendChild(s);
+  });
+  return html2pdfLibPromise;
+}
+function sanitizeHtml(html){
+  var parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+  var headStyles = "";
+  parsed.querySelectorAll("head style").forEach(function(st){ headStyles += st.textContent + "\n"; });
+  parsed.querySelectorAll("script, iframe, object, embed, link").forEach(function(el){ el.remove(); });
+  parsed.querySelectorAll("*").forEach(function(el){
+    if (!el.attributes) return;
+    for (var i = el.attributes.length - 1; i >= 0; i--) {
+      var attr = el.attributes[i];
+      if (/^on/i.test(attr.name)) { el.removeAttribute(attr.name); continue; }
+      if ((attr.name === "href" || attr.name === "src" || attr.name === "action" || attr.name === "formaction") && /^\s*javascript:/i.test(attr.value || "")) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  });
+  parsed.querySelectorAll("script, iframe, object, embed, link").forEach(function(el){ el.remove(); });
+  var out = "";
+  if (headStyles.trim()) out += "<style>" + headStyles + "</style>";
+  out += parsed.body ? parsed.body.innerHTML : "";
+  return out;
+}
+function htmlPaperDims(){
+  var paper = pillValue("optHtmlPaper") || "a4";
+  var orient = pillValue("optHtmlOrient") || "portrait";
+  /* Ukuran desain pada 96 px per inci */
+  var dims = paper === "letter" ? { w: 816, h: 1056 } : { w: 794, h: 1123 };
+  if (orient === "landscape") { var t = dims.w; dims.w = dims.h; dims.h = t; }
+  return { paper: paper, orient: orient, w: dims.w, h: dims.h };
+}
+function updateHtmlPreview(){
+  var paperEl = $("htmlPreviewPaper"), inner = $("htmlPreviewInner"), ta = $("optHtmlCode");
+  if (!paperEl || !inner || !ta) return;
+  var dims = htmlPaperDims();
+  var shell = paperEl.parentElement;
+  var avail = shell ? (shell.clientWidth || 680) : 680;
+  var displayW = Math.min(avail, 680);
+  if (dims.w < dims.h) displayW = Math.min(displayW, Math.round(680 * dims.w / dims.h));
+  var scale = displayW / dims.w;
+  var code = ta.value || "";
+  if (!code.trim()) {
+    inner.style.width = dims.w + "px";
+    inner.style.padding = "0";
+    inner.innerHTML = '<div class="html-preview-empty">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div>';
+  } else {
+    inner.style.width = dims.w + "px";
+    inner.style.padding = "24px";
+    inner.style.boxSizing = "border-box";
+    inner.innerHTML = sanitizeHtml(code);
+  }
+  inner.style.transform = "scale(" + scale + ")";
+  paperEl.style.width = displayW + "px";
+  var contentH = inner.scrollHeight || dims.h;
+  paperEl.style.height = Math.max(Math.round(displayW * dims.h / dims.w), Math.round(contentH * scale)) + "px";
+}
+var htmlPreviewTimer = null;
+function scheduleHtmlPreview(){
+  if (htmlPreviewTimer) clearTimeout(htmlPreviewTimer);
+  htmlPreviewTimer = setTimeout(updateHtmlPreview, 180);
+}
+function wireHtmlOptions(box){
+  var ta = box.querySelector("#optHtmlCode");
+  ta.addEventListener("input", scheduleHtmlPreview);
+  ["optHtmlPaper", "optHtmlOrient"].forEach(function(id){
+    box.querySelector("#" + id).addEventListener("click", function(){ setTimeout(updateHtmlPreview, 0); });
+  });
+  /* Hangatkan library saat tool dibuka supaya proses pertama lebih cepat */
+  loadHtml2pdfLib().catch(function(){ /* diabaikan — dicoba lagi saat proses */ });
+  setTimeout(updateHtmlPreview, 0);
+}
+function setupHtmlFromFile(){
+  var ta = $("optHtmlCode");
+  if (!ta || !state.files.length) return;
+  var f = state.files[0].file;
+  f.text().then(function(txt){
+    if (!state.tool || state.tool.id !== "html-pdf") return;
+    var cur = $("optHtmlCode"); if (!cur) return;
+    cur.value = txt;
+    updateHtmlPreview();
+    toast("Isi " + f.name + " dimasukkan ke kotak kode HTML.");
+  }).catch(function(){
+    toast("File HTML tidak bisa dibaca sebagai teks.");
+  });
+}
+
 /* ---------- Mesin proses ---------- */
 function parseRange(str, total){
   var pages = [];
@@ -2279,6 +2473,128 @@ var processors = {
       setProgress(100, "Selesai");
       var scopeNote = scope === "semua" ? "semua halaman" : (targets.length + " halaman (" + targets.join(", ") + ")");
       showResult("Berhasil memotong <b>" + scopeNote + "</b> — area yang dipertahankan " + Math.round(b.wRel * 100) + "% × " + Math.round(b.hRel * 100) + "% dari ukuran halaman. Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. Ingat, isi di luar kotak potong hanya disembunyikan, bukan dihapus dari file.", [{ url: url, name: name }]);
+    })();
+  },
+
+  "putar-pdf": function(){
+    return (async function(){
+      var angle = parseInt(pillValue("optRotateAngle") || "90", 10);
+      var scope = pillValue("optRotateScope") || "semua";
+      var file = state.files[0].file;
+      var buf = await file.arrayBuffer();
+      var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      var pages = doc.getPages();
+      var total = pages.length;
+      var targets;
+      if (scope === "rentang") {
+        var rangeStr = (($("optRotateRange") && $("optRotateRange").value) || "").trim();
+        if (!rangeStr) throw new Error("Isi dulu rentang halamannya, contoh: 1-3, 5, 8-10.");
+        targets = parseRange(rangeStr, total);
+        if (!targets.length) throw new Error("Tidak ada halaman yang cocok. PDF ini punya " + total + " halaman — pastikan nomor yang kamu tulis di antara 1 dan " + total + ".");
+      } else {
+        targets = pages.map(function(_, i){ return i + 1; });
+      }
+      var targetSet = {};
+      targets.forEach(function(n){ targetSet[n] = true; });
+      for (var i = 0; i < pages.length; i++) {
+        if (!targetSet[i + 1]) continue;
+        setProgress(10 + Math.round(i / total * 78), "Memutar halaman " + (i + 1) + " dari " + total + "…");
+        var page = pages[i];
+        var baru = (page.getRotation().angle + angle) % 360;
+        page.setRotation(PDFLib.degrees(baru));
+      }
+      setProgress(95, "Menyimpan hasil…");
+      var bytes = await doc.save();
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var name = baseName(file.name) + "-putar.pdf";
+      var url = downloadBlob(blob, name);
+      setProgress(100, "Selesai");
+      var labelSudut = angle === 90 ? "90° ke kanan" : (angle === 270 ? "90° ke kiri" : "180°");
+      showResult("Berhasil memutar <b>" + targets.length + " halaman</b> sebesar <b>" + labelSudut + "</b>. Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. File asli tidak berubah.", [{ url: url, name: name }]);
+    })();
+  },
+
+  "watermark": function(){
+    return (async function(){
+      var text = (($("optWmText") && $("optWmText").value) || "").trim();
+      if (!text) throw new Error("Isi dulu teks watermark-nya, misalnya DRAFT atau RAHASIA.");
+      var pos = pillValue("optWmPos") || "diagonal";
+      var sizeEl = $("optWmSize"), opEl = $("optWmOpacity");
+      var fontSize = sizeEl ? parseInt(sizeEl.value, 10) : 64;
+      if (!isFinite(fontSize)) fontSize = 64;
+      var opacityPct = opEl ? parseInt(opEl.value, 10) : 25;
+      if (!isFinite(opacityPct)) opacityPct = 25;
+      var opacity = opacityPct / 100;
+      var hex = pillValue("optWmColor") || "#888888";
+      var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, bcol = parseInt(hex.slice(5, 7), 16) / 255;
+      var color = PDFLib.rgb(r, g, bcol);
+      var file = state.files[0].file;
+      var buf = await file.arrayBuffer();
+      var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      var font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      var pages = doc.getPages();
+      var textWidth = font.widthOfTextAtSize(text, fontSize);
+      for (var i = 0; i < pages.length; i++) {
+        setProgress(8 + Math.round(i / pages.length * 84), "Menempel watermark di halaman " + (i + 1) + " dari " + pages.length + "…");
+        var page = pages[i];
+        var dims = page.getSize();
+        var W = dims.width, H = dims.height;
+        if (pos === "diagonal") {
+          page.drawText(text, { x: W / 2 - textWidth / 2, y: H / 2 - fontSize / 2, size: fontSize, font: font, color: color, opacity: opacity, rotate: PDFLib.degrees(45) });
+        } else if (pos === "tengah") {
+          page.drawText(text, { x: W / 2 - textWidth / 2, y: H / 2 - fontSize / 2, size: fontSize, font: font, color: color, opacity: opacity });
+        } else if (pos === "bawah") {
+          page.drawText(text, { x: W / 2 - textWidth / 2, y: 36, size: fontSize, font: font, color: color, opacity: opacity });
+        } else {
+          var stepX = textWidth + 90, stepY = fontSize * 3.2;
+          for (var yy = -fontSize; yy < H + fontSize; yy += stepY) {
+            for (var xx = -textWidth; xx < W + textWidth; xx += stepX) {
+              page.drawText(text, { x: xx, y: yy, size: fontSize, font: font, color: color, opacity: opacity, rotate: PDFLib.degrees(45) });
+            }
+          }
+        }
+      }
+      setProgress(95, "Menyimpan hasil…");
+      var bytes = await doc.save();
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var name = baseName(file.name) + "-watermark.pdf";
+      var url = downloadBlob(blob, name);
+      setProgress(100, "Selesai");
+      showResult("Watermark <b>\u201C" + escapeHtml(text) + "\u201D</b> berhasil ditempel ke <b>" + pages.length + " halaman</b>. Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis.", [{ url: url, name: name }]);
+    })();
+  },
+
+  "html-pdf": function(){
+    return (async function(){
+      var ta = $("optHtmlCode");
+      var code = ta ? ta.value : "";
+      if (!code || !code.trim()) throw new Error("Tempel kode HTML atau pilih file .html dulu.");
+      setProgress(10, "Memuat library HTML ke PDF…");
+      var html2pdf = await loadHtml2pdfLib();
+      var dims = htmlPaperDims();
+      setProgress(25, "Merender HTML…");
+      var capture = document.createElement("div");
+      capture.style.cssText = "position:absolute;left:-10000px;top:0;background:#ffffff;color:#111111;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;box-sizing:border-box;padding:24px;width:" + dims.w + "px;";
+      capture.innerHTML = sanitizeHtml(code);
+      document.body.appendChild(capture);
+      try {
+        await new Promise(function(r){ setTimeout(r, 60); });
+        setProgress(55, "Menyusun PDF…");
+        var opts = {
+          margin: 0,
+          image: { type: "jpeg", quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: dims.paper, orientation: dims.orient === "landscape" ? "landscape" : "portrait" }
+        };
+        var blob = await html2pdf().set(opts).from(capture).outputPdf("blob");
+        if (!blob) throw new Error("Hasil PDF kosong — coba periksa lagi kode HTML-nya.");
+        var name = state.files.length ? baseName(state.files[0].file.name) + ".pdf" : "html.pdf";
+        var url = downloadBlob(blob, name);
+        setProgress(100, "Selesai");
+        showResult("HTML berhasil diubah jadi PDF <b>" + dims.paper.toUpperCase() + " " + (dims.orient === "landscape" ? "lanskap" : "potret") + "</b> (" + fmtSize(blob.size) + "). File sudah terunduh otomatis. Ingat, isi PDF ini berupa gambar hasil render — teksnya tidak bisa diseleksi atau disalin.", [{ url: url, name: name }]);
+      } finally {
+        capture.remove();
+      }
     })();
   }
 
