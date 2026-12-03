@@ -192,12 +192,16 @@
   .sign-elem-head h3{margin:0}
   .sign-elem-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
   .sign-elem-empty{font-size:13px;color:var(--ink-3);border:1px dashed var(--line-2);border-radius:9px;padding:12px 14px;line-height:1.5}
-  .sign-elem-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;cursor:pointer}
+  .sign-elem-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;cursor:pointer}
   .sign-elem-row.selected{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
   .sign-elem-thumb{width:52px;height:38px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none}
   .sign-elem-meta{flex:1;min-width:0}
   .sign-elem-label{font-size:13.5px;font-weight:700}
   .sign-elem-scope{font-size:12.5px;color:var(--ink-3)}
+  .sign-elem-actions{display:flex;align-items:center;gap:6px;flex:none}
+  .sign-move-btn{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .sign-move-btn:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
+  .sign-move-btn:disabled{opacity:.35;cursor:not-allowed}
   .sign-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
   .sign-page-nav span{font-size:13.5px;font-weight:600;color:var(--ink-2);min-width:130px;text-align:center}
   .sign-upload-name{font-size:13px;color:var(--ink-2);margin-top:8px;word-break:break-all}
@@ -579,6 +583,7 @@ function buildOptions(tool){
       '<div class="sign-elem-head"><h3>Gambar di dokumen</h3><button type="button" class="btn btn-ghost-danger" id="btnSignClearAll" disabled>Hapus Semua</button></div>' +
       '<p class="sign-status" id="signElemCount" style="margin-top:8px">0 elemen di dokumen</p>' +
       '<div class="sign-elem-list" id="signElemList"></div>' +
+      '<p class="hint" style="margin-top:8px">Urutan tampil: gambar yang ditambah terakhir ada paling depan. Pakai tombol Depan/Belakang untuk mengatur tumpukannya — misalnya stempel di depan tanda tangan.</p>' +
       '<h3 style="margin-top:22px">2 — Posisi di halaman</h3>' +
       '<div class="sign-page-nav"><button type="button" class="icon-btn" id="btnSignPrev" aria-label="Halaman sebelumnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>' +
       '<span id="signPageInfo">Pilih file PDF dulu</span>' +
@@ -590,7 +595,7 @@ function buildOptions(tool){
       '<div class="radio-row" id="signScopeRow">' +
       '<button type="button" class="radio-pill active" data-val="ini">Halaman ini saja</button>' +
       '<button type="button" class="radio-pill" data-val="semua">Semua halaman</button></div>' +
-      '<div style="margin-top:12px"><button type="button" class="btn btn-ghost-danger" id="btnSignDelete" disabled>Hapus Elemen Terpilih</button></div>' +
+      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="btnSignBack" disabled>Ke Belakang</button><button type="button" class="btn" id="btnSignFront" disabled>Ke Depan</button><button type="button" class="btn btn-ghost-danger" id="btnSignDelete" disabled>Hapus Elemen Terpilih</button></div>' +
       '<p class="hint">Klik elemen di daftar atau di pratinjau untuk memilihnya, lalu geser posisinya dan atur ukurannya — slider dan pilihan halaman di atas mengubah elemen yang sedang terpilih. Elemen yang tidak terpakai gampang dihapus: tombol \u2715 di barisnya, tombol Hapus Elemen Terpilih, atau tombol Delete di keyboard. Kalau memilih "Semua halaman", posisi yang sama (relatif terhadap ukuran tiap halaman) diterapkan ke semua halaman — cocok untuk paraf.</p>';
     wireSignOptions(box);
   } else if (tool.options === "convert"){
@@ -962,6 +967,10 @@ function updateSignControls(){
   }
   var del = $("btnSignDelete");
   if (del) del.disabled = !el;
+  var idx = el ? signState.elements.indexOf(el) : -1;
+  var back = $("btnSignBack"), front = $("btnSignFront");
+  if (back) back.disabled = !el || idx <= 0;
+  if (front) front.disabled = !el || idx >= signState.elements.length - 1;
 }
 function positionSignOverlay(img, el){
   img.style.left = (el.xRel * 100) + "%";
@@ -1017,16 +1026,20 @@ function renderSignElemList(){
     empty.textContent = "Belum ada gambar di dokumen. Siapkan gambar di atas, lalu klik \u201C+ Tambah ke Dokumen\u201D — ulangi untuk gambar berikutnya (tanda tangan, stempel, materai, logo).";
     list.appendChild(empty);
   } else {
-    signState.elements.forEach(function(el){
+    signState.elements.forEach(function(el, idx){
       var row = document.createElement("div");
       row.className = "sign-elem-row" + (el.id === signState.selectedId ? " selected" : "");
       row.dataset.id = el.id;
       row.setAttribute("role", "button");
       row.setAttribute("tabindex", "0");
+      var isFirst = idx === 0, isLast = idx === signState.elements.length - 1;
       row.innerHTML =
         '<img class="sign-elem-thumb" alt="" src="' + el.url + '" />' +
         '<span class="sign-elem-meta"><span class="sign-elem-label">' + escapeHtml(el.label) + '</span><br><span class="sign-elem-scope">' + signScopeLabel(el) + ' \u2022 ' + Math.round(el.widthRel * 100) + '% lebar halaman</span></span>' +
-        '<button type="button" class="icon-btn" data-del="' + el.id + '" aria-label="Hapus ' + escapeHtml(el.label) + ' dari dokumen" title="Hapus gambar ini"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+        '<span class="sign-elem-actions">' +
+        '<button type="button" class="sign-move-btn" data-move="-1" data-mid="' + el.id + '" aria-label="Pindahkan ' + escapeHtml(el.label) + ' ke belakang" title="Ke belakang (di bawah elemen sebelumnya)"' + (isFirst ? " disabled" : "") + '>\u25bc Belakang</button>' +
+        '<button type="button" class="sign-move-btn" data-move="1" data-mid="' + el.id + '" aria-label="Pindahkan ' + escapeHtml(el.label) + ' ke depan" title="Ke depan (di atas elemen berikutnya)"' + (isLast ? " disabled" : "") + '>\u25b2 Depan</button>' +
+        '<button type="button" class="icon-btn" data-del="' + el.id + '" aria-label="Hapus ' + escapeHtml(el.label) + ' dari dokumen" title="Hapus gambar ini"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>';
       list.appendChild(row);
     });
   }
@@ -1052,6 +1065,18 @@ function deleteSignElement(id){
   renderSignOverlays();
   updateSignStatus();
   toast(removed.label + " dihapus dari dokumen.");
+}
+function moveSignElement(id, dir){
+  var idx = -1;
+  for (var i = 0; i < signState.elements.length; i++) if (signState.elements[i].id === id) idx = i;
+  if (idx < 0) return;
+  var target = idx + dir;
+  if (target < 0 || target >= signState.elements.length) return;
+  var tmp = signState.elements[idx];
+  signState.elements[idx] = signState.elements[target];
+  signState.elements[target] = tmp;
+  renderSignElemList();
+  renderSignOverlays();
 }
 function clearAllSignElements(){
   signState.elements.forEach(function(el){ if (el.url) URL.revokeObjectURL(el.url); });
@@ -1266,6 +1291,12 @@ function wireSignOptions(box){
   /* Daftar elemen: klik = pilih, tombol silang = hapus */
   var list = box.querySelector("#signElemList");
   list.addEventListener("click", function(e){
+    var mv = e.target.closest("[data-move]");
+    if (mv) {
+      e.stopPropagation();
+      if (!mv.disabled) moveSignElement(mv.dataset.mid, parseInt(mv.dataset.move, 10));
+      return;
+    }
     var del = e.target.closest("[data-del]");
     if (del) { e.stopPropagation(); deleteSignElement(del.dataset.del); return; }
     var row = e.target.closest(".sign-elem-row");
@@ -1273,6 +1304,7 @@ function wireSignOptions(box){
   });
   list.addEventListener("keydown", function(e){
     if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("button")) return;
     var row = e.target.closest(".sign-elem-row");
     if (row) { e.preventDefault(); selectSignElement(row.dataset.id); }
   });
@@ -1303,6 +1335,13 @@ function wireSignOptions(box){
   /* Hapus elemen terpilih */
   box.querySelector("#btnSignDelete").addEventListener("click", function(){
     if (signState.selectedId) deleteSignElement(signState.selectedId);
+  });
+  /* Urutan tumpukan elemen terpilih */
+  box.querySelector("#btnSignBack").addEventListener("click", function(){
+    if (signState.selectedId) moveSignElement(signState.selectedId, -1);
+  });
+  box.querySelector("#btnSignFront").addEventListener("click", function(){
+    if (signState.selectedId) moveSignElement(signState.selectedId, 1);
   });
   /* Navigasi halaman */
   box.querySelector("#btnSignPrev").addEventListener("click", function(){
