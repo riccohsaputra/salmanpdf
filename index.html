@@ -277,6 +277,7 @@
   .html-preview-inner{transform-origin:top left;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:break-word}
   .html-preview-inner img{max-width:100%}
   .html-preview-empty{padding:38px 16px;text-align:center;color:#7A8087;font-size:14px;line-height:1.6}
+  .html-preview-frame{display:block;width:100%;height:100%;border:0;background:#fff}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"SalmanPDF","url":"https://riccohsaputra.github.io/salmanpdf/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"id","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"author":{"@type":"Person","name":"Ricco Abu Salman"},"featureList":"Gabung PDF, Pisah PDF, Kompres PDF, PDF ke JPG/PNG, PDF ke TXT, JPG/PNG/WebP ke PDF, Konversi Gambar, Kompres Gambar, Hapus Background, Edit Halaman PDF, Crop PDF, Putar PDF, Watermark PDF, Tanda Tangan PDF, Protect PDF, Unlock PDF, HTML ke PDF, Nomor Halaman PDF, OCR PDF"}
@@ -854,7 +855,7 @@ function buildOptions(tool){
       '<button type="button" class="radio-pill active" data-val="portrait">Potret</button>' +
       '<button type="button" class="radio-pill" data-val="landscape">Lanskap</button></div>' +
       '<h3 style="margin-top:18px">Pratinjau</h3>' +
-      '<div class="html-preview-shell"><div class="html-preview-paper" id="htmlPreviewPaper"><div class="html-preview-inner" id="htmlPreviewInner"><div class="html-preview-empty">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div></div></div></div>' +
+      '<div class="html-preview-shell"><div class="html-preview-paper" id="htmlPreviewPaper"><iframe class="html-preview-frame" id="htmlPreviewFrame" sandbox title="Pratinjau HTML" aria-label="Pratinjau HTML"></iframe></div></div>' +
       '<p class="hint">Pratinjau diperbarui langsung saat kode atau pilihan kertas berubah. Konten yang lebih panjang dari satu halaman akan otomatis dipecah menjadi beberapa halaman di PDF hasil.</p>';
     wirePills(box.querySelector("#optHtmlPaper"));
     wirePills(box.querySelector("#optHtmlOrient"));
@@ -2070,13 +2071,50 @@ function sanitizeHtml(html){
   var headStyles = "";
   parsed.querySelectorAll("head style").forEach(function(st){ headStyles += st.textContent + "\n"; });
   parsed.querySelectorAll("script, iframe, object, embed, link").forEach(function(el){ el.remove(); });
+  var urlAttrs = { href: true, src: true, action: true, formaction: true, poster: true, "xlink:href": true };
+  var allowedSchemes = { http: true, https: true, mailto: true };
+  var allowedImgData = ["data:image/png", "data:image/jpeg", "data:image/gif", "data:image/webp", "data:image/svg+xml"];
   parsed.querySelectorAll("*").forEach(function(el){
     if (!el.attributes) return;
     for (var i = el.attributes.length - 1; i >= 0; i--) {
       var attr = el.attributes[i];
-      if (/^on/i.test(attr.name)) { el.removeAttribute(attr.name); continue; }
-      if ((attr.name === "href" || attr.name === "src" || attr.name === "action" || attr.name === "formaction") && /^\s*javascript:/i.test(attr.value || "")) {
-        el.removeAttribute(attr.name);
+      var rawName = attr.name || "";
+      var lowerName = rawName.toLowerCase();
+      if (/^on/i.test(rawName)) { el.removeAttribute(rawName); continue; }
+      var localName = (attr.localName || rawName.split(":").pop() || "").toLowerCase();
+      var isUrlAttr = !!urlAttrs[lowerName] || localName === "href" || /:href$/.test(lowerName);
+      if (!isUrlAttr) continue;
+      /* Normalisasi: buang semua kontrol C0 + spasi (U+0000–U+0020) — browser membuangnya saat mem-parse URL */
+      var normalized = String(attr.value || "").replace(/[\u0000-\u0020]/g, "");
+      var colonIdx = normalized.indexOf(":");
+      if (colonIdx === -1) continue; /* tanpa skema: relatif, #fragment, ?query */
+      var slashIdx = normalized.indexOf("/");
+      var qIdx = normalized.indexOf("?");
+      var hIdx = normalized.indexOf("#");
+      var firstDelim = Math.min(
+        slashIdx === -1 ? Infinity : slashIdx,
+        qIdx === -1 ? Infinity : qIdx,
+        hIdx === -1 ? Infinity : hIdx
+      );
+      if (colonIdx > firstDelim) continue; /* ':' setelah /, ?, # bukan pemisah skema (termasuk protocol-relative //host) */
+      var scheme = normalized.slice(0, colonIdx).toLowerCase();
+      if (allowedSchemes[scheme]) continue;
+      /* Pengecualian: src pada IMG boleh data:image/* tertentu */
+      if (scheme === "data" && el.tagName && el.tagName.toUpperCase() === "IMG" && lowerName === "src") {
+        var lowerNorm = normalized.toLowerCase();
+        var imgOk = false;
+        for (var d = 0; d < allowedImgData.length; d++) {
+          if (lowerNorm.indexOf(allowedImgData[d]) === 0) {
+            var nextCh = lowerNorm.charAt(allowedImgData[d].length);
+            if (nextCh === ";" || nextCh === "," || nextCh === "") { imgOk = true; }
+            break;
+          }
+        }
+        if (imgOk) continue;
+      }
+      el.removeAttribute(rawName);
+      if (el.hasAttribute && el.hasAttribute(rawName)) {
+        try { el.removeAttributeNS(attr.namespaceURI || null, attr.localName || rawName); } catch (e) {}
       }
     }
   });
@@ -2094,30 +2132,29 @@ function htmlPaperDims(){
   if (orient === "landscape") { var t = dims.w; dims.w = dims.h; dims.h = t; }
   return { paper: paper, orient: orient, w: dims.w, h: dims.h };
 }
+var htmlPreviewLastSrcdoc = null;
+function htmlPreviewSrcdoc(code){
+  var baseStyle = "html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:break-word}body{padding:24px;box-sizing:border-box}img{max-width:100%}";
+  if (!code || !code.trim()) {
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><style>" + baseStyle + "body{padding:0}.empty{padding:38px 16px;text-align:center;color:#7A8087;font-size:14px;line-height:1.6}</style></head><body><div class=\"empty\">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div></body></html>";
+  }
+  return "<!doctype html><html><head><meta charset=\"utf-8\"><style>" + baseStyle + "</style></head><body>" + sanitizeHtml(code) + "</body></html>";
+}
 function updateHtmlPreview(){
-  var paperEl = $("htmlPreviewPaper"), inner = $("htmlPreviewInner"), ta = $("optHtmlCode");
-  if (!paperEl || !inner || !ta) return;
+  var paperEl = $("htmlPreviewPaper"), frame = $("htmlPreviewFrame"), ta = $("optHtmlCode");
+  if (!paperEl || !frame || !ta) return;
   var dims = htmlPaperDims();
   var shell = paperEl.parentElement;
   var avail = shell ? (shell.clientWidth || 680) : 680;
   var displayW = Math.min(avail, 680);
   if (dims.w < dims.h) displayW = Math.min(displayW, Math.round(680 * dims.w / dims.h));
-  var scale = displayW / dims.w;
-  var code = ta.value || "";
-  if (!code.trim()) {
-    inner.style.width = dims.w + "px";
-    inner.style.padding = "0";
-    inner.innerHTML = '<div class="html-preview-empty">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div>';
-  } else {
-    inner.style.width = dims.w + "px";
-    inner.style.padding = "24px";
-    inner.style.boxSizing = "border-box";
-    inner.innerHTML = sanitizeHtml(code);
-  }
-  inner.style.transform = "scale(" + scale + ")";
   paperEl.style.width = displayW + "px";
-  var contentH = inner.scrollHeight || dims.h;
-  paperEl.style.height = Math.max(Math.round(displayW * dims.h / dims.w), Math.round(contentH * scale)) + "px";
+  paperEl.style.height = Math.round(displayW * dims.h / dims.w) + "px";
+  var docHtml = htmlPreviewSrcdoc(ta.value || "");
+  if (docHtml !== htmlPreviewLastSrcdoc) {
+    htmlPreviewLastSrcdoc = docHtml;
+    frame.srcdoc = docHtml;
+  }
 }
 var htmlPreviewTimer = null;
 function scheduleHtmlPreview(){
@@ -2125,6 +2162,7 @@ function scheduleHtmlPreview(){
   htmlPreviewTimer = setTimeout(updateHtmlPreview, 180);
 }
 function wireHtmlOptions(box){
+  htmlPreviewLastSrcdoc = null;
   var ta = box.querySelector("#optHtmlCode");
   ta.addEventListener("input", scheduleHtmlPreview);
   ["optHtmlPaper", "optHtmlOrient"].forEach(function(id){
@@ -2345,7 +2383,7 @@ var processors = {
       if (saved > 0) {
         showResult("Ukuran turun dari <b>" + fmtSize(file.size) + "</b> menjadi <b>" + fmtSize(outBlob.size) + "</b> — hemat " + pct + "%. File sudah terunduh otomatis.", [{ url: url, name: name }]);
       } else {
-        showResult("PDF ini sudah cukup efisien, jadi hasil kompresnya <b>" + fmtSize(outBlob.size) + "</b> (tidak lebih kecil dari aslinya " + fmtSize(file.size) + "). Tetap kami unduhkan — kalau mode tadi Ringan, coba mode Kuat untuk hasil jauh lebih kecil.", [{ url: url, name: name }]);
+        showResult("Kompresi selesai, tapi hasilnya (<b>" + fmtSize(outBlob.size) + "</b>) tidak lebih kecil dari file asli (<b>" + fmtSize(file.size) + "</b>) — file ini kemungkinan sudah terkompresi maksimal. File tetap terunduh otomatis — kalau mode tadi Ringan, coba mode Kuat untuk hasil jauh lebih kecil.", [{ url: url, name: name }]);
       }
     })();
   },
@@ -3187,7 +3225,12 @@ $("btnProcess").addEventListener("click", function(){
   processors[state.tool.id]().catch(function(err){
     console.error(err);
     $("progressWrap").style.display = "none";
-    var msg = (err && err.message) ? err.message : "Terjadi kesalahan saat memproses file.";
+    var msg = "";
+    if (err) {
+      if (typeof err === "string" && err.trim()) msg = err.trim();
+      else if (err.message && String(err.message).trim()) msg = String(err.message).trim();
+    }
+    if (!msg) msg = "Terjadi kesalahan saat memproses file.";
     if (state.tool && state.tool.id !== "protect-pdf" && state.tool.id !== "unlock-pdf" && /encrypt|password/i.test(msg)) msg = "PDF ini dilindungi kata sandi, jadi tidak bisa dibuka. Lepaskan dulu perlindungannya dengan tool Unlock PDF, lalu coba lagi.";
     showError("Gagal memproses: " + msg);
   }).finally(function(){
