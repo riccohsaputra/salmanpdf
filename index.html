@@ -134,7 +134,7 @@
   .opt-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
   .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}
   .field label{font-size:13px;font-weight:600;color:var(--ink-2)}
-  .field input[type="text"],.field select{border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:15px;background:var(--surface);color:var(--ink);min-height:42px;width:100%}
+  .field input[type="text"],.field input[type="number"],.field select{border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:15px;background:var(--surface);color:var(--ink);min-height:42px;width:100%}
   .field input[type="range"]{width:100%;accent-color:var(--red);min-height:42px}
   .hint{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin-top:8px}
   .radio-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -358,6 +358,10 @@ var TOOLS = [
     title:"Konversi Gambar", desc:"Ubah format gambar antar JPG, PNG, dan WebP. Banyak file akan dibungkus dalam satu file ZIP.",
     cardDesc:"Ganti format JPG, PNG, atau WebP dengan kualitas yang bisa diatur.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:false, minFiles:1, actionLabel:"Konversi Gambar", options:"convert" },
+  { id:"kompres-gambar", cat:"gambar", catLabel:"Gambar", color:"#00897B", icon:"compress",
+    title:"Kompres Gambar", desc:"Kecilkan ukuran file gambar sampai di bawah batas yang kamu tentukan, misalnya untuk upload lamaran, berkas, atau formulir yang membatasi ukuran file. Semua proses berjalan di browser ini; gambar kamu tidak diunggah ke server mana pun.",
+    cardDesc:"Kecilkan ukuran JPG, PNG, atau WebP ke target KB — pas buat syarat upload berkas.",
+    accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:false, minFiles:1, actionLabel:"Kompres Gambar", options:"imgcompress" },
   { id:"hapus-bg", cat:"gambar", catLabel:"Gambar", color:"#5B8C5A", icon:"scissors",
     title:"Hapus Background", desc:"Hapus background gambar menjadi transparan (PNG) dengan AI yang berjalan langsung di browser ini. Gambar kamu tidak diunggah ke server mana pun — yang diunduh dari internet hanya model AI-nya (±40 MB), dan itu hanya saat pertama kali tool ini dipakai; setelahnya model tersimpan di cache browser. Proses pertama bisa memakan waktu lebih lama, proses berikutnya jauh lebih cepat.",
     cardDesc:"Background foto jadi transparan (PNG) — diproses AI di browser, tanpa upload.",
@@ -504,6 +508,28 @@ function buildOptions(tool){
     pg.addEventListener("dragleave", onEditDragLeave);
     pg.addEventListener("drop", onEditDrop);
     pg.addEventListener("dragend", onEditDragEnd);
+  } else if (tool.options === "imgcompress"){
+    box.innerHTML = '<h3>Mode kompres</h3><div class="radio-row" id="optImgCompMode">' +
+      '<button type="button" class="radio-pill active" data-val="target">Target ukuran</button>' +
+      '<button type="button" class="radio-pill" data-val="kualitas">Kualitas</button></div>' +
+      '<div class="opt-row" style="margin-top:14px"><div class="field" id="imgCompTargetWrap" style="flex:0 1 220px">' +
+      '<label for="optTargetKB">Target ukuran maksimum (KB)</label>' +
+      '<input type="number" id="optTargetKB" value="200" min="10" max="10240" step="10" inputmode="numeric" /></div>' +
+      '<div class="field" id="imgCompQualityWrap" style="display:none"><label for="optImgQuality">Kualitas: <span id="optImgQualityVal">80</span>%</label>' +
+      '<input type="range" id="optImgQuality" min="10" max="95" value="80" /></div></div>' +
+      '<p class="hint">Mode <b>Target ukuran</b>: mesin berusaha membuat hasil tidak melebihi target KB yang kamu tentukan. Mode <b>Kualitas</b>: gambar dikompres satu kali pada kualitas yang dipilih.<br>PNG bertransparansi tetap PNG (dikecilkan lewat dimensi); PNG tanpa transparansi diubah ke JPG agar target tercapai.</p>';
+    var modeRow = box.querySelector("#optImgCompMode");
+    modeRow.addEventListener("click", function(e){
+      var p = e.target.closest(".radio-pill"); if (!p) return;
+      modeRow.querySelectorAll(".radio-pill").forEach(function(x){ x.classList.remove("active"); });
+      p.classList.add("active");
+      var isTarget = p.dataset.val === "target";
+      box.querySelector("#imgCompTargetWrap").style.display = isTarget ? "" : "none";
+      box.querySelector("#imgCompQualityWrap").style.display = isTarget ? "none" : "";
+    });
+    box.querySelector("#optImgQuality").addEventListener("input", function(){
+      box.querySelector("#optImgQualityVal").textContent = this.value;
+    });
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
       '<label for="optTarget">Ubah ke</label><select id="optTarget"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
@@ -1064,6 +1090,148 @@ var processors = {
         var url2 = downloadBlob(zipBlob, zipName);
         setProgress(100, "Selesai");
         showResult("<b>" + results.length + " gambar</b> berhasil diubah ke " + target.toUpperCase() + " dan dibungkus dalam satu ZIP (" + fmtSize(zipBlob.size) + "). File sudah terunduh otomatis.", [{ url: url2, name: zipName }]);
+      }
+    })();
+  },
+
+  "kompres-gambar": function(){
+    return (async function(){
+      var mode = pillValue("optImgCompMode") || "target";
+      var targetKB = 200;
+      var targetEl = $("optTargetKB");
+      if (targetEl) {
+        targetKB = parseInt(targetEl.value, 10);
+        if (!isFinite(targetKB)) targetKB = 200;
+        targetKB = Math.max(10, Math.min(10240, targetKB));
+      }
+      var targetBytes = targetKB * 1024;
+      var sliderQ = 80;
+      var qEl = $("optImgQuality");
+      if (qEl) { sliderQ = parseInt(qEl.value, 10); if (!isFinite(sliderQ)) sliderQ = 80; sliderQ = Math.max(10, Math.min(95, sliderQ)); }
+      var sliderQuality = sliderQ / 100;
+
+      function hasTransparency(canvas){
+        try {
+          var ctx = canvas.getContext("2d");
+          var w = canvas.width, h = canvas.height;
+          var data = ctx.getImageData(0, 0, w, h).data;
+          var totalPixels = w * h;
+          var step = Math.max(1, Math.floor(totalPixels / 500000));
+          for (var p = 0; p < totalPixels; p += step) {
+            if (data[p * 4 + 3] < 255) return true;
+          }
+          return false;
+        } catch (e) { return false; }
+      }
+      function makeCanvas(img, scale, outMime){
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx = c.getContext("2d");
+        if (outMime === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      }
+
+      var results = [];
+      var totalOrig = 0, totalOut = 0;
+      for (var i = 0; i < state.files.length; i++) {
+        setProgress(Math.round(i / state.files.length * 88) + 5, "Mengompres " + (i+1) + " dari " + state.files.length + " gambar…");
+        var f = state.files[i].file;
+        totalOrig += f.size;
+        var kind = fileKind(f);
+        var loaded = await loadImageFromFile(f);
+        var img = loaded.img;
+        try {
+          /* Tentukan format keluaran */
+          var outMime, outExt;
+          if (kind === "PNG") {
+            var probe = makeCanvas(img, 1, "image/png");
+            if (hasTransparency(probe)) { outMime = "image/png"; outExt = "png"; }
+            else { outMime = "image/jpeg"; outExt = "jpg"; }
+          } else if (kind === "WEBP") { outMime = "image/webp"; outExt = "webp"; }
+          else { outMime = "image/jpeg"; outExt = "jpg"; }
+
+          var blob = null;
+
+          if (mode === "kualitas") {
+            var c1 = makeCanvas(img, 1, outMime);
+            blob = await canvasToBlob(c1, outMime, sliderQuality);
+            if (!blob) throw new Error("Browser tidak mendukung format hasil untuk file " + f.name + ".");
+          } else if (outMime === "image/png") {
+            /* PNG: hanya bisa dikecilkan lewat dimensi */
+            var scaleP = 1, bestP = null;
+            for (var sP = 0; sP <= 6; sP++) {
+              var cP = makeCanvas(img, scaleP, outMime);
+              var bP = await canvasToBlob(cP, outMime, 1);
+              if (!bP) throw new Error("Browser tidak mendukung format PNG untuk file " + f.name + ".");
+              if (!bestP || bP.size < bestP.size) bestP = bP;
+              if (bP.size <= targetBytes) { bestP = bP; break; }
+              if (sP === 6) break;
+              scaleP *= 0.85;
+            }
+            blob = bestP;
+          } else {
+            /* Lossy (JPG/WebP): pencarian kualitas + pengecilan dimensi bertahap */
+            var scaleL = 1, bestL = null, doneL = false;
+            for (var sL = 0; sL <= 6 && !doneL; sL++) {
+              var cL = makeCanvas(img, scaleL, outMime);
+              var bHigh = await canvasToBlob(cL, outMime, 0.92);
+              if (!bHigh) throw new Error("Browser tidak mendukung format hasil untuk file " + f.name + ".");
+              if (!bestL || bHigh.size < bestL.size) bestL = bHigh;
+              if (bHigh.size <= targetBytes) { bestL = bHigh; doneL = true; break; }
+              var bLow = await canvasToBlob(cL, outMime, 0.4);
+              if (bLow) {
+                if (!bestL || bLow.size < bestL.size) bestL = bLow;
+                if (bLow.size <= targetBytes) {
+                  /* Pencarian biner: kualitas tertinggi yang masih <= target */
+                  var lo = 0.4, hi = 0.92, bestFit = bLow;
+                  for (var iter = 0; iter < 6; iter++) {
+                    var mid = (lo + hi) / 2;
+                    var bMid = await canvasToBlob(cL, outMime, mid);
+                    if (!bMid) break;
+                    if (bMid.size <= targetBytes) { bestFit = bMid; lo = mid; } else { hi = mid; }
+                  }
+                  bestL = bestFit; doneL = true; break;
+                }
+              }
+              if (sL === 6) break;
+              scaleL *= 0.85;
+            }
+            blob = bestL;
+          }
+          if (!blob) throw new Error("Gambar tidak berhasil dikompres: " + f.name);
+          totalOut += blob.size;
+          results.push({ blob: blob, name: baseName(f.name) + "-kompres." + outExt, orig: f.size });
+        } finally {
+          URL.revokeObjectURL(loaded.url);
+        }
+      }
+
+      var pctTotal = totalOrig > 0 ? Math.round((totalOrig - totalOut) / totalOrig * 100) : 0;
+      var sizeNote;
+      if (totalOut < totalOrig) {
+        sizeNote = "Total ukuran turun dari <b>" + fmtSize(totalOrig) + "</b> menjadi <b>" + fmtSize(totalOut) + "</b> — hemat " + pctTotal + "%.";
+      } else {
+        sizeNote = "Total hasil <b>" + fmtSize(totalOut) + "</b> (asli " + fmtSize(totalOrig) + ") — gambar ini tampaknya sudah kecil/efisien, jadi hasilnya tidak lebih kecil dari aslinya.";
+      }
+      if (mode === "target" && totalOut > targetBytes && results.length === 1) {
+        sizeNote += " Target " + fmtSize(targetBytes) + " belum tercapai sepenuhnya — yang diberikan adalah hasil terkecil yang bisa dicapai.";
+      }
+
+      if (results.length === 1) {
+        var url1 = downloadBlob(results[0].blob, results[0].name);
+        setProgress(100, "Selesai");
+        showResult("Gambar berhasil dikompres. " + sizeNote + " File sudah terunduh otomatis.", [{ url: url1, name: results[0].name }]);
+      } else {
+        setProgress(96, "Membungkus jadi ZIP…");
+        var zip = new JSZip();
+        results.forEach(function(r){ zip.file(r.name, r.blob); });
+        var zipBlob = await zip.generateAsync({ type: "blob" });
+        var zipName = "gambar-kompres-salmanpdf.zip";
+        var url2 = downloadBlob(zipBlob, zipName);
+        setProgress(100, "Selesai");
+        showResult("<b>" + results.length + " gambar</b> berhasil dikompres dan dibungkus dalam satu ZIP (" + fmtSize(zipBlob.size) + "). " + sizeNote + " File sudah terunduh otomatis.", [{ url: url2, name: zipName }]);
       }
     })();
   },
