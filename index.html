@@ -184,8 +184,20 @@
   .sign-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
   .sign-preview-wrap canvas{display:block;width:100%;height:auto}
   .sign-preview-empty{padding:38px 16px;text-align:center;color:var(--ink-3);font-size:14px;background:var(--surface-2)}
-  #signOverlay{position:absolute;display:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-  #signOverlay:active{cursor:grabbing}
+  .sign-overlay{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none}
+  .sign-overlay.sel{outline:2px solid var(--red);outline-offset:1px;cursor:grab}
+  .sign-overlay.sel:active{cursor:grabbing}
+  .sign-overlay.other{opacity:.55;outline:1px dashed rgba(20,20,20,.5);outline-offset:1px;cursor:pointer}
+  .sign-elem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px}
+  .sign-elem-head h3{margin:0}
+  .sign-elem-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .sign-elem-empty{font-size:13px;color:var(--ink-3);border:1px dashed var(--line-2);border-radius:9px;padding:12px 14px;line-height:1.5}
+  .sign-elem-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;cursor:pointer}
+  .sign-elem-row.selected{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+  .sign-elem-thumb{width:52px;height:38px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none}
+  .sign-elem-meta{flex:1;min-width:0}
+  .sign-elem-label{font-size:13.5px;font-weight:700}
+  .sign-elem-scope{font-size:12.5px;color:var(--ink-3)}
   .sign-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
   .sign-page-nav span{font-size:13.5px;font-weight:600;color:var(--ink-2);min-width:130px;text-align:center}
   .sign-upload-name{font-size:13px;color:var(--ink-2);margin-top:8px;word-break:break-all}
@@ -357,9 +369,9 @@ var TOOLS = [
     cardDesc:"Kecilkan ukuran PDF biar gampang dikirim lewat WA atau email.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Kompres PDF", options:"compress" },
   { id:"tanda-tangan", cat:"atur", catLabel:"Atur PDF", color:"#3949AB", icon:"sign",
-    title:"Tanda Tangan PDF", desc:"Tempelkan gambar tanda tangan ke halaman PDF pada posisi yang kamu atur sendiri. Catatan jujur: ini tanda tangan visual (gambar yang ditempel), bukan Tanda Tangan Elektronik tersertifikasi — untuk dokumen resmi yang membutuhkan kekuatan hukum, gunakan penyedia TTE tersertifikasi. PNG transparan hasilnya paling rapi; foto tanda tangan di kertas bisa dibersihkan dulu lewat tool Hapus Background.",
-    cardDesc:"Tempel tanda tangan ke halaman PDF — upload gambar atau gambar langsung di layar.",
-    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tempel Tanda Tangan", options:"signpdf" },
+    title:"Tanda Tangan PDF", desc:"Tempelkan gambar tanda tangan ke halaman PDF pada posisi yang kamu atur sendiri. Bisa beberapa gambar sekaligus — tanda tangan, stempel, materai, sampai logo — masing-masing diatur posisi dan halamannya sendiri, lalu ditempel dalam sekali proses. Catatan jujur: ini tanda tangan visual (gambar yang ditempel), bukan Tanda Tangan Elektronik tersertifikasi — untuk dokumen resmi yang membutuhkan kekuatan hukum, gunakan penyedia TTE tersertifikasi. PNG transparan hasilnya paling rapi; foto tanda tangan di kertas bisa dibersihkan dulu lewat tool Hapus Background.",
+    cardDesc:"Tempel tanda tangan, stempel, dan gambar lain ke PDF — bisa banyak gambar sekaligus.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tempel ke PDF", options:"signpdf" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
     title:"PDF ke JPG / PNG", desc:"Ubah setiap halaman PDF menjadi gambar. Banyak halaman akan dibungkus dalam satu file ZIP.",
     cardDesc:"Setiap halaman PDF jadi gambar JPG atau PNG berkualitas tinggi.",
@@ -551,30 +563,35 @@ function buildOptions(tool){
     });
   } else if (tool.options === "signpdf"){
     box.innerHTML =
-      '<h3>1 — Sumber tanda tangan</h3>' +
+      '<h3>1 — Siapkan gambar</h3>' +
       '<div class="radio-row" id="signSourceRow">' +
       '<button type="button" class="radio-pill active" data-val="upload">Upload gambar</button>' +
       '<button type="button" class="radio-pill" data-val="draw">Gambar di layar</button></div>' +
       '<div id="signUploadPanel" style="margin-top:14px">' +
-      '<button type="button" class="btn" id="btnSignUpload">Pilih Gambar Tanda Tangan</button>' +
+      '<button type="button" class="btn" id="btnSignUpload">Pilih Gambar</button>' +
       '<input type="file" id="signUploadInput" accept=".png,.jpg,.jpeg,.webp" style="display:none" />' +
       '<div class="sign-upload-name" id="signUploadName">Belum ada gambar dipilih. PNG transparan hasilnya paling rapi.</div></div>' +
       '<div id="signDrawPanel" style="display:none;margin-top:14px">' +
       '<div class="sign-pad-wrap"><canvas id="signPad" width="1120" height="440" aria-label="Area menggambar tanda tangan"></canvas></div>' +
       '<div style="margin-top:10px"><button type="button" class="btn" id="btnSignClear">Bersihkan</button></div></div>' +
-      '<p class="sign-status" id="signStatus" style="margin-top:12px">Tanda tangan belum disiapkan.</p>' +
+      '<p class="sign-status" id="signStatus" style="margin-top:12px">Belum ada gambar disiapkan.</p>' +
+      '<div style="margin-top:10px"><button type="button" class="btn btn-red" id="btnSignAdd" disabled>+ Tambah ke Dokumen</button></div>' +
+      '<div class="sign-elem-head"><h3>Gambar di dokumen</h3><button type="button" class="btn btn-ghost-danger" id="btnSignClearAll" disabled>Hapus Semua</button></div>' +
+      '<p class="sign-status" id="signElemCount" style="margin-top:8px">0 elemen di dokumen</p>' +
+      '<div class="sign-elem-list" id="signElemList"></div>' +
       '<h3 style="margin-top:22px">2 — Posisi di halaman</h3>' +
       '<div class="sign-page-nav"><button type="button" class="icon-btn" id="btnSignPrev" aria-label="Halaman sebelumnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>' +
       '<span id="signPageInfo">Pilih file PDF dulu</span>' +
       '<button type="button" class="icon-btn" id="btnSignNext" aria-label="Halaman berikutnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
-      '<div class="sign-preview-wrap" id="signPreviewWrap"><div class="sign-preview-empty" id="signPreviewEmpty">Pratinjau halaman PDF akan muncul di sini.<br>Setelah tanda tangan siap, geser gambarnya ke posisi yang kamu mau.</div><canvas id="signPreviewCanvas" style="display:none"></canvas><img id="signOverlay" alt="Gambar tanda tangan yang bisa digeser di atas pratinjau halaman" draggable="false" /></div>' +
-      '<div class="opt-row" style="margin-top:14px"><div class="field" style="flex:1;min-width:200px"><label for="signSize">Ukuran tanda tangan: <span id="signSizeVal">30</span>% dari lebar halaman</label>' +
+      '<div class="sign-preview-wrap" id="signPreviewWrap"><div class="sign-preview-empty" id="signPreviewEmpty">Pratinjau halaman PDF akan muncul di sini.<br>Setelah gambar ditambahkan ke dokumen, geser elemen terpilih ke posisi yang kamu mau.</div><canvas id="signPreviewCanvas" style="display:none"></canvas></div>' +
+      '<div class="opt-row" style="margin-top:14px"><div class="field" style="flex:1;min-width:200px"><label for="signSize">Ukuran elemen terpilih: <span id="signSizeVal">30</span>% dari lebar halaman</label>' +
       '<input type="range" id="signSize" min="10" max="60" value="30" /></div></div>' +
       '<h3 style="margin-top:18px">3 — Tempel di halaman mana?</h3>' +
       '<div class="radio-row" id="signScopeRow">' +
       '<button type="button" class="radio-pill active" data-val="ini">Halaman ini saja</button>' +
       '<button type="button" class="radio-pill" data-val="semua">Semua halaman</button></div>' +
-      '<p class="hint">Geser tanda tangan langsung di atas pratinjau untuk mengatur posisinya. Kalau memilih "Semua halaman", posisi yang sama (relatif terhadap ukuran tiap halaman) diterapkan ke semua halaman — cocok untuk paraf.</p>';
+      '<div style="margin-top:12px"><button type="button" class="btn btn-ghost-danger" id="btnSignDelete" disabled>Hapus Elemen Terpilih</button></div>' +
+      '<p class="hint">Klik elemen di daftar atau di pratinjau untuk memilihnya, lalu geser posisinya dan atur ukurannya — slider dan pilihan halaman di atas mengubah elemen yang sedang terpilih. Elemen yang tidak terpakai gampang dihapus: tombol \u2715 di barisnya, tombol Hapus Elemen Terpilih, atau tombol Delete di keyboard. Kalau memilih "Semua halaman", posisi yang sama (relatif terhadap ukuran tiap halaman) diterapkan ke semua halaman — cocok untuk paraf.</p>';
     wireSignOptions(box);
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
@@ -873,60 +890,180 @@ function onEditDragEnd(){
   });
 }
 
-/* ---------- Tanda Tangan: state, pad, pratinjau, overlay ---------- */
+/* ---------- Tanda Tangan: banyak elemen gambar ---------- */
 var signState = {
   source: "upload",
   uploadFile: null, uploadUrl: null, uploadAspect: 0,
   padHasInk: false, drawAspect: 0,
-  xRel: 0.6, yRel: 0.78, widthRel: 0.3,
+  elements: [], selectedId: null, nextNum: 1,
   pdfDoc: null, numPages: 0, currentPage: 1, pageRatio: 1.414, token: 0
 };
-var signPadCtx = null, signPadDrawing = false, signPadLast = null, signPadMid = null;
+var signPadCtx = null, signPadDrawing = false, signPadLast = null, signPadMid = null, signKeyWired = false;
+var SIGN_MAX_ELEMENTS = 10;
 
 function signReady(){
   if (signState.source === "draw") return signState.padHasInk;
   return !!signState.uploadFile;
 }
-function signAspect(){
-  return signState.source === "draw" ? signState.drawAspect : signState.uploadAspect;
+function getSelectedSignElement(){
+  for (var i = 0; i < signState.elements.length; i++) {
+    if (signState.elements[i].id === signState.selectedId) return signState.elements[i];
+  }
+  return null;
+}
+function elementApplies(el, pageNum){
+  return el.scope.type === "all" || el.scope.index === pageNum;
+}
+function signScopeLabel(el){
+  return el.scope.type === "all" ? "Semua halaman" : ("Hal. " + el.scope.index);
+}
+function clampSignElement(el){
+  var maxX = Math.max(0, 1 - el.widthRel);
+  var hRel = el.aspect ? (el.widthRel * signState.pageRatio / el.aspect) : 0;
+  var maxY = Math.max(0, 1 - hRel);
+  el.xRel = Math.min(Math.max(0, el.xRel), maxX);
+  el.yRel = Math.min(Math.max(0, el.yRel), maxY);
 }
 function updateSignStatus(){
   var el = $("signStatus"); if (!el) return;
+  var n = signState.elements.length;
   if (signReady()) {
-    el.textContent = "Tanda tangan siap — sekarang atur posisinya di pratinjau di bawah.";
+    el.textContent = "Gambar siap — klik \u201C+ Tambah ke Dokumen\u201D untuk memasukkannya." + (n ? " Saat ini ada " + n + " elemen di dokumen." : "");
     el.classList.add("ready");
+  } else if (n) {
+    el.textContent = n + " elemen di dokumen. Siapkan gambar berikutnya kalau masih ada yang mau ditempel.";
+    el.classList.remove("ready");
   } else {
-    el.textContent = "Tanda tangan belum disiapkan.";
+    el.textContent = "Belum ada gambar disiapkan.";
     el.classList.remove("ready");
   }
+  var cnt = $("signElemCount");
+  if (cnt) cnt.textContent = n + " elemen di dokumen";
+  var addBtn = $("btnSignAdd");
+  if (addBtn) addBtn.disabled = !signReady() || n >= SIGN_MAX_ELEMENTS;
+  var clearAll = $("btnSignClearAll");
+  if (clearAll) clearAll.disabled = !n;
 }
-function updateSignOverlay(){
-  var img = $("signOverlay"); if (!img) return;
-  var aspect = signAspect();
-  if (!signReady() || !signState.pdfDoc || !aspect) { img.style.display = "none"; return; }
-  var maxX = Math.max(0, 1 - signState.widthRel);
-  var hRel = signState.widthRel * signState.pageRatio / aspect;
-  var maxY = Math.max(0, 1 - hRel);
-  signState.xRel = Math.min(Math.max(0, signState.xRel), maxX);
-  signState.yRel = Math.min(Math.max(0, signState.yRel), maxY);
-  img.style.display = "block";
-  img.style.left = (signState.xRel * 100) + "%";
-  img.style.top = (signState.yRel * 100) + "%";
-  img.style.width = (signState.widthRel * 100) + "%";
+function updateSignControls(){
+  var el = getSelectedSignElement();
+  var sizeEl = $("signSize"), sizeVal = $("signSizeVal");
+  if (sizeEl) {
+    sizeEl.disabled = !el;
+    if (el) sizeEl.value = Math.round(el.widthRel * 100);
+  }
+  if (sizeVal) sizeVal.textContent = el ? String(Math.round(el.widthRel * 100)) : "30";
+  var scopeRow = $("signScopeRow");
+  if (scopeRow) {
+    scopeRow.querySelectorAll(".radio-pill").forEach(function(p){
+      var active = !!el && ((p.dataset.val === "semua" && el.scope.type === "all") || (p.dataset.val === "ini" && el.scope.type === "page"));
+      p.classList.toggle("active", active);
+      p.disabled = !el;
+    });
+  }
+  var del = $("btnSignDelete");
+  if (del) del.disabled = !el;
 }
-function refreshSignOverlaySource(){
-  var img = $("signOverlay"); if (!img) return;
-  if (signState.source === "draw") {
-    var trimmed = trimPadCanvas();
-    if (trimmed) {
-      signState.drawAspect = trimmed.width / trimmed.height;
-      img.src = trimmed.toDataURL("image/png");
-    }
-  } else if (signState.uploadUrl) {
-    img.src = signState.uploadUrl;
+function positionSignOverlay(img, el){
+  img.style.left = (el.xRel * 100) + "%";
+  img.style.top = (el.yRel * 100) + "%";
+  img.style.width = (el.widthRel * 100) + "%";
+}
+function renderSignOverlays(){
+  var wrap = $("signPreviewWrap"); if (!wrap) return;
+  wrap.querySelectorAll(".sign-overlay").forEach(function(n){ n.remove(); });
+  if (signState.pdfDoc) {
+    signState.elements.forEach(function(el){
+      if (!elementApplies(el, signState.currentPage)) return;
+      clampSignElement(el);
+      var img = document.createElement("img");
+      img.className = "sign-overlay" + (el.id === signState.selectedId ? " sel" : " other");
+      img.src = el.url;
+      img.alt = el.label;
+      img.draggable = false;
+      img.dataset.id = el.id;
+      positionSignOverlay(img, el);
+      attachSignOverlayHandlers(img, el);
+      wrap.appendChild(img);
+    });
+  }
+  updateSignControls();
+}
+function attachSignOverlayHandlers(img, el){
+  var drag = null;
+  img.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    if (el.id !== signState.selectedId) { selectSignElement(el.id); return; }
+    try { img.setPointerCapture(e.pointerId); } catch (err) {}
+    var wrap = $("signPreviewWrap").getBoundingClientRect();
+    drag = { startX: e.clientX, startY: e.clientY, xRel: el.xRel, yRel: el.yRel, w: wrap.width, h: wrap.height };
+  });
+  img.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    el.xRel = drag.xRel + (e.clientX - drag.startX) / drag.w;
+    el.yRel = drag.yRel + (e.clientY - drag.startY) / drag.h;
+    clampSignElement(el);
+    positionSignOverlay(img, el);
+  });
+  function end(){ drag = null; }
+  img.addEventListener("pointerup", end);
+  img.addEventListener("pointercancel", end);
+}
+function renderSignElemList(){
+  var list = $("signElemList"); if (!list) return;
+  list.innerHTML = "";
+  if (!signState.elements.length) {
+    var empty = document.createElement("div");
+    empty.className = "sign-elem-empty";
+    empty.textContent = "Belum ada gambar di dokumen. Siapkan gambar di atas, lalu klik \u201C+ Tambah ke Dokumen\u201D — ulangi untuk gambar berikutnya (tanda tangan, stempel, materai, logo).";
+    list.appendChild(empty);
+  } else {
+    signState.elements.forEach(function(el){
+      var row = document.createElement("div");
+      row.className = "sign-elem-row" + (el.id === signState.selectedId ? " selected" : "");
+      row.dataset.id = el.id;
+      row.setAttribute("role", "button");
+      row.setAttribute("tabindex", "0");
+      row.innerHTML =
+        '<img class="sign-elem-thumb" alt="" src="' + el.url + '" />' +
+        '<span class="sign-elem-meta"><span class="sign-elem-label">' + escapeHtml(el.label) + '</span><br><span class="sign-elem-scope">' + signScopeLabel(el) + ' \u2022 ' + Math.round(el.widthRel * 100) + '% lebar halaman</span></span>' +
+        '<button type="button" class="icon-btn" data-del="' + el.id + '" aria-label="Hapus ' + escapeHtml(el.label) + ' dari dokumen" title="Hapus gambar ini"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+      list.appendChild(row);
+    });
   }
   updateSignStatus();
-  updateSignOverlay();
+  updateSignControls();
+}
+function selectSignElement(id){
+  signState.selectedId = id;
+  renderSignElemList();
+  renderSignOverlays();
+}
+function deleteSignElement(id){
+  var idx = -1;
+  for (var i = 0; i < signState.elements.length; i++) if (signState.elements[i].id === id) idx = i;
+  if (idx < 0) return;
+  var removed = signState.elements.splice(idx, 1)[0];
+  if (removed.url) URL.revokeObjectURL(removed.url);
+  if (signState.selectedId === id) {
+    var next = signState.elements[Math.min(idx, signState.elements.length - 1)];
+    signState.selectedId = next ? next.id : null;
+  }
+  renderSignElemList();
+  renderSignOverlays();
+  updateSignStatus();
+  toast(removed.label + " dihapus dari dokumen.");
+}
+function clearAllSignElements(){
+  signState.elements.forEach(function(el){ if (el.url) URL.revokeObjectURL(el.url); });
+  signState.elements = [];
+  signState.selectedId = null;
+  renderSignElemList();
+  renderSignOverlays();
+  updateSignStatus();
+  toast("Semua gambar dihapus dari dokumen.");
+}
+function refreshSignSource(){
+  updateSignStatus();
 }
 function trimPadCanvas(){
   var pad = $("signPad"); if (!pad || !signState.padHasInk) return null;
@@ -954,22 +1091,93 @@ function trimPadCanvas(){
   out.getContext("2d").drawImage(pad, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
   return out;
 }
-function resetSignState(){
-  if (signState.uploadUrl) { URL.revokeObjectURL(signState.uploadUrl); }
-  signState.source = "upload";
-  signState.uploadFile = null; signState.uploadUrl = null; signState.uploadAspect = 0;
+function resetSignSource(){
+  if (signState.uploadUrl) { URL.revokeObjectURL(signState.uploadUrl); signState.uploadUrl = null; }
+  signState.uploadFile = null; signState.uploadAspect = 0;
   signState.padHasInk = false; signState.drawAspect = 0;
-  signState.xRel = 0.6; signState.yRel = 0.78; signState.widthRel = 0.3;
-  signState.pdfDoc = null; signState.numPages = 0; signState.currentPage = 1;
-  signState.token++;
   var pad = $("signPad");
   if (pad) { var c = pad.getContext("2d"); c.clearRect(0, 0, pad.width, pad.height); }
   var nameEl = $("signUploadName");
   if (nameEl) nameEl.textContent = "Belum ada gambar dipilih. PNG transparan hasilnya paling rapi.";
-  var sizeEl = $("signSize"); if (sizeEl) sizeEl.value = 30;
-  var sizeVal = $("signSizeVal"); if (sizeVal) sizeVal.textContent = "30";
   updateSignStatus();
-  updateSignOverlay();
+}
+function resetSignState(){
+  signState.elements.forEach(function(el){ if (el.url) URL.revokeObjectURL(el.url); });
+  signState.elements = [];
+  signState.selectedId = null;
+  signState.nextNum = 1;
+  signState.source = "upload";
+  signState.pdfDoc = null; signState.numPages = 0; signState.currentPage = 1;
+  signState.token++;
+  resetSignSource();
+  var sizeEl = $("signSize"); if (sizeEl) sizeEl.value = 30;
+  renderSignElemList();
+  renderSignOverlays();
+  updateSignStatus();
+}
+function getSignImageData(){
+  return (async function(){
+    if (signState.source === "draw") {
+      var trimmed = trimPadCanvas();
+      if (!trimmed) return null;
+      var blob = await canvasToBlob(trimmed, "image/png");
+      if (!blob) return null;
+      return { kind: "png", bytes: await blob.arrayBuffer(), aspect: trimmed.width / trimmed.height, blob: blob };
+    }
+    var f = signState.uploadFile;
+    if (!f) return null;
+    var kind = fileKind(f);
+    if (kind === "PNG") return { kind: "png", bytes: await f.arrayBuffer(), aspect: signState.uploadAspect, blob: f };
+    if (kind === "JPG") return { kind: "jpg", bytes: await f.arrayBuffer(), aspect: signState.uploadAspect, blob: f };
+    /* WebP -> konversi ke PNG lewat canvas */
+    var loaded = await loadImageFromFile(f);
+    try {
+      var c = document.createElement("canvas");
+      c.width = loaded.img.naturalWidth; c.height = loaded.img.naturalHeight;
+      c.getContext("2d").drawImage(loaded.img, 0, 0);
+      var b = await canvasToBlob(c, "image/png");
+      if (!b) return null;
+      return { kind: "png", bytes: await b.arrayBuffer(), aspect: c.width / c.height, blob: b };
+    } finally {
+      URL.revokeObjectURL(loaded.url);
+    }
+  })();
+}
+function addSignElement(){
+  return (async function(){
+    if (!signReady()) return;
+    if (signState.elements.length >= SIGN_MAX_ELEMENTS) { toast("Maksimal " + SIGN_MAX_ELEMENTS + " gambar dalam sekali proses."); return; }
+    var btn = $("btnSignAdd"); if (btn) btn.disabled = true;
+    try {
+      var data = await getSignImageData();
+      if (!data || !data.aspect) { toast("Gambar belum siap — coba siapkan lagi."); return; }
+      var num = signState.nextNum++;
+      var el = {
+        id: "el" + num + "-" + Date.now(),
+        num: num,
+        label: "Gambar " + num,
+        kind: data.kind,
+        bytes: data.bytes,
+        url: URL.createObjectURL(data.blob),
+        aspect: data.aspect,
+        xRel: 0.62, yRel: 0.78, widthRel: 0.30,
+        scope: { type: "page", index: signState.currentPage }
+      };
+      clampSignElement(el);
+      signState.elements.push(el);
+      signState.selectedId = el.id;
+      resetSignSource();
+      renderSignElemList();
+      renderSignOverlays();
+      updateSignStatus();
+      toast(el.label + " ditambahkan ke dokumen.");
+    } catch (err) {
+      console.error(err);
+      toast("Gambar gagal ditambahkan — coba lagi.");
+    } finally {
+      updateSignStatus();
+    }
+  })();
 }
 function wireSignOptions(box){
   var sourceRow = box.querySelector("#signSourceRow");
@@ -980,9 +1188,8 @@ function wireSignOptions(box){
     signState.source = p.dataset.val;
     box.querySelector("#signUploadPanel").style.display = signState.source === "upload" ? "" : "none";
     box.querySelector("#signDrawPanel").style.display = signState.source === "draw" ? "" : "none";
-    refreshSignOverlaySource();
+    refreshSignSource();
   });
-  wirePills(box.querySelector("#signScopeRow"));
   var uploadInput = box.querySelector("#signUploadInput");
   box.querySelector("#btnSignUpload").addEventListener("click", function(){ uploadInput.click(); });
   uploadInput.addEventListener("change", function(){
@@ -996,12 +1203,12 @@ function wireSignOptions(box){
     img.onload = function(){
       signState.uploadAspect = img.naturalWidth / img.naturalHeight;
       box.querySelector("#signUploadName").textContent = "Dipakai: " + f.name + " (" + fmtSize(f.size) + ")";
-      refreshSignOverlaySource();
+      refreshSignSource();
     };
     img.onerror = function(){
       signState.uploadFile = null;
       box.querySelector("#signUploadName").textContent = "Gambar itu tidak bisa dibaca — coba PNG atau JPG lain.";
-      updateSignStatus(); updateSignOverlay();
+      refreshSignSource();
     };
     img.src = signState.uploadUrl;
   });
@@ -1026,6 +1233,7 @@ function wireSignOptions(box){
     signPadCtx.lineTo(signPadLast.x + 0.1, signPadLast.y + 0.1);
     signPadCtx.stroke();
     signState.padHasInk = true;
+    refreshSignSource();
   });
   pad.addEventListener("pointermove", function(e){
     if (!signPadDrawing) return;
@@ -1041,21 +1249,60 @@ function wireSignOptions(box){
   function padEnd(){
     if (!signPadDrawing) return;
     signPadDrawing = false;
-    refreshSignOverlaySource();
+    refreshSignSource();
   }
   pad.addEventListener("pointerup", padEnd);
   pad.addEventListener("pointercancel", padEnd);
   box.querySelector("#btnSignClear").addEventListener("click", function(){
     signPadCtx.clearRect(0, 0, pad.width, pad.height);
     signState.padHasInk = false; signState.drawAspect = 0;
-    refreshSignOverlaySource();
+    refreshSignSource();
   });
-  /* Ukuran */
+  /* Tambah elemen */
+  box.querySelector("#btnSignAdd").addEventListener("click", function(){ addSignElement(); });
+  box.querySelector("#btnSignClearAll").addEventListener("click", function(){
+    if (signState.elements.length) clearAllSignElements();
+  });
+  /* Daftar elemen: klik = pilih, tombol silang = hapus */
+  var list = box.querySelector("#signElemList");
+  list.addEventListener("click", function(e){
+    var del = e.target.closest("[data-del]");
+    if (del) { e.stopPropagation(); deleteSignElement(del.dataset.del); return; }
+    var row = e.target.closest(".sign-elem-row");
+    if (row) selectSignElement(row.dataset.id);
+  });
+  list.addEventListener("keydown", function(e){
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var row = e.target.closest(".sign-elem-row");
+    if (row) { e.preventDefault(); selectSignElement(row.dataset.id); }
+  });
+  /* Ukuran elemen terpilih */
   var sizeEl = box.querySelector("#signSize");
   sizeEl.addEventListener("input", function(){
-    signState.widthRel = parseInt(sizeEl.value, 10) / 100;
+    var el = getSelectedSignElement(); if (!el) return;
+    el.widthRel = parseInt(sizeEl.value, 10) / 100;
     box.querySelector("#signSizeVal").textContent = sizeEl.value;
-    updateSignOverlay();
+    clampSignElement(el);
+    var wrap = box.querySelector("#signPreviewWrap");
+    if (wrap) {
+      var img = wrap.querySelector('.sign-overlay[data-id="' + el.id + '"]');
+      if (img) positionSignOverlay(img, el);
+    }
+    renderSignElemList();
+  });
+  /* Cakupan elemen terpilih */
+  var scopeRow = box.querySelector("#signScopeRow");
+  scopeRow.addEventListener("click", function(e){
+    var p = e.target.closest(".radio-pill"); if (!p || p.disabled) return;
+    var el = getSelectedSignElement(); if (!el) return;
+    if (p.dataset.val === "semua") el.scope = { type: "all" };
+    else el.scope = { type: "page", index: signState.currentPage };
+    renderSignElemList();
+    renderSignOverlays();
+  });
+  /* Hapus elemen terpilih */
+  box.querySelector("#btnSignDelete").addEventListener("click", function(){
+    if (signState.selectedId) deleteSignElement(signState.selectedId);
   });
   /* Navigasi halaman */
   box.querySelector("#btnSignPrev").addEventListener("click", function(){
@@ -1064,24 +1311,19 @@ function wireSignOptions(box){
   box.querySelector("#btnSignNext").addEventListener("click", function(){
     if (signState.currentPage < signState.numPages) { signState.currentPage++; renderSignPage(); }
   });
-  /* Geser overlay */
-  var overlay = box.querySelector("#signOverlay");
-  var drag = null;
-  overlay.addEventListener("pointerdown", function(e){
-    e.preventDefault();
-    try { overlay.setPointerCapture(e.pointerId); } catch (err) {}
-    var wrap = box.querySelector("#signPreviewWrap").getBoundingClientRect();
-    drag = { startX: e.clientX, startY: e.clientY, xRel: signState.xRel, yRel: signState.yRel, w: wrap.width, h: wrap.height };
-  });
-  overlay.addEventListener("pointermove", function(e){
-    if (!drag) return;
-    signState.xRel = drag.xRel + (e.clientX - drag.startX) / drag.w;
-    signState.yRel = drag.yRel + (e.clientY - drag.startY) / drag.h;
-    updateSignOverlay();
-  });
-  function dragEnd(){ drag = null; }
-  overlay.addEventListener("pointerup", dragEnd);
-  overlay.addEventListener("pointercancel", dragEnd);
+  /* Keyboard: Delete / Backspace menghapus elemen terpilih */
+  if (!signKeyWired) {
+    signKeyWired = true;
+    document.addEventListener("keydown", function(e){
+      if (!state.tool || state.tool.id !== "tanda-tangan") return;
+      if (e.key !== "Delete" && e.key !== "Backspace") return;
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (signState.selectedId) { e.preventDefault(); deleteSignElement(signState.selectedId); }
+    });
+  }
+  renderSignElemList();
+  updateSignStatus();
 }
 function setupSignPreview(){
   var wrap = $("signPreviewWrap"); if (!wrap) return;
@@ -1096,10 +1338,10 @@ function setupSignPreview(){
     var p = $("btnSignPrev"), n = $("btnSignNext");
     if (p) p.disabled = true;
     if (n) n.disabled = true;
-    updateSignOverlay();
+    renderSignOverlays();
     return;
   }
-  if (info) info.textContent = "Memuat pratinjau…";
+  if (info) info.textContent = "Memuat pratinjau\u2026";
   var file = state.files[0].file;
   (async function(){
     var buf = await file.arrayBuffer();
@@ -1108,6 +1350,11 @@ function setupSignPreview(){
     signState.pdfDoc = pdf;
     signState.numPages = pdf.numPages;
     signState.currentPage = 1;
+    /* Elemen yang terikat ke halaman di luar jangkauan PDF baru diikat ke halaman terakhir */
+    signState.elements.forEach(function(el){
+      if (el.scope.type === "page" && el.scope.index > pdf.numPages) el.scope.index = pdf.numPages;
+    });
+    renderSignElemList();
     await renderSignPage();
   })().catch(function(err){
     console.error(err);
@@ -1136,35 +1383,7 @@ function renderSignPage(){
     var p = $("btnSignPrev"), n = $("btnSignNext");
     if (p) p.disabled = signState.currentPage <= 1;
     if (n) n.disabled = signState.currentPage >= signState.numPages;
-    updateSignOverlay();
-  })();
-}
-function getSignImageData(){
-  return (async function(){
-    if (signState.source === "draw") {
-      var trimmed = trimPadCanvas();
-      if (!trimmed) return null;
-      var blob = await canvasToBlob(trimmed, "image/png");
-      if (!blob) return null;
-      return { kind: "png", bytes: await blob.arrayBuffer(), aspect: trimmed.width / trimmed.height };
-    }
-    var f = signState.uploadFile;
-    if (!f) return null;
-    var kind = fileKind(f);
-    if (kind === "PNG") return { kind: "png", bytes: await f.arrayBuffer(), aspect: signState.uploadAspect };
-    if (kind === "JPG") return { kind: "jpg", bytes: await f.arrayBuffer(), aspect: signState.uploadAspect };
-    /* WebP -> konversi ke PNG lewat canvas */
-    var loaded = await loadImageFromFile(f);
-    try {
-      var c = document.createElement("canvas");
-      c.width = loaded.img.naturalWidth; c.height = loaded.img.naturalHeight;
-      c.getContext("2d").drawImage(loaded.img, 0, 0);
-      var b = await canvasToBlob(c, "image/png");
-      if (!b) return null;
-      return { kind: "png", bytes: await b.arrayBuffer(), aspect: c.width / c.height };
-    } finally {
-      URL.revokeObjectURL(loaded.url);
-    }
+    renderSignOverlays();
   })();
 }
 
@@ -1665,41 +1884,45 @@ var processors = {
 
   "tanda-tangan": function(){
     return (async function(){
-      if (!signReady()) throw new Error("Siapkan tanda tangan dulu — upload gambar atau gambar di layar.");
-      var sig = await getSignImageData();
-      if (!sig || !sig.aspect) throw new Error("Siapkan tanda tangan dulu — upload gambar atau gambar di layar.");
-      setProgress(20, "Menyiapkan tanda tangan…");
+      if (!signState.elements.length) throw new Error("Tambahkan minimal satu gambar dulu — upload gambar atau gambar di layar, lalu klik Tambah ke Dokumen.");
       var file = state.files[0].file;
       var buf = await file.arrayBuffer();
       var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
-      var img = sig.kind === "jpg" ? await doc.embedJpg(sig.bytes) : await doc.embedPng(sig.bytes);
-      var scope = pillValue("signScopeRow") || "ini";
       var pages = doc.getPages();
-      var targets = [];
-      if (scope === "semua") {
-        for (var i = 0; i < pages.length; i++) targets.push(i);
-      } else {
-        targets.push(Math.min(signState.currentPage, pages.length) - 1);
+      /* Tiap elemen disematkan sekali saja */
+      var embedded = [];
+      for (var i = 0; i < signState.elements.length; i++) {
+        var el = signState.elements[i];
+        setProgress(8 + Math.round(i / signState.elements.length * 22), "Menyiapkan " + el.label + "…");
+        embedded.push(el.kind === "jpg" ? await doc.embedJpg(el.bytes) : await doc.embedPng(el.bytes));
       }
-      for (var t = 0; t < targets.length; t++) {
-        setProgress(30 + Math.round(t / targets.length * 60), "Menempel tanda tangan di halaman " + (targets[t] + 1) + "…");
-        var page = pages[targets[t]];
+      var placed = 0;
+      for (var p = 0; p < pages.length; p++) {
+        setProgress(32 + Math.round(p / pages.length * 58), "Menempel gambar di halaman " + (p + 1) + " dari " + pages.length + "…");
+        var page = pages[p];
         var size = page.getSize();
-        var imgW = size.width * signState.widthRel;
-        var imgH = imgW / sig.aspect;
-        var x = signState.xRel * size.width;
-        var y = size.height - (signState.yRel * size.height) - imgH;
-        page.drawImage(img, { x: x, y: y, width: imgW, height: imgH });
+        for (var j = 0; j < signState.elements.length; j++) {
+          var e2 = signState.elements[j];
+          if (!elementApplies(e2, p + 1)) continue;
+          var imgW = size.width * e2.widthRel;
+          var imgH = imgW / e2.aspect;
+          var x = e2.xRel * size.width;
+          var y = size.height - (e2.yRel * size.height) - imgH;
+          page.drawImage(embedded[j], { x: x, y: y, width: imgW, height: imgH });
+          placed++;
+        }
       }
+      if (!placed) throw new Error("Tidak ada gambar yang berlaku di halaman mana pun — periksa cakupan halaman tiap elemen.");
       setProgress(96, "Menyimpan hasil…");
       var bytes = await doc.save();
       var blob = new Blob([bytes], { type: "application/pdf" });
       var name = baseName(file.name) + "-ditandatangani.pdf";
       var url = downloadBlob(blob, name);
       setProgress(100, "Selesai");
-      showResult("Tanda tangan berhasil ditempel di <b>" + targets.length + " halaman</b>. Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. Ingat, ini tanda tangan visual (gambar) — bukan Tanda Tangan Elektronik tersertifikasi.", [{ url: url, name: name }]);
+      showResult("<b>" + signState.elements.length + " gambar</b> berhasil ditempel (" + placed + " penempelan di " + pages.length + " halaman). Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. Ingat, ini tanda tangan visual (gambar) — bukan Tanda Tangan Elektronik tersertifikasi.", [{ url: url, name: name }]);
     })();
   }
+
 };
 
 $("btnProcess").addEventListener("click", function(){
