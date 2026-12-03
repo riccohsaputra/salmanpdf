@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://riccohsaputra.github.io/salmanpdf/sitemap.xml
