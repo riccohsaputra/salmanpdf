@@ -141,6 +141,23 @@
   .radio-pill{border:1px solid var(--line-2);background:var(--surface);border-radius:9px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink-2);min-height:42px;display:inline-flex;align-items:center}
   .radio-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
   :root[data-theme="dark"] .radio-pill.active{background:#F2F0EC;color:#17181A;border-color:#F2F0EC}
+  /* Watermark — pemilih warna bebas + preset */
+  .wm-color-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .wm-color-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+  .wm-color-picker{display:flex;align-items:center;gap:12px}
+  .wm-color-input{width:56px;height:42px;min-height:42px;padding:4px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);cursor:pointer}
+  .wm-color-input::-webkit-color-swatch-wrapper{padding:2px}
+  .wm-color-input::-webkit-color-swatch{border:1px solid var(--line-2);border-radius:6px}
+  .wm-color-input::-moz-color-swatch{border:1px solid var(--line-2);border-radius:6px}
+  .wm-color-hex{font-size:14px;font-weight:700;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;text-transform:uppercase}
+  .wm-color-hint{font-size:12.5px;color:var(--ink-3)}
+  .wm-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .wm-swatch{width:36px;height:36px;min-height:36px;border-radius:50%;border:2px solid var(--line-2);padding:0;cursor:pointer;flex:none;position:relative;transition:transform .12s,border-color .12s,box-shadow .12s}
+  .wm-swatch:hover{transform:scale(1.08)}
+  .wm-swatch:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .wm-swatch.active{border-color:var(--red);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--red)}
+  :root[data-theme="dark"] .wm-swatch{border-color:var(--line-2)}
+  :root[data-theme="dark"] .wm-swatch.active{border-color:var(--red);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--red)}
 
   .action-zone{margin-top:20px;text-align:center}
   .progress-wrap{display:none;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;text-align:left}
@@ -704,14 +721,47 @@ function buildOptions(tool){
       '<input type="range" id="optWmSize" min="24" max="120" value="64" /></div>' +
       '<div class="field"><label for="optWmOpacity">Kepekatan: <span id="optWmOpacityVal">25</span>%</label>' +
       '<input type="range" id="optWmOpacity" min="5" max="60" value="25" /></div></div>' +
-      '<h3 style="margin-top:18px">Warna</h3><div class="radio-row" id="optWmColor">' +
-      '<button type="button" class="radio-pill active" data-val="#888888">Abu-abu</button>' +
-      '<button type="button" class="radio-pill" data-val="#E5322D">Merah</button>' +
-      '<button type="button" class="radio-pill" data-val="#2E86C1">Biru</button>' +
-      '<button type="button" class="radio-pill" data-val="#1C1E21">Hitam</button></div>' +
+      '<h3 style="margin-top:18px">Warna</h3>' +
+      '<div class="wm-color-row"><span class="wm-color-label" id="optWmColorLabel">Warna</span>' +
+      '<span class="wm-color-picker"><input type="color" class="wm-color-input" id="optWmColorInput" value="#888888" aria-labelledby="optWmColorLabel" aria-describedby="optWmColorHex" />' +
+      '<span class="wm-color-hex" id="optWmColorHex">#888888</span></span>' +
+      '<span class="wm-color-hint">Klik kotak warna untuk memilih warna apa pun.</span></div>' +
+      '<div class="wm-presets" id="optWmPresets" role="group" aria-label="Warna preset watermark">' +
+      '<button type="button" class="wm-swatch active" data-val="#888888" style="background:#888888" aria-label="Abu-abu #888888" title="Abu-abu"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#E5322D" style="background:#E5322D" aria-label="Merah #E5322D" title="Merah"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#2E86C1" style="background:#2E86C1" aria-label="Biru #2E86C1" title="Biru"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#1C1E21" style="background:#1C1E21" aria-label="Hitam #1C1E21" title="Hitam"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#27AE60" style="background:#27AE60" aria-label="Hijau #27AE60" title="Hijau"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#E67E22" style="background:#E67E22" aria-label="Oranye #E67E22" title="Oranye"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#8E44AD" style="background:#8E44AD" aria-label="Ungu #8E44AD" title="Ungu"></button>' +
+      '<button type="button" class="wm-swatch" data-val="#B7950B" style="background:#B7950B" aria-label="Emas #B7950B" title="Emas"></button></div>' +
       '<p class="hint">Watermark digambar di atas isi halaman pada semua halaman. Makin besar kepekatan, makin jelas tulisannya — 25% biasanya cukup terbaca tanpa menutupi isi.</p>';
     wirePills(box.querySelector("#optWmPos"));
-    wirePills(box.querySelector("#optWmColor"));
+    (function(){
+      var colorInput = box.querySelector("#optWmColorInput");
+      var colorHex = box.querySelector("#optWmColorHex");
+      var presets = box.querySelector("#optWmPresets");
+      function syncWmColor(hex, fromPreset){
+        var v = (hex || "#888888").toLowerCase();
+        if (colorInput) colorInput.value = v;
+        if (colorHex) colorHex.textContent = v.toUpperCase();
+        if (presets) {
+          presets.querySelectorAll(".wm-swatch").forEach(function(s){
+            s.classList.toggle("active", s.dataset.val.toLowerCase() === v);
+          });
+        }
+      }
+      if (colorInput) {
+        colorInput.addEventListener("input", function(){ syncWmColor(this.value, false); });
+        colorInput.addEventListener("change", function(){ syncWmColor(this.value, false); });
+      }
+      if (presets) {
+        presets.addEventListener("click", function(e){
+          var s = e.target.closest(".wm-swatch"); if (!s) return;
+          syncWmColor(s.dataset.val, true);
+        });
+      }
+    })();
     box.querySelector("#optWmSize").addEventListener("input", function(){
       box.querySelector("#optWmSizeVal").textContent = this.value;
     });
@@ -2525,7 +2575,9 @@ var processors = {
       var opacityPct = opEl ? parseInt(opEl.value, 10) : 25;
       if (!isFinite(opacityPct)) opacityPct = 25;
       var opacity = opacityPct / 100;
-      var hex = pillValue("optWmColor") || "#888888";
+      var hexEl = $("optWmColorInput");
+      var hex = (hexEl && hexEl.value) ? hexEl.value : "#888888";
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) hex = "#888888";
       var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, bcol = parseInt(hex.slice(5, 7), 16) / 255;
       var color = PDFLib.rgb(r, g, bcol);
       var file = state.files[0].file;
