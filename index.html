@@ -176,6 +176,19 @@
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:12px 20px;border-radius:10px;z-index:60;transition:transform .25s;max-width:92vw;text-align:center}
   :root[data-theme="dark"] .toast{background:#F2F0EC;color:#17181A}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  /* Tanda Tangan — pad & pratinjau */
+  .sign-pad-wrap{background-color:#ffffff;background-image:linear-gradient(45deg,#e3e3e3 25%,transparent 25%),linear-gradient(-45deg,#e3e3e3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e3e3e3 75%),linear-gradient(-45deg,transparent 75%,#e3e3e3 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+  #signPad{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+  .sign-status{font-size:13px;font-weight:600;color:var(--ink-3)}
+  .sign-status.ready{color:var(--green)}
+  .sign-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+  .sign-preview-wrap canvas{display:block;width:100%;height:auto}
+  .sign-preview-empty{padding:38px 16px;text-align:center;color:var(--ink-3);font-size:14px;background:var(--surface-2)}
+  #signOverlay{position:absolute;display:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  #signOverlay:active{cursor:grabbing}
+  .sign-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
+  .sign-page-nav span{font-size:13.5px;font-weight:600;color:var(--ink-2);min-width:130px;text-align:center}
+  .sign-upload-name{font-size:13px;color:var(--ink-2);margin-top:8px;word-break:break-all}
 </style>
 </head>
 <body>
@@ -322,7 +335,8 @@ var ICONS = {
   photoPdf: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><circle cx="7.5" cy="7.5" r="1.4"/><path d="m16 13-3-3-5 5"/><path d="M14 21h7v-7"/><path d="M21 21l-7-7"/></svg>',
   swap: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13m0 0-3.5-3.5M17 7 13.5 10.5"/><path d="M20 17H7m0 0 3.5 3.5M7 17l3.5-3.5"/></svg>',
   scissors: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>',
-  pages: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22H6a2 2 0 0 1-2-2V6"/><path d="M8 18V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/><path d="M15.5 8.2v3h-3"/><path d="M15.5 8.2a3.4 3.4 0 1 0 .8 3.1"/></svg>'
+  pages: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22H6a2 2 0 0 1-2-2V6"/><path d="M8 18V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/><path d="M15.5 8.2v3h-3"/><path d="M15.5 8.2a3.4 3.4 0 1 0 .8 3.1"/></svg>',
+  sign: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5c1.8-5.5 3.4-8.5 4.6-8.5 1.3 0 .9 3.2-.4 6.2C6 16.6 4.8 18.3 5.9 19.2c1.3 1.1 4-1.2 6.1-4.2 1.4 2.1 2.4 3.1 3.9 2.3.9-.5 1.2-1.8 2.1-3.8"/><path d="M3 21.2h18"/></svg>'
 };
 
 var TOOLS = [
@@ -342,6 +356,10 @@ var TOOLS = [
     title:"Kompres PDF", desc:"Kecilkan ukuran file PDF. Mode Kuat merender ulang halaman sebagai gambar — cocok untuk PDF hasil scan yang besar.",
     cardDesc:"Kecilkan ukuran PDF biar gampang dikirim lewat WA atau email.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Kompres PDF", options:"compress" },
+  { id:"tanda-tangan", cat:"atur", catLabel:"Atur PDF", color:"#3949AB", icon:"sign",
+    title:"Tanda Tangan PDF", desc:"Tempelkan gambar tanda tangan ke halaman PDF pada posisi yang kamu atur sendiri. Catatan jujur: ini tanda tangan visual (gambar yang ditempel), bukan Tanda Tangan Elektronik tersertifikasi — untuk dokumen resmi yang membutuhkan kekuatan hukum, gunakan penyedia TTE tersertifikasi. PNG transparan hasilnya paling rapi; foto tanda tangan di kertas bisa dibersihkan dulu lewat tool Hapus Background.",
+    cardDesc:"Tempel tanda tangan ke halaman PDF — upload gambar atau gambar langsung di layar.",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tempel Tanda Tangan", options:"signpdf" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
     title:"PDF ke JPG / PNG", desc:"Ubah setiap halaman PDF menjadi gambar. Banyak halaman akan dibungkus dalam satu file ZIP.",
     cardDesc:"Setiap halaman PDF jadi gambar JPG atau PNG berkualitas tinggi.",
@@ -457,6 +475,7 @@ function openTool(id){
   $("btnProcess").textContent = tool.actionLabel;
   buildOptions(tool);
   if (tool.id === "edit-halaman") setupEditPages();
+  if (tool.id === "tanda-tangan") resetSignState();
   homeView.style.display = "none";
   toolView.style.display = "block";
   window.scrollTo({top:0, behavior:"smooth"});
@@ -530,6 +549,33 @@ function buildOptions(tool){
     box.querySelector("#optImgQuality").addEventListener("input", function(){
       box.querySelector("#optImgQualityVal").textContent = this.value;
     });
+  } else if (tool.options === "signpdf"){
+    box.innerHTML =
+      '<h3>1 — Sumber tanda tangan</h3>' +
+      '<div class="radio-row" id="signSourceRow">' +
+      '<button type="button" class="radio-pill active" data-val="upload">Upload gambar</button>' +
+      '<button type="button" class="radio-pill" data-val="draw">Gambar di layar</button></div>' +
+      '<div id="signUploadPanel" style="margin-top:14px">' +
+      '<button type="button" class="btn" id="btnSignUpload">Pilih Gambar Tanda Tangan</button>' +
+      '<input type="file" id="signUploadInput" accept=".png,.jpg,.jpeg,.webp" style="display:none" />' +
+      '<div class="sign-upload-name" id="signUploadName">Belum ada gambar dipilih. PNG transparan hasilnya paling rapi.</div></div>' +
+      '<div id="signDrawPanel" style="display:none;margin-top:14px">' +
+      '<div class="sign-pad-wrap"><canvas id="signPad" width="1120" height="440" aria-label="Area menggambar tanda tangan"></canvas></div>' +
+      '<div style="margin-top:10px"><button type="button" class="btn" id="btnSignClear">Bersihkan</button></div></div>' +
+      '<p class="sign-status" id="signStatus" style="margin-top:12px">Tanda tangan belum disiapkan.</p>' +
+      '<h3 style="margin-top:22px">2 — Posisi di halaman</h3>' +
+      '<div class="sign-page-nav"><button type="button" class="icon-btn" id="btnSignPrev" aria-label="Halaman sebelumnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+      '<span id="signPageInfo">Pilih file PDF dulu</span>' +
+      '<button type="button" class="icon-btn" id="btnSignNext" aria-label="Halaman berikutnya" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
+      '<div class="sign-preview-wrap" id="signPreviewWrap"><div class="sign-preview-empty" id="signPreviewEmpty">Pratinjau halaman PDF akan muncul di sini.<br>Setelah tanda tangan siap, geser gambarnya ke posisi yang kamu mau.</div><canvas id="signPreviewCanvas" style="display:none"></canvas><img id="signOverlay" alt="Gambar tanda tangan yang bisa digeser di atas pratinjau halaman" draggable="false" /></div>' +
+      '<div class="opt-row" style="margin-top:14px"><div class="field" style="flex:1;min-width:200px"><label for="signSize">Ukuran tanda tangan: <span id="signSizeVal">30</span>% dari lebar halaman</label>' +
+      '<input type="range" id="signSize" min="10" max="60" value="30" /></div></div>' +
+      '<h3 style="margin-top:18px">3 — Tempel di halaman mana?</h3>' +
+      '<div class="radio-row" id="signScopeRow">' +
+      '<button type="button" class="radio-pill active" data-val="ini">Halaman ini saja</button>' +
+      '<button type="button" class="radio-pill" data-val="semua">Semua halaman</button></div>' +
+      '<p class="hint">Geser tanda tangan langsung di atas pratinjau untuk mengatur posisinya. Kalau memilih "Semua halaman", posisi yang sama (relatif terhadap ukuran tiap halaman) diterapkan ke semua halaman — cocok untuk paraf.</p>';
+    wireSignOptions(box);
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
       '<label for="optTarget">Ubah ke</label><select id="optTarget"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
@@ -591,6 +637,7 @@ function addFiles(fileList){
   clearFeedback();
   renderFiles();
   if (tool.id === "edit-halaman") setupEditPages();
+  if (tool.id === "tanda-tangan") setupSignPreview();
   state.files.forEach(function(item){
     if (fileKind(item.file) === "PDF" && item.pages === null) {
       item.file.arrayBuffer().then(function(buf){
@@ -627,6 +674,7 @@ $("fileList").addEventListener("click", function(e){
   if (act === "down" && idx < state.files.length - 1) { var t2 = state.files[idx+1]; state.files[idx+1] = state.files[idx]; state.files[idx] = t2; }
   clearFeedback(); renderFiles();
   if (state.tool && state.tool.id === "edit-halaman") setupEditPages();
+  if (state.tool && state.tool.id === "tanda-tangan") setupSignPreview();
 });
 function escapeHtml(s){
   return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
@@ -643,6 +691,7 @@ function hapusSesi(){
   clearFeedback();
   if (state.tool) renderFiles();
   if (state.tool && state.tool.id === "edit-halaman") setupEditPages();
+  if (state.tool && state.tool.id === "tanda-tangan") { resetSignState(); setupSignPreview(); }
   toast("Sesi dibersihkan — semua file sudah dihapus dari memori.");
 }
 $("btnHapusSesi").addEventListener("click", hapusSesi);
@@ -822,6 +871,301 @@ function onEditDragEnd(){
   document.querySelectorAll(".page-card.dragging,.page-card.drag-over").forEach(function(c){
     c.classList.remove("dragging"); c.classList.remove("drag-over");
   });
+}
+
+/* ---------- Tanda Tangan: state, pad, pratinjau, overlay ---------- */
+var signState = {
+  source: "upload",
+  uploadFile: null, uploadUrl: null, uploadAspect: 0,
+  padHasInk: false, drawAspect: 0,
+  xRel: 0.6, yRel: 0.78, widthRel: 0.3,
+  pdfDoc: null, numPages: 0, currentPage: 1, pageRatio: 1.414, token: 0
+};
+var signPadCtx = null, signPadDrawing = false, signPadLast = null, signPadMid = null;
+
+function signReady(){
+  if (signState.source === "draw") return signState.padHasInk;
+  return !!signState.uploadFile;
+}
+function signAspect(){
+  return signState.source === "draw" ? signState.drawAspect : signState.uploadAspect;
+}
+function updateSignStatus(){
+  var el = $("signStatus"); if (!el) return;
+  if (signReady()) {
+    el.textContent = "Tanda tangan siap — sekarang atur posisinya di pratinjau di bawah.";
+    el.classList.add("ready");
+  } else {
+    el.textContent = "Tanda tangan belum disiapkan.";
+    el.classList.remove("ready");
+  }
+}
+function updateSignOverlay(){
+  var img = $("signOverlay"); if (!img) return;
+  var aspect = signAspect();
+  if (!signReady() || !signState.pdfDoc || !aspect) { img.style.display = "none"; return; }
+  var maxX = Math.max(0, 1 - signState.widthRel);
+  var hRel = signState.widthRel * signState.pageRatio / aspect;
+  var maxY = Math.max(0, 1 - hRel);
+  signState.xRel = Math.min(Math.max(0, signState.xRel), maxX);
+  signState.yRel = Math.min(Math.max(0, signState.yRel), maxY);
+  img.style.display = "block";
+  img.style.left = (signState.xRel * 100) + "%";
+  img.style.top = (signState.yRel * 100) + "%";
+  img.style.width = (signState.widthRel * 100) + "%";
+}
+function refreshSignOverlaySource(){
+  var img = $("signOverlay"); if (!img) return;
+  if (signState.source === "draw") {
+    var trimmed = trimPadCanvas();
+    if (trimmed) {
+      signState.drawAspect = trimmed.width / trimmed.height;
+      img.src = trimmed.toDataURL("image/png");
+    }
+  } else if (signState.uploadUrl) {
+    img.src = signState.uploadUrl;
+  }
+  updateSignStatus();
+  updateSignOverlay();
+}
+function trimPadCanvas(){
+  var pad = $("signPad"); if (!pad || !signState.padHasInk) return null;
+  var ctx = pad.getContext("2d");
+  var w = pad.width, h = pad.height;
+  var data;
+  try { data = ctx.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+  var minX = w, minY = h, maxX = -1, maxY = -1;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 10) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  var padPx = 12;
+  minX = Math.max(0, minX - padPx); minY = Math.max(0, minY - padPx);
+  maxX = Math.min(w - 1, maxX + padPx); maxY = Math.min(h - 1, maxY + padPx);
+  var out = document.createElement("canvas");
+  out.width = maxX - minX + 1; out.height = maxY - minY + 1;
+  out.getContext("2d").drawImage(pad, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+function resetSignState(){
+  if (signState.uploadUrl) { URL.revokeObjectURL(signState.uploadUrl); }
+  signState.source = "upload";
+  signState.uploadFile = null; signState.uploadUrl = null; signState.uploadAspect = 0;
+  signState.padHasInk = false; signState.drawAspect = 0;
+  signState.xRel = 0.6; signState.yRel = 0.78; signState.widthRel = 0.3;
+  signState.pdfDoc = null; signState.numPages = 0; signState.currentPage = 1;
+  signState.token++;
+  var pad = $("signPad");
+  if (pad) { var c = pad.getContext("2d"); c.clearRect(0, 0, pad.width, pad.height); }
+  var nameEl = $("signUploadName");
+  if (nameEl) nameEl.textContent = "Belum ada gambar dipilih. PNG transparan hasilnya paling rapi.";
+  var sizeEl = $("signSize"); if (sizeEl) sizeEl.value = 30;
+  var sizeVal = $("signSizeVal"); if (sizeVal) sizeVal.textContent = "30";
+  updateSignStatus();
+  updateSignOverlay();
+}
+function wireSignOptions(box){
+  var sourceRow = box.querySelector("#signSourceRow");
+  sourceRow.addEventListener("click", function(e){
+    var p = e.target.closest(".radio-pill"); if (!p) return;
+    sourceRow.querySelectorAll(".radio-pill").forEach(function(x){ x.classList.remove("active"); });
+    p.classList.add("active");
+    signState.source = p.dataset.val;
+    box.querySelector("#signUploadPanel").style.display = signState.source === "upload" ? "" : "none";
+    box.querySelector("#signDrawPanel").style.display = signState.source === "draw" ? "" : "none";
+    refreshSignOverlaySource();
+  });
+  wirePills(box.querySelector("#signScopeRow"));
+  var uploadInput = box.querySelector("#signUploadInput");
+  box.querySelector("#btnSignUpload").addEventListener("click", function(){ uploadInput.click(); });
+  uploadInput.addEventListener("change", function(){
+    var f = uploadInput.files && uploadInput.files[0];
+    uploadInput.value = "";
+    if (!f) return;
+    if (signState.uploadUrl) { URL.revokeObjectURL(signState.uploadUrl); signState.uploadUrl = null; }
+    signState.uploadFile = f;
+    signState.uploadUrl = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){
+      signState.uploadAspect = img.naturalWidth / img.naturalHeight;
+      box.querySelector("#signUploadName").textContent = "Dipakai: " + f.name + " (" + fmtSize(f.size) + ")";
+      refreshSignOverlaySource();
+    };
+    img.onerror = function(){
+      signState.uploadFile = null;
+      box.querySelector("#signUploadName").textContent = "Gambar itu tidak bisa dibaca — coba PNG atau JPG lain.";
+      updateSignStatus(); updateSignOverlay();
+    };
+    img.src = signState.uploadUrl;
+  });
+  /* Pad menggambar */
+  var pad = box.querySelector("#signPad");
+  signPadCtx = pad.getContext("2d");
+  signPadCtx.lineWidth = 6;
+  signPadCtx.lineCap = "round";
+  signPadCtx.lineJoin = "round";
+  signPadCtx.strokeStyle = "#1C1E21";
+  function padPoint(e){
+    var r = pad.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * pad.width / r.width, y: (e.clientY - r.top) * pad.height / r.height };
+  }
+  pad.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    signPadDrawing = true;
+    signPadLast = padPoint(e); signPadMid = signPadLast;
+    signPadCtx.beginPath();
+    signPadCtx.moveTo(signPadLast.x, signPadLast.y);
+    signPadCtx.lineTo(signPadLast.x + 0.1, signPadLast.y + 0.1);
+    signPadCtx.stroke();
+    signState.padHasInk = true;
+  });
+  pad.addEventListener("pointermove", function(e){
+    if (!signPadDrawing) return;
+    e.preventDefault();
+    var pt = padPoint(e);
+    var mid = { x: (signPadLast.x + pt.x) / 2, y: (signPadLast.y + pt.y) / 2 };
+    signPadCtx.beginPath();
+    signPadCtx.moveTo(signPadMid.x, signPadMid.y);
+    signPadCtx.quadraticCurveTo(signPadLast.x, signPadLast.y, mid.x, mid.y);
+    signPadCtx.stroke();
+    signPadLast = pt; signPadMid = mid;
+  });
+  function padEnd(){
+    if (!signPadDrawing) return;
+    signPadDrawing = false;
+    refreshSignOverlaySource();
+  }
+  pad.addEventListener("pointerup", padEnd);
+  pad.addEventListener("pointercancel", padEnd);
+  box.querySelector("#btnSignClear").addEventListener("click", function(){
+    signPadCtx.clearRect(0, 0, pad.width, pad.height);
+    signState.padHasInk = false; signState.drawAspect = 0;
+    refreshSignOverlaySource();
+  });
+  /* Ukuran */
+  var sizeEl = box.querySelector("#signSize");
+  sizeEl.addEventListener("input", function(){
+    signState.widthRel = parseInt(sizeEl.value, 10) / 100;
+    box.querySelector("#signSizeVal").textContent = sizeEl.value;
+    updateSignOverlay();
+  });
+  /* Navigasi halaman */
+  box.querySelector("#btnSignPrev").addEventListener("click", function(){
+    if (signState.currentPage > 1) { signState.currentPage--; renderSignPage(); }
+  });
+  box.querySelector("#btnSignNext").addEventListener("click", function(){
+    if (signState.currentPage < signState.numPages) { signState.currentPage++; renderSignPage(); }
+  });
+  /* Geser overlay */
+  var overlay = box.querySelector("#signOverlay");
+  var drag = null;
+  overlay.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    try { overlay.setPointerCapture(e.pointerId); } catch (err) {}
+    var wrap = box.querySelector("#signPreviewWrap").getBoundingClientRect();
+    drag = { startX: e.clientX, startY: e.clientY, xRel: signState.xRel, yRel: signState.yRel, w: wrap.width, h: wrap.height };
+  });
+  overlay.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    signState.xRel = drag.xRel + (e.clientX - drag.startX) / drag.w;
+    signState.yRel = drag.yRel + (e.clientY - drag.startY) / drag.h;
+    updateSignOverlay();
+  });
+  function dragEnd(){ drag = null; }
+  overlay.addEventListener("pointerup", dragEnd);
+  overlay.addEventListener("pointercancel", dragEnd);
+}
+function setupSignPreview(){
+  var wrap = $("signPreviewWrap"); if (!wrap) return;
+  signState.token++;
+  var token = signState.token;
+  signState.pdfDoc = null; signState.numPages = 0; signState.currentPage = 1;
+  var canvas = $("signPreviewCanvas"), empty = $("signPreviewEmpty"), info = $("signPageInfo");
+  if (!state.files.length) {
+    if (canvas) canvas.style.display = "none";
+    if (empty) empty.style.display = "";
+    if (info) info.textContent = "Pilih file PDF dulu";
+    var p = $("btnSignPrev"), n = $("btnSignNext");
+    if (p) p.disabled = true;
+    if (n) n.disabled = true;
+    updateSignOverlay();
+    return;
+  }
+  if (info) info.textContent = "Memuat pratinjau…";
+  var file = state.files[0].file;
+  (async function(){
+    var buf = await file.arrayBuffer();
+    var pdf = await loadPdfJs(buf.slice(0));
+    if (token !== signState.token) return;
+    signState.pdfDoc = pdf;
+    signState.numPages = pdf.numPages;
+    signState.currentPage = 1;
+    await renderSignPage();
+  })().catch(function(err){
+    console.error(err);
+    if (token === signState.token && info) info.textContent = "Pratinjau gagal dimuat — file mungkin rusak atau terproteksi kata sandi.";
+  });
+}
+function renderSignPage(){
+  return (async function(){
+    if (!signState.pdfDoc) return;
+    var token = signState.token;
+    var page = await signState.pdfDoc.getPage(signState.currentPage);
+    if (token !== signState.token) return;
+    var baseVp = page.getViewport({ scale: 1 });
+    signState.pageRatio = baseVp.width / baseVp.height;
+    var vp = page.getViewport({ scale: 680 / baseVp.width });
+    var canvas = $("signPreviewCanvas"); if (!canvas) return;
+    canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    if (token !== signState.token) return;
+    canvas.style.display = "block";
+    var empty = $("signPreviewEmpty"); if (empty) empty.style.display = "none";
+    var info = $("signPageInfo");
+    if (info) info.textContent = "Halaman " + signState.currentPage + " dari " + signState.numPages;
+    var p = $("btnSignPrev"), n = $("btnSignNext");
+    if (p) p.disabled = signState.currentPage <= 1;
+    if (n) n.disabled = signState.currentPage >= signState.numPages;
+    updateSignOverlay();
+  })();
+}
+function getSignImageData(){
+  return (async function(){
+    if (signState.source === "draw") {
+      var trimmed = trimPadCanvas();
+      if (!trimmed) return null;
+      var blob = await canvasToBlob(trimmed, "image/png");
+      if (!blob) return null;
+      return { kind: "png", bytes: await blob.arrayBuffer(), aspect: trimmed.width / trimmed.height };
+    }
+    var f = signState.uploadFile;
+    if (!f) return null;
+    var kind = fileKind(f);
+    if (kind === "PNG") return { kind: "png", bytes: await f.arrayBuffer(), aspect: signState.uploadAspect };
+    if (kind === "JPG") return { kind: "jpg", bytes: await f.arrayBuffer(), aspect: signState.uploadAspect };
+    /* WebP -> konversi ke PNG lewat canvas */
+    var loaded = await loadImageFromFile(f);
+    try {
+      var c = document.createElement("canvas");
+      c.width = loaded.img.naturalWidth; c.height = loaded.img.naturalHeight;
+      c.getContext("2d").drawImage(loaded.img, 0, 0);
+      var b = await canvasToBlob(c, "image/png");
+      if (!b) return null;
+      return { kind: "png", bytes: await b.arrayBuffer(), aspect: c.width / c.height };
+    } finally {
+      URL.revokeObjectURL(loaded.url);
+    }
+  })();
 }
 
 /* ---------- Mesin proses ---------- */
@@ -1316,6 +1660,44 @@ var processors = {
       setProgress(100, "Selesai");
       var removed = editState.total - kept.length;
       showResult("PDF baru berisi <b>" + kept.length + " halaman</b> sesuai urutan dan putaran yang kamu atur" + (removed ? " (" + removed + " halaman dibuang)" : "") + ", berukuran <b>" + fmtSize(blob.size) + "</b>. File asli tidak berubah dan hasilnya sudah terunduh otomatis.", [{ url: url, name: name }]);
+    })();
+  },
+
+  "tanda-tangan": function(){
+    return (async function(){
+      if (!signReady()) throw new Error("Siapkan tanda tangan dulu — upload gambar atau gambar di layar.");
+      var sig = await getSignImageData();
+      if (!sig || !sig.aspect) throw new Error("Siapkan tanda tangan dulu — upload gambar atau gambar di layar.");
+      setProgress(20, "Menyiapkan tanda tangan…");
+      var file = state.files[0].file;
+      var buf = await file.arrayBuffer();
+      var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      var img = sig.kind === "jpg" ? await doc.embedJpg(sig.bytes) : await doc.embedPng(sig.bytes);
+      var scope = pillValue("signScopeRow") || "ini";
+      var pages = doc.getPages();
+      var targets = [];
+      if (scope === "semua") {
+        for (var i = 0; i < pages.length; i++) targets.push(i);
+      } else {
+        targets.push(Math.min(signState.currentPage, pages.length) - 1);
+      }
+      for (var t = 0; t < targets.length; t++) {
+        setProgress(30 + Math.round(t / targets.length * 60), "Menempel tanda tangan di halaman " + (targets[t] + 1) + "…");
+        var page = pages[targets[t]];
+        var size = page.getSize();
+        var imgW = size.width * signState.widthRel;
+        var imgH = imgW / sig.aspect;
+        var x = signState.xRel * size.width;
+        var y = size.height - (signState.yRel * size.height) - imgH;
+        page.drawImage(img, { x: x, y: y, width: imgW, height: imgH });
+      }
+      setProgress(96, "Menyimpan hasil…");
+      var bytes = await doc.save();
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var name = baseName(file.name) + "-ditandatangani.pdf";
+      var url = downloadBlob(blob, name);
+      setProgress(100, "Selesai");
+      showResult("Tanda tangan berhasil ditempel di <b>" + targets.length + " halaman</b>. Hasilnya <b>" + fmtSize(blob.size) + "</b> dan sudah terunduh otomatis. Ingat, ini tanda tangan visual (gambar) — bukan Tanda Tangan Elektronik tersertifikasi.", [{ url: url, name: name }]);
     })();
   }
 };
