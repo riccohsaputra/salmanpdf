@@ -1471,7 +1471,13 @@ function setupFormFill(){
           formFillState.initialValues[fname] = !!f.isChecked();
         } else if (f instanceof PDFLib.PDFDropdown || f instanceof PDFLib.PDFOptionList) {
           var sel0 = f.getSelected() || [];
-          formFillState.initialValues[fname] = sel0.length ? sel0[0] : null;
+          if (sel0.length) {
+            formFillState.initialValues[fname] = sel0[0];
+          } else {
+            var opts0 = [];
+            try { opts0 = f.getOptions() || []; } catch (e3) {}
+            formFillState.initialValues[fname] = opts0.length ? opts0[0] : null;
+          }
         } else if (f instanceof PDFLib.PDFRadioGroup) {
           var rsel0 = null;
           try { rsel0 = f.getSelected(); } catch (e2) {}
