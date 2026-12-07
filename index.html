@@ -1314,7 +1314,7 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape" && coff
 var FORM_NO_FIELDS_MSG = "PDF ini tidak punya kolom formulir bawaan, jadi tidak ada yang bisa diisi. Kemungkinan file ini hasil scan atau PDF polos — formulir seperti itu memang tidak menyimpan kolom isian.";
 var FORM_PROTECTED_MSG = "PDF ini terproteksi kata sandi. Buka dulu perlindungannya lewat tool Unlock PDF, lalu coba lagi.";
 var FORM_EMPTY_HINT = "Pilih file PDF dulu — kolom formulirnya akan muncul di sini.";
-var formFillState = { fieldCount: -1, token: 0 };
+var formFillState = { fieldCount: -1, token: 0, initialValues: {} };
 
 function formFieldRow(labelText, inputId){
   var wrap = document.createElement("div");
@@ -1439,6 +1439,7 @@ function setupFormFill(){
   formFillState.token++;
   var token = formFillState.token;
   formFillState.fieldCount = -1;
+  formFillState.initialValues = {};
   zone.innerHTML = "";
   if (!state.files.length) {
     var p0 = document.createElement("p");
@@ -1460,6 +1461,24 @@ function setupFormFill(){
     if (token !== formFillState.token) return;
     var fields = doc.getForm().getFields();
     formFillState.fieldCount = fields.length;
+    formFillState.initialValues = {};
+    fields.forEach(function(f){
+      var fname = f.getName();
+      try {
+        if (f instanceof PDFLib.PDFTextField) {
+          formFillState.initialValues[fname] = f.getText() || "";
+        } else if (f instanceof PDFLib.PDFCheckBox) {
+          formFillState.initialValues[fname] = !!f.isChecked();
+        } else if (f instanceof PDFLib.PDFDropdown || f instanceof PDFLib.PDFOptionList) {
+          var sel0 = f.getSelected() || [];
+          formFillState.initialValues[fname] = sel0.length ? sel0[0] : null;
+        } else if (f instanceof PDFLib.PDFRadioGroup) {
+          var rsel0 = null;
+          try { rsel0 = f.getSelected(); } catch (e2) {}
+          formFillState.initialValues[fname] = (rsel0 === undefined || rsel0 === "") ? null : rsel0;
+        }
+      } catch (e) {}
+    });
     zone.innerHTML = "";
     if (!fields.length) {
       var warn = document.createElement("div");
@@ -1480,6 +1499,7 @@ function setupFormFill(){
     console.error(err);
     if (token !== formFillState.token) return;
     formFillState.fieldCount = -1;
+    formFillState.initialValues = {};
     zone.innerHTML = "";
     var warn = document.createElement("div");
     warn.className = "form-warn";
@@ -3420,21 +3440,28 @@ var processors = {
             var elT = entry.els[0];
             if (elT.disabled) return;
             field.setText(elT.value);
-            if (elT.value.trim()) filled++;
+            var initT = (formFillState.initialValues && Object.prototype.hasOwnProperty.call(formFillState.initialValues, name)) ? formFillState.initialValues[name] : "";
+            if (elT.value !== initT) filled++;
           } else if (entry.type === "checkbox") {
             var elC = entry.els[0];
             if (elC.disabled) return;
-            if (elC.checked) { field.check(); filled++; } else { field.uncheck(); }
+            if (elC.checked) { field.check(); } else { field.uncheck(); }
+            var initC = (formFillState.initialValues && Object.prototype.hasOwnProperty.call(formFillState.initialValues, name)) ? !!formFillState.initialValues[name] : false;
+            if (!!elC.checked !== initC) filled++;
           } else if (entry.type === "dropdown" || entry.type === "optionlist") {
             var elS = entry.els[0];
             if (elS.disabled) return;
-            if (elS.value) { field.select(elS.value); filled++; }
+            if (elS.value) { field.select(elS.value); }
+            var curS = elS.value ? elS.value : null;
+            var initS = (formFillState.initialValues && Object.prototype.hasOwnProperty.call(formFillState.initialValues, name)) ? formFillState.initialValues[name] : null;
+            if (curS !== initS) filled++;
           } else if (entry.type === "radio") {
             var chosen = null;
             entry.els.forEach(function(r){ if (r.checked) chosen = r; });
             if (!chosen || chosen.disabled) return;
             field.select(chosen.value);
-            filled++;
+            var initR = (formFillState.initialValues && Object.prototype.hasOwnProperty.call(formFillState.initialValues, name)) ? formFillState.initialValues[name] : null;
+            if (chosen.value !== initR) filled++;
           }
         } catch (e) {
           console.error(e);
