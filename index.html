@@ -2,6 +2,7 @@
 <html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8" />
+<meta name="google-site-verification" content="aQpCPPv7HGCLG1kQ2vLwUkHUzLoHa9rOcUkJconS-Lk" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="description" content="SalmanPDF — 19 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
 <meta name="keywords" content="salmanpdf, salman pdf, gabung pdf, pisah pdf, kompres pdf, edit pdf online, tanda tangan pdf, watermark pdf, putar pdf, crop pdf, kunci pdf, buka password pdf, html ke pdf, kompres gambar" />
@@ -15,7 +16,12 @@
 <meta property="og:description" content="19 alat PDF online gratis, diproses 100% di browser — file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
 <meta property="og:url" content="https://riccohsaputra.github.io/salmanpdf/" />
 <meta property="og:locale" content="id_ID" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://riccohsaputra.github.io/salmanpdf/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="SalmanPDF — Alat PDF Online Gratis" />
+<meta name="twitter:image" content="https://riccohsaputra.github.io/salmanpdf/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="SalmanPDF — Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
 <meta name="twitter:description" content="19 alat PDF online gratis, diproses 100% di browser — file tidak diunggah ke server." />
 <meta name="color-scheme" content="light dark" />
@@ -141,16 +147,30 @@
   .tool-head h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
   .tool-desc{color:var(--ink-2);font-size:15px;line-height:1.55;margin:6px 0 20px;max-width:640px}
 
-  .dropzone{border:2px dashed var(--line-2);border-radius:16px;background:var(--surface);padding:38px 20px;text-align:center;cursor:pointer;transition:border-color .15s, background .15s}
-  .dropzone:hover,.dropzone.drag{border-color:var(--red);background:var(--red-soft)}
-  .dropzone .dz-icon{width:58px;height:58px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-  .dropzone h2{margin:0 0 6px;font-size:19px;font-weight:700}
-  .dropzone p{margin:0;color:var(--ink-3);font-size:13.5px}
+  /* Upload Button V2 — pil upload animasi (data-upload-pill="v2") */
+  .dropzone{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;padding:10px 22px;border:2px dashed var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);text-align:center;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,color .2s ease}
+  .dropzone:hover{border-color:var(--red)}
+  .dropzone:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .dropzone.drag,.dropzone.is-drag{border:2px solid var(--red);background:var(--red-soft)}
+  .dropzone .dz-fill{position:absolute;top:0;bottom:0;left:0;width:0;background:#F7D3D0;transition:width .2s ease;pointer-events:none}
+  :root[data-theme="dark"] .dropzone .dz-fill{background:#4A2320}
+  .dropzone .dz-fill.indeterminate{width:35%;transition:none;animation:pill-indeterminate 1.1s ease-in-out infinite alternate}
+  @keyframes pill-indeterminate{from{transform:translateX(-30%)}to{transform:translateX(300%)}}
+  @media (prefers-reduced-motion: reduce){.dropzone .dz-fill.indeterminate{animation:none;transform:none;width:100%;opacity:.45}.dropzone{transition:none}}
+  .dropzone .dz-icon{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;transition:background-color .2s ease,color .2s ease}
+  .dropzone.is-file .dz-icon{background:var(--surface-2);color:var(--red)}
+  .dropzone .dz-text{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;max-width:100%}
+  .dropzone .dz-title{font-size:15.5px;font-weight:700;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dropzone .dz-hint{font-size:12px;color:var(--ink-3);line-height:1.35}
+  .dropzone.is-done{background:#1E8449;border:2px solid #1E8449;color:#fff}
+  .dropzone.is-done .dz-icon{background:rgba(255,255,255,.22);color:#fff}
+  .dropzone.is-done .dz-hint{color:rgba(255,255,255,.85)}
   .dropzone input{display:none}
+  @media(max-width:560px){.dropzone{padding:10px 16px}}
 
   .file-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
-  .file-row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:12px}
-  .file-ico{width:38px;height:38px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex:none;font-size:10px;font-weight:800;color:var(--ink-2);letter-spacing:.03em}
+  .file-row{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 10px;display:flex;align-items:center;gap:12px}
+  .file-ico{min-width:38px;height:30px;padding:0 10px;border-radius:999px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex:none;font-size:10px;font-weight:800;color:var(--ink-2);letter-spacing:.03em}
   .file-meta{flex:1;min-width:0}
   .file-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .file-sub{font-size:12.5px;color:var(--ink-3)}
@@ -360,12 +380,15 @@
     </div>
     <p class="tool-desc" id="toolDesc"></p>
 
-    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih file atau seret file ke sini">
-      <div class="dz-icon" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-      </div>
-      <h2 id="dzTitle">Pilih File</h2>
-      <p id="dzHint">atau seret &amp; letakkan file di sini</p>
+    <div class="dropzone" id="dropzone" data-upload-pill="v2" data-pill-state="idle" role="button" tabindex="0" aria-label="Pilih file atau seret file ke sini">
+      <div class="dz-fill" id="dzFill" aria-hidden="true"></div>
+      <span class="dz-icon" id="dzIcon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      </span>
+      <span class="dz-text">
+        <span class="dz-title" id="dzTitle">Pilih File</span>
+        <span class="dz-hint" id="dzHint">atau seret &amp; letakkan file di sini</span>
+      </span>
       <input type="file" id="fileInput" />
     </div>
 
@@ -523,15 +546,15 @@ var TOOLS = [
     cardDesc:"Beberapa foto atau scan jadi satu PDF rapi.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:true, minFiles:1, actionLabel:"Buat PDF" },
   { id:"konversi-gambar", cat:"gambar", catLabel:"Gambar", color:"#9B51B0", icon:"swap",
-    title:"Konversi Gambar", desc:"Ubah format gambar antar JPG, PNG, dan WebP. Banyak file akan dibungkus dalam satu file ZIP.",
-    cardDesc:"Ganti format JPG, PNG, atau WebP dengan kualitas yang bisa diatur.",
-    accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:false, minFiles:1, actionLabel:"Konversi Gambar", options:"convert" },
+    title:"Konversi Gambar", desc:"Ubah format gambar PNG, JPG, WebP, dan HEIC — bisa banyak file sekaligus, lengkap dengan atur kualitas & ukuran. Semua diproses di perangkatmu, tanpa diunggah.",
+    cardDesc:"PNG ↔ JPG ↔ WebP + HEIC, batch — atur kualitas & ukuran hasil.",
+    accept:".jpg,.jpeg,.png,.webp,.heic,.heif", acceptLabel:"JPG / PNG / WebP / HEIC", multiple:true, reorder:false, minFiles:1, actionLabel:"Konversi Gambar", options:"convert" },
   { id:"kompres-gambar", cat:"gambar", catLabel:"Gambar", color:"#00897B", icon:"compress",
     title:"Kompres Gambar", desc:"Kecilkan ukuran file gambar sampai di bawah batas yang kamu tentukan, misalnya untuk upload lamaran, berkas, atau formulir yang membatasi ukuran file. Semua proses berjalan di browser ini; gambar kamu tidak diunggah ke server mana pun.",
     cardDesc:"Kecilkan ukuran JPG, PNG, atau WebP ke target KB — pas buat syarat upload berkas.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:false, minFiles:1, actionLabel:"Kompres Gambar", options:"imgcompress" },
   { id:"hapus-bg", cat:"gambar", catLabel:"Gambar", color:"#5B8C5A", icon:"scissors",
-    title:"Hapus Background", desc:"Hapus background gambar menjadi transparan (PNG) dengan AI yang berjalan langsung di browser ini. Gambar kamu tidak diunggah ke server mana pun — yang diunduh dari internet hanya model AI-nya (±40 MB), dan itu hanya saat pertama kali tool ini dipakai; setelahnya model tersimpan di cache browser. Proses pertama bisa memakan waktu lebih lama, proses berikutnya jauh lebih cepat.",
+    title:"Hapus Background", desc:"Hapus background gambar menjadi transparan (PNG), diproses langsung di browser ini — gambar kamu tidak diunggah ke server mana pun. Ada dua mode: <b>Foto (AI)</b> untuk foto biasa, memakai model AI yang diunduh sekali (±40 MB) saat pertama kali dipakai; dan <b>Tanda Tangan / Dokumen</b> untuk tanda tangan, stempel, dan tulisan di kertas putih — instan, tanpa AI dan tanpa unduh apa pun, dan goresan tinta tipis tidak ikut terhapus.",
     cardDesc:"Background foto jadi transparan (PNG) — diproses AI di browser, tanpa upload.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Hapus Background", options:"removebg", dzTitle:"Pilih Gambar" }
 ];
@@ -561,6 +584,7 @@ function downloadBlob(blob, filename){
   return url;
 }
 function showResult(htmlText, links){
+  pillSuccess();
   var box = $("resultBox"); box.style.display = "block";
   $("resultText").innerHTML = htmlText;
   var zone = $("resultLinks"); zone.innerHTML = "";
@@ -573,10 +597,12 @@ function showResult(htmlText, links){
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 function showError(msg){
+  pillReset();
   var box = $("errorBox"); box.style.display = "block"; box.textContent = msg;
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 function clearFeedback(){
+  pillReset();
   $("resultBox").style.display = "none";
   $("errorBox").style.display = "none";
   $("progressWrap").style.display = "none";
@@ -586,6 +612,83 @@ function setProgress(pct, label){
   $("progressWrap").style.display = "block";
   $("progressFill").style.width = pct + "%";
   if (label) $("progressLabel").textContent = label;
+  pillProgress(pct, label);
+}
+
+/* ---------- Upload Button V2 — pil upload (state machine tampilan saja) ---------- */
+var pillMode = "idle", pillPct = null, pillDetail = "", pillDrag = false, pillTimer = null;
+var PILL_ICON_UPLOAD = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+var PILL_ICON_FILE = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>';
+var PILL_ICON_CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+function pillReset(){
+  pillMode = "idle"; pillPct = null; pillDetail = "";
+  if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
+  renderPill();
+}
+function pillProgress(pct, label){
+  pillMode = "processing";
+  pillPct = (typeof pct === "number" && isFinite(pct)) ? Math.max(0, Math.min(100, pct)) : null;
+  if (label) pillDetail = label;
+  if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
+  renderPill();
+}
+function pillIndeterminate(label){
+  pillProgress(null, label || "Memproses…");
+}
+function pillSuccess(){
+  pillMode = "done";
+  if (pillTimer) clearTimeout(pillTimer);
+  renderPill();
+  pillTimer = setTimeout(function(){ pillMode = "idle"; pillTimer = null; renderPill(); }, 1200);
+}
+function renderPill(){
+  var dz = $("dropzone"); if (!dz) return;
+  var title = $("dzTitle"), hint = $("dzHint"), icon = $("dzIcon"), fill = $("dzFill");
+  if (!title || !hint || !icon || !fill) return;
+  var tool = state.tool;
+  var isFile = pillMode !== "done" && pillMode !== "processing" && !pillDrag && !!tool && !tool.multiple && state.files.length === 1;
+  dz.classList.toggle("is-file", isFile);
+  dz.classList.toggle("is-done", pillMode === "done");
+  dz.classList.toggle("is-processing", pillMode === "processing");
+  dz.classList.toggle("is-drag", !!pillDrag && pillMode !== "done" && pillMode !== "processing");
+  var showFill = pillMode === "processing";
+  fill.style.display = showFill ? "block" : "none";
+  fill.classList.toggle("indeterminate", showFill && pillPct === null);
+  fill.style.width = showFill ? (pillPct === null ? "35%" : pillPct + "%") : "0%";
+  hint.style.display = "";
+  if (pillMode === "done") {
+    dz.setAttribute("data-pill-state", "done");
+    icon.innerHTML = PILL_ICON_CHECK;
+    title.textContent = "Selesai";
+    hint.style.display = "none";
+    return;
+  }
+  if (pillMode === "processing") {
+    dz.setAttribute("data-pill-state", "processing");
+    icon.innerHTML = PILL_ICON_UPLOAD;
+    title.textContent = pillPct === null ? "Memproses…" : "Memproses… " + pillPct + "%";
+    if (pillDetail && pillDetail !== "Selesai") { hint.textContent = pillDetail; } else { hint.style.display = "none"; }
+    return;
+  }
+  if (pillDrag) {
+    dz.setAttribute("data-pill-state", "drag");
+    icon.innerHTML = PILL_ICON_UPLOAD;
+    title.textContent = "Lepaskan untuk memproses";
+    hint.style.display = "none";
+    return;
+  }
+  if (isFile) {
+    var item = state.files[0];
+    dz.setAttribute("data-pill-state", "file");
+    icon.innerHTML = PILL_ICON_FILE;
+    title.textContent = item.file.name;
+    hint.textContent = fmtSize(item.file.size) + (item.pages ? " • " + item.pages + " halaman" : "");
+    return;
+  }
+  dz.setAttribute("data-pill-state", "idle");
+  icon.innerHTML = PILL_ICON_UPLOAD;
+  title.textContent = tool ? (tool.dzTitle || "Pilih File") : "Pilih File";
+  hint.textContent = tool ? ("atau seret & letakkan file di sini — format: " + tool.acceptLabel + (tool.multiple ? " (bisa banyak file)" : " (satu file)")) : "atau seret & letakkan file di sini";
 }
 
 /* ---------- Grid & filter ---------- */
@@ -663,8 +766,28 @@ function buildOptions(tool){
       '<button type="button" class="radio-pill" data-val="kuat">Kuat — ukuran jauh lebih kecil</button></div>' +
       '<p class="hint"><b>Ringan</b> menyimpan ulang PDF secara efisien tanpa mengubah tampilannya. <b>Kuat</b> merender tiap halaman jadi gambar terkompresi — jauh lebih kecil, tapi teks tidak bisa diseleksi lagi. Cocok untuk PDF hasil scan.</p>';
   } else if (tool.options === "removebg"){
-    box.innerHTML = '<h3>Sebelum mulai — baca ini dulu</h3>' +
-      '<p class="hint">Tool ini memakai <b>model AI yang berjalan di browser kamu</b>, bukan di server. Saat <b>pertama kali</b> dipakai, modelnya (±40 MB) diunduh dulu dari internet — progres unduhannya akan terlihat jelas di bawah, jadi pastikan koneksimu cukup dan jangan tutup tab ini selama proses berjalan. Setelah itu model tersimpan di cache browser dan proses berikutnya jauh lebih cepat.<br><br><b>Gambar kamu tidak diunggah ke mana pun</b> — gambar hanya diproses di perangkat ini dan hasilnya berupa PNG dengan background transparan.</p>';
+    box.innerHTML = '<h3>Mode</h3><div class="radio-row" id="optBgMode">' +
+      '<button type="button" class="radio-pill active" data-val="ai">Foto (AI)</button>' +
+      '<button type="button" class="radio-pill" data-val="ttd">Tanda Tangan / Dokumen</button></div>' +
+      '<div id="bgHintAi" style="margin-top:14px"><h3>Sebelum mulai — baca ini dulu</h3>' +
+      '<p class="hint">Tool ini memakai <b>model AI yang berjalan di browser kamu</b>, bukan di server. Saat <b>pertama kali</b> dipakai, modelnya (±40 MB) diunduh dulu dari internet — progres unduhannya akan terlihat jelas di bawah, jadi pastikan koneksimu cukup dan jangan tutup tab ini selama proses berjalan. Setelah itu model tersimpan di cache browser dan proses berikutnya jauh lebih cepat.<br><br><b>Gambar kamu tidak diunggah ke mana pun</b> — gambar hanya diproses di perangkat ini dan hasilnya berupa PNG dengan background transparan.</p></div>' +
+      '<div id="bgTtdPanel" style="display:none;margin-top:14px">' +
+      '<p class="hint">Cocok untuk tanda tangan, stempel, dan teks/tulisan tangan di kertas putih. Instan — tanpa AI dan tanpa unduh model. Bukan untuk foto.</p>' +
+      '<div class="opt-row" style="margin-top:14px"><div class="field" style="flex:0 1 340px">' +
+      '<label for="optBgThresh">Ambang kertas: <span id="optBgThreshVal">245</span></label>' +
+      '<input type="range" id="optBgThresh" min="200" max="255" value="245" /></div></div>' +
+      '<p class="hint">Geser bila goresan masih pucat/hilang (naikkan ambang) atau kertas masih menyisakan bayangan (turunkan ambang).</p></div>';
+    wirePills(box.querySelector("#optBgMode"));
+    var bgModeRow = box.querySelector("#optBgMode");
+    bgModeRow.addEventListener("click", function(e){
+      var p = e.target.closest(".radio-pill"); if (!p) return;
+      var isTtd = p.dataset.val === "ttd";
+      box.querySelector("#bgHintAi").style.display = isTtd ? "none" : "";
+      box.querySelector("#bgTtdPanel").style.display = isTtd ? "" : "none";
+    });
+    box.querySelector("#optBgThresh").addEventListener("input", function(){
+      box.querySelector("#optBgThreshVal").textContent = this.value;
+    });
   } else if (tool.options === "editpages"){
     box.innerHTML = '<h3>Atur halaman</h3>' +
       '<div class="edit-bar"><span class="edit-count" id="editCount">Pilih file PDF dulu untuk melihat halaman-halamannya.</span>' +
@@ -986,12 +1109,33 @@ function buildOptions(tool){
   } else if (tool.options === "convert"){
     box.innerHTML = '<h3>Format tujuan</h3><div class="opt-row"><div class="field" style="flex:0 1 200px">' +
       '<label for="optTarget">Ubah ke</label><select id="optTarget"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' +
-      '<div class="field"><label for="optQuality">Kualitas JPG / WebP: <span id="optQualityVal">85</span>%</label>' +
-      '<input type="range" id="optQuality" min="30" max="100" value="85" /></div></div>' +
-      '<p class="hint">PNG tidak memakai pengaturan kualitas (selalu kualitas penuh, ukuran lebih besar).</p>';
-    box.querySelector("#optQuality").addEventListener("input", function(){
+      '<div class="field"><label for="optQuality">Kualitas JPG / WebP: <span id="optQualityVal">90</span>%</label>' +
+      '<input type="range" id="optQuality" min="10" max="100" value="90" /></div></div>' +
+      '<p class="hint" id="optQualityHint">Kualitas berlaku untuk JPG &amp; WebP. PNG tanpa kompresi (lossless), jadi kualitas tidak berlaku untuk PNG.</p>' +
+      '<h3 style="margin-top:18px">Ukuran hasil (resize)</h3><div class="opt-row"><div class="field" style="flex:0 1 220px">' +
+      '<label for="optResizeMode">Mode ukuran</label><select id="optResizeMode"><option value="asli">Ukuran asli</option><option value="persen">Persentase</option><option value="lebar">Lebar maksimum</option></select></div>' +
+      '<div class="field"><label for="optResizeVal" id="optResizeValLabel">Nilai</label>' +
+      '<input type="number" id="optResizeVal" min="1" placeholder="—" disabled /></div></div>' +
+      '<p class="hint">Resize menjaga rasio aspek dan tidak pernah memperbesar gambar — bila target lebih besar dari ukuran asli, ukuran asli yang dipakai. File HEIC/HEIF (foto iPhone) juga diterima; dekodernya diunduh sekali dari internet saat pertama kali ada file HEIC, gambarnya tetap diproses di perangkat ini.</p>';
+    var qEl2 = box.querySelector("#optQuality"), tEl2 = box.querySelector("#optTarget");
+    qEl2.addEventListener("input", function(){
       box.querySelector("#optQualityVal").textContent = this.value;
     });
+    function syncQuality(){
+      var isPng = tEl2.value === "png";
+      qEl2.disabled = isPng;
+      box.querySelector("#optQualityHint").textContent = isPng
+        ? "Format tujuan PNG: tanpa kompresi (lossless) — slider kualitas dinonaktifkan karena tidak berlaku untuk PNG."
+        : "Kualitas berlaku untuk JPG & WebP. PNG tanpa kompresi (lossless), jadi kualitas tidak berlaku untuk PNG.";
+    }
+    tEl2.addEventListener("change", syncQuality); syncQuality();
+    var rmEl = box.querySelector("#optResizeMode"), rvEl = box.querySelector("#optResizeVal"), rlEl = box.querySelector("#optResizeValLabel");
+    function syncResize(){
+      if (rmEl.value === "persen") { rvEl.disabled = false; rvEl.placeholder = "mis. 50"; rvEl.min = "1"; rvEl.max = "100"; rlEl.textContent = "Persentase (1–100%)"; }
+      else if (rmEl.value === "lebar") { rvEl.disabled = false; rvEl.placeholder = "mis. 1920"; rvEl.min = "1"; rvEl.removeAttribute("max"); rlEl.textContent = "Lebar maksimum (piksel)"; }
+      else { rvEl.disabled = true; rvEl.placeholder = "—"; rlEl.textContent = "Nilai"; }
+    }
+    rmEl.addEventListener("change", syncResize); syncResize();
   }
   zone.appendChild(box);
 }
@@ -1009,11 +1153,13 @@ function pillValue(id){
 
 /* ---------- File handling ---------- */
 var dropzone = $("dropzone"), fileInput = $("fileInput");
-dropzone.addEventListener("click", function(){ fileInput.click(); });
-dropzone.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
-["dragenter","dragover"].forEach(function(ev){ dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("drag"); }); });
-["dragleave","drop"].forEach(function(ev){ dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("drag"); }); });
-dropzone.addEventListener("drop", function(e){ addFiles(e.dataTransfer.files); });
+var dragDepth = 0;
+dropzone.addEventListener("click", function(){ if (pillMode === "processing" || pillMode === "done") return; fileInput.click(); });
+dropzone.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (pillMode === "processing" || pillMode === "done") return; fileInput.click(); } });
+dropzone.addEventListener("dragenter", function(e){ e.preventDefault(); dragDepth++; pillDrag = true; dropzone.classList.add("drag"); renderPill(); });
+dropzone.addEventListener("dragover", function(e){ e.preventDefault(); if (!pillDrag) { pillDrag = true; dropzone.classList.add("drag"); renderPill(); } });
+dropzone.addEventListener("dragleave", function(e){ e.preventDefault(); dragDepth--; if (dragDepth <= 0) { dragDepth = 0; pillDrag = false; dropzone.classList.remove("drag"); renderPill(); } });
+dropzone.addEventListener("drop", function(e){ e.preventDefault(); dragDepth = 0; pillDrag = false; dropzone.classList.remove("drag"); renderPill(); addFiles(e.dataTransfer.files); });
 fileInput.addEventListener("change", function(){ addFiles(fileInput.files); fileInput.value = ""; });
 
 function fileKind(f){
@@ -1022,6 +1168,7 @@ function fileKind(f){
   if (/\.(jpe?g)$/.test(n)) return "JPG";
   if (n.endsWith(".png")) return "PNG";
   if (n.endsWith(".webp")) return "WEBP";
+  if (n.endsWith(".heic") || n.endsWith(".heif")) return "HEIC";
   if (n.endsWith(".html") || n.endsWith(".htm")) return "HTML";
   return "FILE";
 }
@@ -1075,6 +1222,7 @@ function renderFiles(){
     list.appendChild(row);
   });
   $("btnProcess").disabled = !tool || state.files.length < tool.minFiles;
+  renderPill();
 }
 $("fileList").addEventListener("click", function(e){
   var btn = e.target.closest(".icon-btn"); if (!btn || btn.disabled) return;
@@ -2245,6 +2393,27 @@ function loadTesseractLib(){
   return tesseractLibPromise;
 }
 
+/* ---------- Dekoder HEIC (heic2any) — dimuat hanya saat ada file HEIC di Konversi Gambar ---------- */
+var heic2anyLibPromise = null;
+function loadHeic2AnyLib(){
+  if (window.heic2any) return Promise.resolve(window.heic2any);
+  if (heic2anyLibPromise) return heic2anyLibPromise;
+  heic2anyLibPromise = new Promise(function(res, rej){
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+    s.onload = function(){
+      if (window.heic2any) res(window.heic2any);
+      else { heic2anyLibPromise = null; rej(new Error("Dekoder HEIC gagal dimuat — periksa koneksi internetmu (diunduh sekali saat pertama kali dipakai).")); }
+    };
+    s.onerror = function(){
+      heic2anyLibPromise = null;
+      rej(new Error("Dekoder HEIC gagal dimuat — periksa koneksi internetmu (diunduh sekali saat pertama kali dipakai)."));
+    };
+    document.head.appendChild(s);
+  });
+  return heic2anyLibPromise;
+}
+
 /* ---------- Mesin qpdf (WebAssembly) — dipakai Protect & Unlock ---------- */
 var qpdfFactoryPromise = null;
 function loadQpdfFactory(){
@@ -2497,36 +2666,91 @@ var processors = {
     return (async function(){
       var target = $("optTarget").value;
       var quality = parseInt($("optQuality").value, 10) / 100;
+      if (!isFinite(quality)) quality = 0.9;
       var mime = target === "jpg" ? "image/jpeg" : target === "png" ? "image/png" : "image/webp";
-      var results = [];
-      for (var i = 0; i < state.files.length; i++) {
-        setProgress(Math.round(i / state.files.length * 90) + 5, "Mengonversi " + (i+1) + " dari " + state.files.length + " gambar…");
+      var resizeMode = $("optResizeMode") ? $("optResizeMode").value : "asli";
+      var resizeVal = $("optResizeVal") ? parseInt($("optResizeVal").value, 10) : NaN;
+      var total = state.files.length;
+      var results = [], failures = [];
+      for (var i = 0; i < total; i++) {
+        setProgress(Math.round(i / total * 88) + 4, "Mengonversi gambar " + (i+1) + " dari " + total + "…");
         var f = state.files[i].file;
-        var loaded = await loadImageFromFile(f);
-        var canvas = document.createElement("canvas");
-        canvas.width = loaded.img.naturalWidth; canvas.height = loaded.img.naturalHeight;
-        var ctx = canvas.getContext("2d");
-        if (target === "jpg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-        ctx.drawImage(loaded.img, 0, 0);
-        URL.revokeObjectURL(loaded.url);
-        var blob = await canvasToBlob(canvas, mime, quality);
-        if (!blob) throw new Error("Browser tidak mendukung format " + target.toUpperCase() + " untuk file " + f.name + ".");
-        results.push({ blob: blob, name: baseName(f.name) + "." + target });
+        try {
+          var srcFile = f;
+          if (fileKind(f) === "HEIC") {
+            setProgress(Math.round(i / total * 88) + 4, "Membaca file HEIC " + (i+1) + " dari " + total + "…");
+            var pngInter = null;
+            try {
+              var heic2any = await loadHeic2AnyLib();
+              pngInter = await heic2any({ blob: f, toType: "image/png" });
+              if (Array.isArray(pngInter)) pngInter = pngInter[0];
+            } catch (he) { console.error(he); pngInter = null; }
+            if (!pngInter) throw new Error("file HEIC tidak bisa dibaca di browser ini");
+            srcFile = new File([pngInter], baseName(f.name) + ".png", { type: "image/png" });
+          }
+          var loaded = await loadImageFromFile(srcFile);
+          var img = loaded.img;
+          var scale = 1;
+          if (resizeMode === "persen" && isFinite(resizeVal)) {
+            scale = Math.max(1, Math.min(100, resizeVal)) / 100;
+          } else if (resizeMode === "lebar" && isFinite(resizeVal) && resizeVal > 0) {
+            scale = Math.min(1, resizeVal / img.naturalWidth);
+          }
+          var outW = Math.max(1, Math.round(img.naturalWidth * scale));
+          var outH = Math.max(1, Math.round(img.naturalHeight * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = outW; canvas.height = outH;
+          var ctx = canvas.getContext("2d");
+          if (target === "jpg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, outW, outH); }
+          ctx.drawImage(img, 0, 0, outW, outH);
+          URL.revokeObjectURL(loaded.url);
+          var blob = await canvasToBlob(canvas, mime, quality);
+          if (!blob) throw new Error("Browser tidak mendukung format " + target.toUpperCase() + ".");
+          results.push({ blob: blob, name: baseName(f.name) + "-konversi." + target });
+        } catch (e) {
+          console.error(e);
+          var reason = (e && e.message) ? String(e.message) : "gambar tidak bisa dibaca";
+          if (fileKind(f) === "HEIC" && reason.indexOf("HEIC") === -1 && reason.indexOf("Dekoder") === -1) reason = "file HEIC tidak bisa dibaca di browser ini";
+          failures.push({ name: f.name, reason: reason });
+        }
       }
+      if (!results.length) {
+        var failList = failures.map(function(x){ return escapeHtml(x.name) + " (" + escapeHtml(x.reason) + ")"; }).join("; ");
+        throw new Error("Tidak ada gambar yang berhasil dikonversi. Gagal: " + failList);
+      }
+      var links = [];
+      var autoUrl = null;
       if (results.length === 1) {
-        var url1 = downloadBlob(results[0].blob, results[0].name);
-        setProgress(100, "Selesai");
-        showResult("Gambar berhasil diubah ke <b>" + target.toUpperCase() + "</b> (" + fmtSize(results[0].blob.size) + ") dan sudah terunduh otomatis.", [{ url: url1, name: results[0].name }]);
+        autoUrl = downloadBlob(results[0].blob, results[0].name);
+        links.push({ url: autoUrl, name: results[0].name });
       } else {
-        setProgress(96, "Membungkus jadi ZIP…");
+        results.forEach(function(r){
+          var u = URL.createObjectURL(r.blob);
+          state.resultUrls.push(u);
+          links.push({ url: u, name: r.name });
+        });
+        setProgress(94, "Membungkus jadi ZIP…");
         var zip = new JSZip();
         results.forEach(function(r){ zip.file(r.name, r.blob); });
         var zipBlob = await zip.generateAsync({ type: "blob" });
-        var zipName = "gambar-" + target + "-salmanpdf.zip";
-        var url2 = downloadBlob(zipBlob, zipName);
-        setProgress(100, "Selesai");
-        showResult("<b>" + results.length + " gambar</b> berhasil diubah ke " + target.toUpperCase() + " dan dibungkus dalam satu ZIP (" + fmtSize(zipBlob.size) + "). File sudah terunduh otomatis.", [{ url: url2, name: zipName }]);
+        var zipName = "gambar-konversi-" + target + "-salmanpdf.zip";
+        var zipUrl = URL.createObjectURL(zipBlob);
+        state.resultUrls.push(zipUrl);
+        links.push({ url: zipUrl, name: "Semua (ZIP)" });
       }
+      setProgress(100, "Selesai");
+      var totalOut = 0;
+      results.forEach(function(r){ totalOut += r.blob.size; });
+      var msg;
+      if (results.length === 1) {
+        msg = "Gambar berhasil diubah ke <b>" + target.toUpperCase() + "</b> (" + fmtSize(results[0].blob.size) + ") dan sudah terunduh otomatis.";
+      } else {
+        msg = "<b>" + results.length + " gambar</b> berhasil diubah ke <b>" + target.toUpperCase() + "</b> (total " + fmtSize(totalOut) + "). Unduh satu per satu lewat tombol di bawah, atau semuanya sekaligus lewat tombol ZIP.";
+      }
+      if (failures.length) {
+        msg += "<br><b>" + failures.length + " file gagal diproses:</b> " + failures.map(function(x){ return escapeHtml(x.name) + " — " + escapeHtml(x.reason); }).join("; ") + ".";
+      }
+      showResult(msg, links);
     })();
   },
 
@@ -2677,6 +2901,82 @@ var processors = {
       var file = state.files[0].file;
       var beforeUrl = URL.createObjectURL(file);
       state.resultUrls.push(beforeUrl);
+
+      var bgMode = pillValue("optBgMode") || "ai";
+      if (bgMode === "ttd") {
+        /* Mode Tanda Tangan / Dokumen: luminance-to-alpha murni di canvas.
+           Kertas putih -> transparan, tinta gelap -> opak; warna tinta
+           di-unblend dari putih supaya tepinya tidak ber-halo di latar gelap. */
+        var thEl = $("optBgThresh");
+        var T = thEl ? (parseInt(thEl.value, 10) || 245) : 245;
+        setProgress(6, "Membaca gambar…");
+        var bmp = null;
+        try {
+          bmp = await createImageBitmap(file);
+        } catch (eBmp) {
+          bmp = await new Promise(function(res, rej){
+            var im = new Image();
+            im.onload = function(){ res(im); };
+            im.onerror = function(){ rej(new Error("Gambar tidak bisa dibaca browser ini.")); };
+            im.src = beforeUrl;
+          });
+        }
+        var W = bmp.width, H = bmp.height;
+        if (!W || !H) throw new Error("Gambar tidak bisa dibaca — coba gambar lain.");
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(bmp, 0, 0);
+        if (bmp.close) bmp.close();
+        var imgData = cx.getImageData(0, 0, W, H);
+        var d = imgData.data;
+        var span = Math.min(T, 170);
+        var L0 = T - span;
+        var rowsPerChunk = Math.max(1, Math.floor(4194304 / W));
+        for (var y0 = 0; y0 < H; y0 += rowsPerChunk) {
+          var yEnd = Math.min(H, y0 + rowsPerChunk);
+          for (var y = y0; y < yEnd; y++) {
+            var rowOff = y * W * 4;
+            for (var x = 0; x < W; x++) {
+              var i = rowOff + x * 4;
+              var r = d[i], g = d[i + 1], b = d[i + 2], sa = d[i + 3];
+              var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              var a;
+              if (lum >= T || sa === 0) a = 0;
+              else {
+                a = Math.round(255 * (T - lum) / span);
+                if (a > 255) a = 255;
+                if (sa < 255) a = Math.round(a * sa / 255);
+              }
+              if (a <= 0) {
+                d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = 0;
+              } else {
+                var af = a / 255, white = 255 * (1 - af);
+                var orr = (r - white) / af, og = (g - white) / af, ob = (b - white) / af;
+                d[i]     = orr < 0 ? 0 : (orr > 255 ? 255 : Math.round(orr));
+                d[i + 1] = og < 0 ? 0 : (og > 255 ? 255 : Math.round(og));
+                d[i + 2] = ob < 0 ? 0 : (ob > 255 ? 255 : Math.round(ob));
+                d[i + 3] = a;
+              }
+            }
+          }
+          if (yEnd < H) {
+            setProgress(Math.min(94, 6 + Math.round(yEnd / H * 88)), "Mengolah piksel — baris " + yEnd + " dari " + H + "…");
+            await new Promise(function(r2){ setTimeout(r2, 0); });
+          }
+        }
+        cx.putImageData(imgData, 0, 0);
+        setProgress(96, "Menyiapkan hasil…");
+        var ttdBlob = await new Promise(function(res){ cv.toBlob(res, "image/png"); });
+        if (!ttdBlob) throw new Error("Hasilnya kosong — gambar tidak berhasil diproses. Coba gambar lain.");
+        var ttdName = baseName(file.name) + "-tanpa-bg.png";
+        var ttdUrl = downloadBlob(ttdBlob, ttdName);
+        $("bgBefore").src = beforeUrl;
+        $("bgAfter").src = ttdUrl;
+        $("bgCompare").style.display = "grid";
+        setProgress(100, "Selesai");
+        showResult("Background kertas berhasil dihapus (mode Tanda Tangan / Dokumen). Hasilnya <b>PNG transparan</b> (" + fmtSize(ttdBlob.size) + ") — terlihat di atas pola papan catur di atas — dan sudah terunduh otomatis. Diproses instan di browser ini, tanpa AI dan tanpa mengunduh apa pun.", [{ url: ttdUrl, name: ttdName }]);
+        return;
+      }
 
       if (!bgRemoveFn) {
         setProgress(4, "Memuat library Hapus Background…");
@@ -3222,6 +3522,7 @@ $("btnProcess").addEventListener("click", function(){
   var btn = $("btnProcess");
   btn.disabled = true; btn.textContent = "Memproses…";
   setProgress(3, "Menyiapkan…");
+  pillIndeterminate("Menyiapkan…");
   processors[state.tool.id]().catch(function(err){
     console.error(err);
     $("progressWrap").style.display = "none";
