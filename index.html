@@ -229,7 +229,7 @@
   @media(min-width:640px){.bg-compare{grid-template-columns:1fr 1fr}}
   .bg-compare figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:left}
   .bg-compare figcaption{font-size:13px;font-weight:700;margin-bottom:8px}
-  .bg-compare img{width:100%;height:auto;max-height:340px;object-fit:contain;display:block;border-radius:8px}
+  .bg-compare img{max-width:100%;max-height:340px;width:auto;height:auto;display:block;margin:0 auto;border-radius:8px}
   .bg-checker{background-color:#ffffff;background-image:linear-gradient(45deg,#d9d9d9 25%,transparent 25%),linear-gradient(-45deg,#d9d9d9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d9d9d9 75%),linear-gradient(-45deg,transparent 75%,#d9d9d9 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
   /* Edit Halaman — grid thumbnail */
   .edit-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -554,7 +554,7 @@ var TOOLS = [
     cardDesc:"Kecilkan ukuran JPG, PNG, atau WebP ke target KB — pas buat syarat upload berkas.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:false, minFiles:1, actionLabel:"Kompres Gambar", options:"imgcompress" },
   { id:"hapus-bg", cat:"gambar", catLabel:"Gambar", color:"#5B8C5A", icon:"scissors",
-    title:"Hapus Background", desc:"Hapus background gambar menjadi transparan (PNG), diproses langsung di browser ini — gambar kamu tidak diunggah ke server mana pun. Ada dua mode: <b>Foto (AI)</b> untuk foto biasa, memakai model AI yang diunduh sekali (±40 MB) saat pertama kali dipakai; dan <b>Tanda Tangan / Dokumen</b> untuk tanda tangan, stempel, dan tulisan di kertas putih — instan, tanpa AI dan tanpa unduh apa pun, dan goresan tinta tipis tidak ikut terhapus.",
+    title:"Hapus Background", desc:"Hapus background gambar menjadi transparan (PNG), diproses langsung di browser ini — gambar kamu tidak diunggah ke server mana pun. Ada dua mode: Foto (AI) untuk foto biasa, memakai model AI yang diunduh sekali (±40 MB) saat pertama kali dipakai; dan Tanda Tangan / Dokumen untuk tanda tangan, stempel, dan tulisan di kertas putih — instan, tanpa AI dan tanpa unduh apa pun, dan goresan tinta tipis tidak ikut terhapus.",
     cardDesc:"Background foto jadi transparan (PNG) — diproses AI di browser, tanpa upload.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Hapus Background", options:"removebg", dzTitle:"Pilih Gambar" }
 ];
@@ -571,9 +571,15 @@ function fmtSize(bytes){
   return (bytes/(1024*1024)).toFixed(2).replace(".", ",") + " MB";
 }
 function baseName(name){ return name.replace(/\.[^.]+$/, ""); }
+var toastTimer = null;
 function toast(msg){
-  var t = $("toast"); t.textContent = msg; t.classList.add("show");
-  setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  var t = $("toast");
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  t.textContent = msg; t.classList.add("show");
+  toastTimer = setTimeout(function(){
+    t.classList.remove("show");
+    toastTimer = setTimeout(function(){ t.textContent = ""; toastTimer = null; }, 300);
+  }, 2600);
 }
 function downloadBlob(blob, filename){
   var url = URL.createObjectURL(blob);
@@ -646,7 +652,7 @@ function renderPill(){
   var title = $("dzTitle"), hint = $("dzHint"), icon = $("dzIcon"), fill = $("dzFill");
   if (!title || !hint || !icon || !fill) return;
   var tool = state.tool;
-  var isFile = pillMode !== "done" && pillMode !== "processing" && !pillDrag && !!tool && !tool.multiple && state.files.length === 1;
+  var isFile = pillMode !== "done" && pillMode !== "processing" && !pillDrag && !!tool && tool.id !== "hapus-bg" && !tool.multiple && state.files.length === 1;
   dz.classList.toggle("is-file", isFile);
   dz.classList.toggle("is-done", pillMode === "done");
   dz.classList.toggle("is-processing", pillMode === "processing");
@@ -765,6 +771,7 @@ function buildOptions(tool){
       '<button type="button" class="radio-pill active" data-val="ringan">Ringan — teks tetap tajam</button>' +
       '<button type="button" class="radio-pill" data-val="kuat">Kuat — ukuran jauh lebih kecil</button></div>' +
       '<p class="hint"><b>Ringan</b> menyimpan ulang PDF secara efisien tanpa mengubah tampilannya. <b>Kuat</b> merender tiap halaman jadi gambar terkompresi — jauh lebih kecil, tapi teks tidak bisa diseleksi lagi. Cocok untuk PDF hasil scan.</p>';
+    wirePills(box.querySelector("#optCompMode"));
   } else if (tool.options === "removebg"){
     box.innerHTML = '<h3>Mode</h3><div class="radio-row" id="optBgMode">' +
       '<button type="button" class="radio-pill active" data-val="ai">Foto (AI)</button>' +
