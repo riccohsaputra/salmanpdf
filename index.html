@@ -4423,10 +4423,14 @@ var processors = {
         var page = pages[i];
         var dims = page.getSize();
         var W = dims.width, H = dims.height;
+        var capMid = fontSize * 0.36;
         if (pos === "diagonal") {
-          page.drawText(text, { x: W / 2 - textWidth / 2, y: H / 2 - fontSize / 2, size: fontSize, font: font, color: color, opacity: opacity, rotate: PDFLib.degrees(45) });
+          var cosr = Math.SQRT1_2, sinr = Math.SQRT1_2;
+          var dx = (textWidth / 2) * cosr - capMid * sinr;
+          var dy = (textWidth / 2) * sinr + capMid * cosr;
+          page.drawText(text, { x: W / 2 - dx, y: H / 2 - dy, size: fontSize, font: font, color: color, opacity: opacity, rotate: PDFLib.degrees(45) });
         } else if (pos === "tengah") {
-          page.drawText(text, { x: W / 2 - textWidth / 2, y: H / 2 - fontSize / 2, size: fontSize, font: font, color: color, opacity: opacity });
+          page.drawText(text, { x: W / 2 - textWidth / 2, y: H / 2 - capMid, size: fontSize, font: font, color: color, opacity: opacity });
         } else if (pos === "bawah") {
           page.drawText(text, { x: W / 2 - textWidth / 2, y: 36, size: fontSize, font: font, color: color, opacity: opacity });
         } else {
