@@ -674,8 +674,8 @@ var TOOLS = [
     cardDesc:"Baca ebook EPUB di browser — daftar isi + ukuran huruf bisa diatur.",
     accept:".epub", acceptLabel:"EPUB", multiple:false, reorder:false, minFiles:1, actionLabel:"Buka Buku", options:"bacaepub", dzTitle:"Pilih EPUB" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
-    title:"PDF ke JPG / PNG", desc:"Ubah setiap halaman PDF menjadi gambar. Banyak halaman akan dibungkus dalam satu file ZIP.",
-    cardDesc:"Setiap halaman PDF jadi gambar JPG atau PNG berkualitas tinggi.",
+    title:"PDF ke JPG / PNG", desc:"Ubah halaman PDF menjadi gambar — bisa pilih halaman tertentu atau semua halaman. Banyak halaman akan dibungkus dalam satu file ZIP.",
+    cardDesc:"Ubah halaman PDF pilihanmu jadi gambar JPG atau PNG berkualitas tinggi.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Ubah ke Gambar", options:"imgformat" },
   { id:"pdf-teks", cat:"konversi", catLabel:"Konversi", color:"#2F6DB3", icon:"text",
     title:"PDF ke TXT", desc:"Ekstrak semua teks dari PDF menjadi file teks (.txt) yang bisa diedit di mana saja.",
@@ -729,7 +729,7 @@ var TOOLS_EN = {
   "edit-teks": { title:"Edit PDF", desc:"Change text that already exists in a PDF: tap a line of text, type its replacement, done. The old text is covered and rewritten in the same place - not deleted from inside the file, so do not use this tool to censor confidential data. Works line by line on PDFs with a text layer; scanned PDFs cannot be edited.", cardDesc:"Tap a line of text in a PDF and change it in place - no installation.", action:"Save PDF", dz:"Choose a PDF" },
   "baca-pdf": { title:"Read PDF", desc:"Read PDFs right in your browser with no extra app: scroll through the pages like a regular document, and jump to any page using the page-number box or the arrow buttons. Great for theses, ebooks, and long reports. Your file stays on your device and is never uploaded anywhere.", cardDesc:"Read PDFs in the browser - scroll casually, jump to your page.", action:"Open Reader", dz:"Choose a PDF" },
   "baca-epub": { title:"Read EPUB", desc:"Read EPUB ebooks right in your browser with no extra app: the content flows like a web page, so it is comfortable on any screen size. Jump between chapters via the table of contents, and enlarge or shrink the font to suit your eyes. Your file stays on your device and is never uploaded anywhere. DRM-locked EPUBs cannot be opened - just like in official reading apps without the owner's account.", cardDesc:"Read EPUB ebooks in the browser - table of contents + adjustable font size.", action:"Open Book", dz:"Choose an EPUB" },
-  "pdf-gambar": { title:"PDF to JPG / PNG", desc:"Turn every page of a PDF into an image. Multiple pages are bundled into a single ZIP file.", cardDesc:"Every PDF page becomes a high-quality JPG or PNG image.", action:"Convert to Images" },
+  "pdf-gambar": { title:"PDF to JPG / PNG", desc:"Turn PDF pages into images - pick specific pages or convert them all. Multiple pages are bundled into a single ZIP file.", cardDesc:"Turn selected PDF pages into high-quality JPG or PNG images.", action:"Convert to Images" },
   "pdf-teks": { title:"PDF to TXT", desc:"Extract all text from a PDF into a plain text file (.txt) you can edit anywhere.", cardDesc:"Pull the text out of a PDF into a plain .txt file.", action:"Extract Text" },
   "pdf-excel": { title:"PDF to Excel", desc:"Turn tables inside a PDF into an editable Excel file (.xlsx): rows and columns are rebuilt automatically from the text positions on the page, and numbers are formatted as real numbers. This is an automatic reconstruction, not the document's original Excel file - double-check the result, especially merged cells and borderless tables. Scanned PDFs have no text layer; run OCR first with the OCR PDF tool, then process the result here.", cardDesc:"Tables in a PDF become an editable Excel file (.xlsx).", action:"Convert to Excel", dz:"Choose a PDF" },
   "ocr-pdf": { title:"OCR PDF", desc:"Recognize text in scanned PDFs (OCR) using Tesseract.js. The OCR engine and language data are downloaded once from a CDN on first use; your document is still processed 100% on your device and never uploaded anywhere. Results depend on scan quality - crooked or blurry pages reduce accuracy. At most 20 pages are processed per file.", cardDesc:"Turn scanned PDFs into searchable, copyable text.", action:"Run OCR", acceptLabel:"Scanned PDF" },
@@ -1041,6 +1041,9 @@ $("brandHome").addEventListener("click", function(e){ e.preventDefault(); goHome
 var I18N_BOX = {
 "Halaman yang diambil": "Pages to extract",
 "Rentang halaman": "Page range",
+"Halaman yang diubah (opsional)": "Pages to convert (optional)",
+"Kosongkan untuk semua halaman — contoh: 2 atau 1-3, 5": "Leave empty for all pages - e.g. 2 or 1-3, 5",
+"Hanya halaman yang kamu tulis yang diubah jadi gambar. Satu halaman = gambar langsung terunduh; lebih dari satu = dibungkus ZIP.": "Only the pages you list are converted into images. One page = the image downloads directly; more than one = packed into a ZIP.",
 "Contoh: 1-3, 5, 8-10": "Example: 1-3, 5, 8-10",
 "Tulis nomor halaman yang mau disimpan, pisahkan dengan koma. Contoh:": "Write the page numbers you want to keep, separated by commas. Example:",
 "berarti halaman 1, 2, 3, dan 5.": "means pages 1, 2, 3, and 5.",
@@ -1315,7 +1318,11 @@ function buildOptions(tool){
     box.innerHTML = '<h3>Format gambar hasil</h3><div class="radio-row" id="optImgFmt">' +
       '<button type="button" class="radio-pill active" data-val="jpg">JPG</button>' +
       '<button type="button" class="radio-pill" data-val="png">PNG</button></div>' +
-      '<p class="hint">JPG ukurannya lebih kecil, PNG lebih tajam. Halaman dirender pada kualitas tinggi (2×).</p>';
+      '<p class="hint">JPG ukurannya lebih kecil, PNG lebih tajam. Halaman dirender pada kualitas tinggi (2×).</p>' +
+      '<div style="margin-top:14px"><h3>Rentang halaman</h3><div class="opt-row"><div class="field">' +
+      '<label for="optImgRange">Halaman yang diubah (opsional)</label>' +
+      '<input type="text" id="optImgRange" placeholder="Kosongkan untuk semua halaman — contoh: 2 atau 1-3, 5" inputmode="text" />' +
+      '</div></div><p class="hint">Hanya halaman yang kamu tulis yang diubah jadi gambar. Satu halaman = gambar langsung terunduh; lebih dari satu = dibungkus ZIP.</p></div>';
     wirePills(box.querySelector("#optImgFmt"));
   } else if (tool.options === "compress"){
     box.innerHTML = '<h3>Mode kompres</h3><div class="radio-row" id="optCompMode">' +
@@ -4777,8 +4784,13 @@ var processors = {
       var pdf = await loadPdfJs(buf);
       var base = baseName(state.files[0].file.name);
       var blobs = [];
-      for (var i = 1; i <= pdf.numPages; i++) {
-        setProgress(Math.round(i / pdf.numPages * 92) + 4, tx("Merender halaman ", "Rendering page ") + i + tx(" dari ", " of ") + pdf.numPages + "…");
+      var rangeVal = ($("optImgRange") ? $("optImgRange").value : "").trim();
+      var targets = [];
+      if (rangeVal) { targets = parseRange(rangeVal, pdf.numPages); targets.sort(function(a, b){ return a - b; }); }
+      else { for (var t = 1; t <= pdf.numPages; t++) targets.push(t); }
+      for (var k = 0; k < targets.length; k++) {
+        var i = targets[k];
+        setProgress(Math.round((k + 1) / targets.length * 92) + 4, tx("Merender halaman ", "Rendering page ") + i + tx(" dari ", " of ") + pdf.numPages + "…");
         var page = await pdf.getPage(i);
         var viewport = page.getViewport({ scale: 2 });
         var canvas = document.createElement("canvas");
