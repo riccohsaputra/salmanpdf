@@ -195,6 +195,8 @@
   .radio-row{display:flex;gap:8px;flex-wrap:wrap}
   .radio-pill{border:1px solid var(--line-2);background:var(--surface);border-radius:9px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink-2);min-height:42px;display:inline-flex;align-items:center}
   .radio-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #optWmPos .radio-pill{padding:7px 9px;min-height:0;line-height:0}
+  #optWmPos .radio-pill svg{display:block}
   :root[data-theme="dark"] .radio-pill.active{background:#F2F0EC;color:#17181A;border-color:#F2F0EC}
   /* Watermark — pemilih warna bebas + preset */
   .wm-color-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -1011,11 +1013,36 @@ function buildOptions(tool){
       '<h3>Teks watermark</h3><div class="opt-row"><div class="field">' +
       '<label for="optWmText">Tulisan yang ditempel di semua halaman</label>' +
       '<input type="text" id="optWmText" value="DRAFT" maxlength="60" /></div></div>' +
+      '<h3 style="margin-top:18px">Font</h3><div class="opt-row"><div class="field">' +
+      '<label for="optWmFont">Jenis huruf tulisan watermark</label>' +
+      '<select id="optWmFont">' +
+      '<option value="bawaan" selected>Bawaan (Helvetica Bold)</option>' +
+      '<optgroup label="Google Fonts">' +
+      '<option value="poppins">Poppins</option>' +
+      '<option value="montserrat">Montserrat</option>' +
+      '<option value="roboto">Roboto</option>' +
+      '<option value="opensans">Open Sans</option>' +
+      '<option value="playfair">Playfair Display</option>' +
+      '<option value="merriweather">Merriweather</option>' +
+      '</optgroup>' +
+      '<optgroup label="Microsoft Office">' +
+      '<option value="carlito">Calibri (Carlito)</option>' +
+      '<option value="caladea">Cambria (Caladea)</option>' +
+      '<option value="garamond">Garamond (EB Garamond)</option>' +
+      '</optgroup>' +
+      '<optgroup label="LibreOffice">' +
+      '<option value="libsans">Arial (Liberation Sans)</option>' +
+      '<option value="libserif">Times New Roman (Liberation Serif)</option>' +
+      '<option value="libmono">Courier New (Liberation Mono)</option>' +
+      '<option value="dejavu">DejaVu Sans</option>' +
+      '<option value="noto">Noto Sans</option>' +
+      '</optgroup></select></div></div>' +
+      '<p class="hint">Font Office dan LibreOffice memakai padanan metrik terbukanya — tampilan dan lebar tulisannya sama dengan font aslinya, tanpa dobel di antara ketiga daftar. Font diunduh sekali saat pertama dipakai; Liberation sudah tertanam di halaman.</p>' +
       '<h3 style="margin-top:18px">Posisi</h3><div class="radio-row" id="optWmPos">' +
-      '<button type="button" class="radio-pill active" data-val="diagonal">Diagonal di tengah</button>' +
-      '<button type="button" class="radio-pill" data-val="tengah">Lurus di tengah</button>' +
-      '<button type="button" class="radio-pill" data-val="bawah">Di bawah</button>' +
-      '<button type="button" class="radio-pill" data-val="ulang">Diulang ke seluruh halaman</button></div>' +
+      '<button type="button" class="radio-pill active" data-val="diagonal" title="Diagonal di tengah" aria-label="Diagonal di tengah"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><g transform="rotate(-45 24 30)"><rect x="5" y="24.5" width="38" height="11" rx="2.5" fill="currentColor"/></g></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="tengah" title="Lurus di tengah" aria-label="Lurus di tengah"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="24.5" width="38" height="11" rx="2.5" fill="currentColor"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="bawah" title="Di bawah" aria-label="Di bawah"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="42" width="38" height="10" rx="2.5" fill="currentColor"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="ulang" title="Diulang ke seluruh halaman" aria-label="Diulang ke seluruh halaman"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><rect x="11" y="13" width="11" height="5" rx="1.5" transform="rotate(-45 16.5 15.5)"/><rect x="27" y="13" width="11" height="5" rx="1.5" transform="rotate(-45 32.5 15.5)"/><rect x="11" y="29" width="11" height="5" rx="1.5" transform="rotate(-45 16.5 31.5)"/><rect x="27" y="29" width="11" height="5" rx="1.5" transform="rotate(-45 32.5 31.5)"/><rect x="11" y="45" width="11" height="5" rx="1.5" transform="rotate(-45 16.5 47.5)"/><rect x="27" y="45" width="11" height="5" rx="1.5" transform="rotate(-45 32.5 47.5)"/></g></svg></button></div>' +
       '<div class="opt-row" style="margin-top:16px">' +
       '<div class="field"><label for="optWmSize">Ukuran tulisan: <span id="optWmSizeVal">64</span> pt</label>' +
       '<input type="range" id="optWmSize" min="24" max="120" value="64" /></div>' +
@@ -1078,6 +1105,8 @@ function buildOptions(tool){
       var el = box.querySelector("#" + id);
       if (el) el.addEventListener("input", updateWmPreview);
     });
+    var wmFontSel = box.querySelector("#optWmFont");
+    if (wmFontSel) wmFontSel.addEventListener("change", function(){ wmEnsurePreviewFont(); updateWmPreview(); });
     var wmPosRow = box.querySelector("#optWmPos");
     if (wmPosRow) wmPosRow.addEventListener("click", function(){ setTimeout(updateWmPreview, 0); });
     var wmPresetsRow = box.querySelector("#optWmPresets");
@@ -2570,12 +2599,73 @@ function renderCropPage(){
   })();
 }
 
+/* ---------- Watermark PDF: pilihan font (Google Fonts / Office / LibreOffice) ---------- */
+var WM_FONTS = {
+  poppins: { face: "Poppins", url: "https://cdn.jsdelivr.net/fontsource/fonts/poppins@latest/latin-700-normal.ttf", css: "\"Poppins\", Arial, sans-serif" },
+  montserrat: { face: "Montserrat", url: "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-700-normal.ttf", css: "\"Montserrat\", Arial, sans-serif" },
+  roboto: { face: "Roboto", url: "https://cdn.jsdelivr.net/fontsource/fonts/roboto@latest/latin-700-normal.ttf", css: "\"Roboto\", Arial, sans-serif" },
+  opensans: { face: "Open Sans", url: "https://cdn.jsdelivr.net/fontsource/fonts/open-sans@latest/latin-700-normal.ttf", css: "\"Open Sans\", Arial, sans-serif" },
+  playfair: { face: "Playfair Display", url: "https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@latest/latin-700-normal.ttf", css: "\"Playfair Display\", Georgia, serif" },
+  merriweather: { face: "Merriweather", url: "https://cdn.jsdelivr.net/fontsource/fonts/merriweather@latest/latin-700-normal.ttf", css: "\"Merriweather\", Georgia, serif" },
+  carlito: { face: "Carlito", url: "https://cdn.jsdelivr.net/fontsource/fonts/carlito@latest/latin-700-normal.ttf", css: "\"Carlito\", Arial, sans-serif" },
+  caladea: { face: "Caladea", url: "https://cdn.jsdelivr.net/fontsource/fonts/caladea@latest/latin-700-normal.ttf", css: "\"Caladea\", Georgia, serif" },
+  garamond: { face: "EB Garamond", url: "https://cdn.jsdelivr.net/fontsource/fonts/eb-garamond@latest/latin-700-normal.ttf", css: "\"EB Garamond\", Georgia, serif" },
+  libsans: { face: "Liberation Sans", embedded: "Sans", css: "\"Liberation Sans\", Arial, sans-serif" },
+  libserif: { face: "Liberation Serif", embedded: "Serif", css: "\"Liberation Serif\", \"Times New Roman\", serif" },
+  libmono: { face: "Liberation Mono", embedded: "Courier", css: "\"Liberation Mono\", \"Courier New\", monospace" },
+  dejavu: { face: "DejaVu Sans", url: "https://cdn.jsdelivr.net/fontsource/fonts/dejavu-sans@latest/latin-700-normal.ttf", css: "\"DejaVu Sans\", Arial, sans-serif" },
+  noto: { face: "Noto Sans", url: "https://cdn.jsdelivr.net/fontsource/fonts/noto-sans@latest/latin-700-normal.ttf", css: "\"Noto Sans\", Arial, sans-serif" },
+};
+var wmFontBytesCache = {};
+function wmFontKey(){ var s = $("optWmFont"); return s ? s.value : "bawaan"; }
+function wmPreviewFontFamily(){
+  var d = WM_FONTS[wmFontKey()];
+  return d ? d.css : "Arial, Helvetica, sans-serif";
+}
+async function wmFontBytes(key){
+  var d = WM_FONTS[key]; if (!d) return null;
+  if (wmFontBytesCache[key]) return wmFontBytesCache[key];
+  var bytes = null;
+  if (d.embedded) {
+    bytes = etFontBytes(d.embedded);
+    if (!bytes) throw new Error("Font Liberation tidak tersedia di halaman ini.");
+  } else {
+    var res = await fetch(d.url);
+    if (!res.ok) throw new Error("Font " + d.face + " gagal diunduh (HTTP " + res.status + ") \u2014 periksa koneksi internetmu, atau pilih font Bawaan.");
+    bytes = new Uint8Array(await res.arrayBuffer());
+  }
+  wmFontBytesCache[key] = bytes;
+  return bytes;
+}
+var wmFaceTried = {};
+function wmEnsurePreviewFont(){
+  var key = wmFontKey(); var d = WM_FONTS[key];
+  if (!d || wmFaceTried[key]) return;
+  wmFaceTried[key] = true;
+  wmFontBytes(key).then(function(bytes){
+    try {
+      var buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      var face = new FontFace(d.face, buf, { weight: "700" });
+      face.load().then(function(loaded){ document.fonts.add(loaded); updateWmPreview(); }).catch(function(){});
+    } catch (e) { /* pratinjau memakai font cadangan */ }
+  }).catch(function(){ /* unduhan gagal: proses akan melaporkan dengan jelas */ });
+}
+async function wmEmbedFont(doc){
+  var key = wmFontKey();
+  if (key === "bawaan" || !WM_FONTS[key]) return doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  setProgress(5, "Menyiapkan font " + WM_FONTS[key].face + "\u2026");
+  var bytes = await wmFontBytes(key);
+  var fontkit = await loadFontkitLib();
+  doc.registerFontkit(fontkit);
+  return doc.embedFont(bytes, { subset: true });
+}
+
 /* ---------- Watermark PDF: pratinjau halaman 1 ---------- */
 var wmState = { token: 0, pdfDoc: null, pageW: 0, pageH: 0 };
 var wmMeasureCtx = null;
 function wmTextWidthPt(text, fontPt){
   if (!wmMeasureCtx) wmMeasureCtx = document.createElement("canvas").getContext("2d");
-  wmMeasureCtx.font = "700 " + fontPt + "px Arial, Helvetica, sans-serif";
+  wmMeasureCtx.font = "700 " + fontPt + "px " + wmPreviewFontFamily();
   return wmMeasureCtx.measureText(text).width;
 }
 function setupWatermarkPreview(){
@@ -2631,6 +2721,8 @@ function updateWmPreview(){
   function styleSpan(s){
     s.style.fontSize = fontPx;
     s.style.fontSize = fontCqw;
+    s.style.fontFamily = wmPreviewFontFamily();
+    s.style.fontWeight = "700";
     s.style.color = color;
     s.style.opacity = opacity;
   }
@@ -4389,7 +4481,7 @@ var processors = {
       var file = state.files[0].file;
       var buf = await file.arrayBuffer();
       var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
-      var font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      var font = await wmEmbedFont(doc);
       var pages = doc.getPages();
       var textWidth = font.widthOfTextAtSize(text, fontSize);
       for (var i = 0; i < pages.length; i++) {
