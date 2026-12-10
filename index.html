@@ -296,6 +296,10 @@
   .wm-prev-head h3{margin:0}
   .wm-eye-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:9px;width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .wm-eye-btn:hover{color:var(--ink)}
+  .rot-nav-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:9px;width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .rot-nav-btn:hover{color:var(--ink)}
+  .radio-pill svg{display:block}
+  #optRotateAngle .radio-pill{padding:8px 16px}
   .baca-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
   .baca-page-input{width:74px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;text-align:center}
   .options:fullscreen{background:var(--bg);padding:20px;overflow-y:auto}
@@ -638,7 +642,7 @@ var TOOLS = [
     cardDesc:"Potong tepi halaman PDF — buang margin lebar atau rapikan area halaman.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Potong PDF", options:"croppdf" },
   { id:"putar-pdf", cat:"atur", catLabel:"Atur PDF", color:"#795548", icon:"rotate",
-    title:"Putar PDF", desc:"Putar halaman PDF yang miring atau terbalik. Pilih sudut putarnya, terapkan ke semua halaman atau rentang tertentu, selesai.",
+    title:"Putar PDF", desc:"Putar halaman PDF yang miring atau terbalik. Pilih sudut putarnya, terapkan ke semua halaman atau rentang tertentu — lengkap dengan pratinjau langsung sebelum diterapkan.",
     cardDesc:"Putar halaman PDF 90°, 180°, atau 270° — semua halaman atau rentang tertentu.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Putar PDF", options:"rotatepdf" },
   { id:"watermark", cat:"atur", catLabel:"Atur PDF", color:"#607D8B", icon:"droplet",
@@ -720,7 +724,7 @@ var TOOLS_EN = {
   "kompres": { title:"Compress PDF", desc:"Shrink your PDF file size. Strong mode re-renders pages as images - ideal for large scanned PDFs. For text-based PDFs, Strong mode automatically uses safe compression so the text is not lost and the file does not grow instead.", cardDesc:"Shrink PDFs so they are easy to send via WhatsApp or email.", action:"Compress PDF" },
   "tanda-tangan": { title:"Sign PDF", desc:"Place a signature image onto a PDF page at a position you set yourself. Multiple images at once - signature, stamp, duty stamp, even a logo - each with its own position and pages, applied in one go. Honest note: this is a visual signature (a pasted image), not a certified Electronic Signature - for official documents requiring legal force, use a certified e-signature provider. Transparent PNGs look cleanest; a signature photo on paper can be cleaned up first with the Remove Background tool.", cardDesc:"Add signatures, stamps, and other images to a PDF - several at once.", action:"Apply to PDF" },
   "crop-pdf": { title:"Crop PDF", desc:"Trim the edges of PDF pages and keep only the area you choose - for example to remove wide white margins. Honest note: cropping hides the area outside the crop box; it does not delete the content from the file - do not use it to censor sensitive data. Everything runs in this browser; your file is never uploaded to any server.", cardDesc:"Trim PDF page edges - remove wide margins or tidy the page area.", action:"Crop PDF" },
-  "putar-pdf": { title:"Rotate PDF", desc:"Rotate crooked or upside-down PDF pages. Pick the angle, apply it to all pages or a chosen range, done.", cardDesc:"Rotate PDF pages 90, 180, or 270 degrees - all pages or a chosen range.", action:"Rotate PDF" },
+  "putar-pdf": { title:"Rotate PDF", desc:"Rotate crooked or upside-down PDF pages. Pick the angle, apply it to all pages or a chosen range - with a live preview before you apply it.", cardDesc:"Rotate PDF pages 90, 180, or 270 degrees - all pages or a chosen range.", action:"Rotate PDF" },
   "watermark": { title:"Watermark PDF", desc:"Add a text watermark to every page of a PDF, such as DRAFT, CONFIDENTIAL, or your organization's name. The watermark is text drawn onto the page - fine as an everyday marker, but it can be removed with a PDF editor, so do not rely on it to secure confidential documents.", cardDesc:"Add a watermark such as DRAFT or CONFIDENTIAL to PDF pages.", action:"Add Watermark" },
   "nomor-halaman": { title:"Page Numbers", desc:"Add automatic page numbers to a PDF - handy for theses, reports, proposals, and official documents whose pages are not numbered yet. Format, position, size, color, and starting number are adjustable, and the first page (cover) can be skipped. Numbers are drawn as real text on the page, not images.", cardDesc:"Add automatic page numbers - format, position, and starting number adjustable.", action:"Add Page Numbers" },
   "protect-pdf": { title:"Protect PDF", desc:"Protect a PDF with a password using real AES-256 encryption (the qpdf engine). The resulting file can only be opened with the password you set here. Keep the password safe: if you forget it, no one can open the file - including us, because everything runs in this browser and your password is never sent anywhere.", cardDesc:"Lock a PDF with a password - AES-256 encryption.", action:"Lock PDF" },
@@ -935,6 +939,7 @@ function openTool(id){
   if (tool.id === "edit-halaman") setupEditPages();
   if (tool.id === "tanda-tangan") resetSignState();
   if (tool.id === "crop-pdf") resetCropState();
+  if (tool.id === "putar-pdf") resetRotateState();
   if (tool.id === "isi-formulir") setupFormFill();
   if (tool.id === "watermark") setupWatermarkPreview();
   if (tool.id === "edit-teks") resetEtState();
@@ -1010,6 +1015,7 @@ function refreshToolSetup(){
   if (id === "edit-halaman") setupEditPages();
   if (id === "tanda-tangan") setupSignPreview();
   if (id === "crop-pdf") setupCropPreview();
+  if (id === "putar-pdf") setupRotatePreview();
   if (id === "isi-formulir") setupFormFill();
   if (id === "watermark") setupWatermarkPreview();
   if (id === "edit-teks") setupEditTeksPreview();
@@ -1161,6 +1167,8 @@ var I18N_BOX = {
 "Emas #B7950B": "Gold #B7950B",
 "Watermark digambar di atas isi halaman pada semua halaman. Makin besar kepekatan, makin jelas tulisannya — 25% biasanya cukup terbaca tanpa menutupi isi.": "The watermark is drawn on top of the page content on every page. Higher opacity makes it stand out more - 25% is usually readable without covering the content.",
 "Pratinjau": "Preview",
+"Pratinjau halaman akan muncul di sini setelah kamu memilih file PDF.": "A preview of the page will appear here after you choose a PDF file.",
+"Pratinjau menampilkan halaman yang sedang dilihat, sudah diputar dengan sudut yang kamu pilih.": "The preview shows the page you are viewing, already rotated by the angle you picked.",
 "Sembunyikan pratinjau": "Hide preview",
 "Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.": "A preview of page 1 will appear here after you choose a PDF file.",
 "Pratinjau halaman 1 — perkiraan tampilan; ukuran dan posisi mengikuti PDF aslinya saat diproses.": "Page 1 preview - approximate appearance; size and position follow the original PDF when processed.",
@@ -1451,17 +1459,30 @@ function buildOptions(tool){
   } else if (tool.options === "rotatepdf"){
     box.innerHTML =
       '<h3>Sudut putar</h3><div class="radio-row" id="optRotateAngle">' +
-      '<button type="button" class="radio-pill active" data-val="90">90° ke kanan</button>' +
-      '<button type="button" class="radio-pill" data-val="270">90° ke kiri</button>' +
-      '<button type="button" class="radio-pill" data-val="180">180°</button></div>' +
+      '<button type="button" class="radio-pill active" data-val="90" title="90° ke kanan" aria-label="90° ke kanan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"/><path d="M20 7.6V12h-4.4"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="270" title="90° ke kiri" aria-label="90° ke kiri"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-8 8"/><path d="M4 7.6V12h4.4"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="180" title="180°" aria-label="180°"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.2h12.4"/><path d="M13.6 4.8 17 8.2l-3.4 3.4"/><path d="M20 15.8H7.6"/><path d="M10.4 12.4 7 15.8l3.4 3.4"/></svg></button></div>' +
       '<h3 style="margin-top:18px">Terapkan ke</h3><div class="radio-row" id="optRotateScope">' +
       '<button type="button" class="radio-pill active" data-val="semua">Semua halaman</button>' +
       '<button type="button" class="radio-pill" data-val="rentang">Rentang halaman</button></div>' +
       '<div class="opt-row" id="rotateRangeWrap" style="display:none;margin-top:14px"><div class="field">' +
       '<label for="optRotateRange">Rentang halaman</label>' +
       '<input type="text" id="optRotateRange" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" /></div></div>' +
-      '<p class="hint">Putaran ditambahkan ke rotasi halaman yang sudah ada. Contoh: halaman yang sudah miring 90° diputar 90° ke kanan lagi menjadi 180°.</p>';
+      '<p class="hint">Putaran ditambahkan ke rotasi halaman yang sudah ada. Contoh: halaman yang sudah miring 90° diputar 90° ke kanan lagi menjadi 180°.</p>' +
+      '<h3 style="margin-top:18px">Pratinjau</h3>' +
+      '<div class="baca-toolbar">' +
+      '<button type="button" class="rot-nav-btn" id="rotPrevPage" title="Halaman sebelumnya" aria-label="Halaman sebelumnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>' +
+      '<span id="rotPageInfo" style="font-weight:600"></span>' +
+      '<button type="button" class="rot-nav-btn" id="rotNextPage" title="Halaman berikutnya" aria-label="Halaman berikutnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>' +
+      '<div class="crop-preview-wrap" id="rotPreviewWrap">' +
+      '<div class="crop-preview-empty" id="rotPreviewEmpty">Pratinjau halaman akan muncul di sini setelah kamu memilih file PDF.</div>' +
+      '<canvas id="rotPreviewCanvas" style="display:none"></canvas></div>' +
+      '<p class="hint">Pratinjau menampilkan halaman yang sedang dilihat, sudah diputar dengan sudut yang kamu pilih.</p>';
     wirePills(box.querySelector("#optRotateAngle"));
+    box.querySelector("#optRotateAngle").addEventListener("click", function(){ renderRotatePreview(); });
+    box.querySelector("#rotPrevPage").addEventListener("click", function(){ if (rotState.page > 1) { rotState.page--; renderRotatePreview(); } });
+    box.querySelector("#rotNextPage").addEventListener("click", function(){ if (rotState.page < rotState.total) { rotState.page++; renderRotatePreview(); } });
+    if (state.files.length) setupRotatePreview();
     var rotScope = box.querySelector("#optRotateScope");
     rotScope.addEventListener("click", function(e){
       var p = e.target.closest(".radio-pill"); if (!p) return;
@@ -1869,6 +1890,7 @@ function addFiles(fileList){
   if (tool.id === "edit-halaman") setupEditPages();
   if (tool.id === "tanda-tangan") setupSignPreview();
   if (tool.id === "crop-pdf") setupCropPreview();
+  if (tool.id === "putar-pdf") setupRotatePreview();
   if (tool.id === "isi-formulir") setupFormFill();
   if (tool.id === "watermark") setupWatermarkPreview();
   if (tool.id === "edit-teks") setupEditTeksPreview();
@@ -1914,6 +1936,7 @@ $("fileList").addEventListener("click", function(e){
   if (state.tool && state.tool.id === "edit-halaman") setupEditPages();
   if (state.tool && state.tool.id === "tanda-tangan") setupSignPreview();
   if (state.tool && state.tool.id === "crop-pdf") setupCropPreview();
+  if (state.tool && state.tool.id === "putar-pdf") setupRotatePreview();
   if (state.tool && state.tool.id === "isi-formulir") setupFormFill();
   if (state.tool && state.tool.id === "watermark") setupWatermarkPreview();
   if (state.tool && state.tool.id === "edit-teks") setupEditTeksPreview();
@@ -1941,6 +1964,7 @@ function hapusSesi(){
   if (state.tool && state.tool.id === "watermark") setupWatermarkPreview();
   if (state.tool && state.tool.id === "edit-teks") resetEtState();
   if (state.tool && state.tool.id === "baca-pdf") resetBacaState();
+  if (state.tool && state.tool.id === "putar-pdf") resetRotateState();
   if (state.tool && state.tool.id === "baca-epub") resetBacaEpub();
   if (state.tool && state.tool.id === "html-pdf") { var ta = $("optHtmlCode"); if (ta) { ta.value = ""; updateHtmlPreview(); } }
   ["optProtectPw1","optProtectPw2","optUnlockPw"].forEach(function(id){ var el = $(id); if (el) el.value = ""; });
@@ -3035,6 +3059,41 @@ function wireCropOptions(box){
   positionCropBox();
   syncCropInputsFromBox();
 }
+/* ---------- Putar PDF: pratinjau ---------- */
+var rotState = { doc:null, page:1, total:0, name:"", token:0 };
+function resetRotateState(){ rotState.doc = null; rotState.page = 1; rotState.total = 0; rotState.name = ""; rotState.token++; }
+function setupRotatePreview(){
+  var empty = $("rotPreviewEmpty"), canvas = $("rotPreviewCanvas"), info = $("rotPageInfo");
+  if (!empty || !canvas) return;
+  if (!state.files.length) { resetRotateState(); empty.style.display = ""; canvas.style.display = "none"; if (info) info.textContent = ""; return; }
+  var f = state.files[0].file;
+  if (rotState.doc && rotState.name === f.name) { renderRotatePreview(); return; }
+  resetRotateState(); rotState.name = f.name;
+  f.arrayBuffer().then(function(buf){ return loadPdfJs(buf); }).then(function(doc){
+    if (rotState.name !== f.name) return;
+    rotState.doc = doc; rotState.total = doc.numPages; rotState.page = 1; renderRotatePreview();
+  }).catch(function(){
+    if (rotState.name !== f.name) return;
+    empty.textContent = tx("Pratinjau tidak bisa dimuat untuk file ini.", "The preview could not be loaded for this file.");
+    empty.style.display = ""; canvas.style.display = "none";
+  });
+}
+function renderRotatePreview(){
+  var empty = $("rotPreviewEmpty"), canvas = $("rotPreviewCanvas"), info = $("rotPageInfo");
+  if (!rotState.doc || !canvas || !empty) return;
+  var my = ++rotState.token;
+  var angle = parseInt(pillValue("optRotateAngle") || "90", 10);
+  rotState.doc.getPage(rotState.page).then(function(page){
+    var viewport = page.getViewport({ scale: 1.6, rotation: (page.rotate + angle) % 360 });
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    return page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+  }).then(function(){
+    if (my !== rotState.token) return;
+    empty.style.display = "none"; canvas.style.display = "";
+    if (info) info.textContent = tx("Halaman ", "Page ") + rotState.page + tx(" dari ", " of ") + rotState.total;
+  }).catch(function(){});
+}
+
 function setupCropPreview(){
   var wrap = $("cropPreviewWrap"); if (!wrap) return;
   cropState.token++;
