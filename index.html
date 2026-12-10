@@ -1458,6 +1458,7 @@ function buildOptions(tool){
     wireCropOptions(box);
   } else if (tool.options === "rotatepdf"){
     box.innerHTML =
+      '<div class="wm-layout"><div class="wm-settings">' +
       '<h3>Sudut putar</h3><div class="radio-row" id="optRotateAngle">' +
       '<button type="button" class="radio-pill active" data-val="90" title="90° ke kanan" aria-label="90° ke kanan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"/><path d="M20 7.6V12h-4.4"/></svg></button>' +
       '<button type="button" class="radio-pill" data-val="270" title="90° ke kiri" aria-label="90° ke kiri"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-8 8"/><path d="M4 7.6V12h4.4"/></svg></button>' +
@@ -1469,7 +1470,10 @@ function buildOptions(tool){
       '<label for="optRotateRange">Rentang halaman</label>' +
       '<input type="text" id="optRotateRange" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" /></div></div>' +
       '<p class="hint">Putaran ditambahkan ke rotasi halaman yang sudah ada. Contoh: halaman yang sudah miring 90° diputar 90° ke kanan lagi menjadi 180°.</p>' +
-      '<h3 style="margin-top:18px">Pratinjau</h3>' +
+      '</div><div class="wm-side">' +
+      '<div class="wm-prev-head"><h3>Pratinjau</h3>' +
+      '<button type="button" class="wm-eye-btn" id="btnRotTogglePreview" aria-expanded="true" title="Sembunyikan pratinjau" aria-label="Sembunyikan pratinjau">' + WM_EYE_SVG + '</button></div>' +
+      '<div id="rotPreviewBody">' +
       '<div class="baca-toolbar">' +
       '<button type="button" class="rot-nav-btn" id="rotPrevPage" title="Halaman sebelumnya" aria-label="Halaman sebelumnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>' +
       '<span id="rotPageInfo" style="font-weight:600"></span>' +
@@ -1477,11 +1481,21 @@ function buildOptions(tool){
       '<div class="crop-preview-wrap" id="rotPreviewWrap">' +
       '<div class="crop-preview-empty" id="rotPreviewEmpty">Pratinjau halaman akan muncul di sini setelah kamu memilih file PDF.</div>' +
       '<canvas id="rotPreviewCanvas" style="display:none"></canvas></div>' +
-      '<p class="hint">Pratinjau menampilkan halaman yang sedang dilihat, sudah diputar dengan sudut yang kamu pilih.</p>';
+      '<p class="hint">Pratinjau menampilkan halaman yang sedang dilihat, sudah diputar dengan sudut yang kamu pilih.</p></div></div></div>';
     wirePills(box.querySelector("#optRotateAngle"));
     box.querySelector("#optRotateAngle").addEventListener("click", function(){ renderRotatePreview(); });
     box.querySelector("#rotPrevPage").addEventListener("click", function(){ if (rotState.page > 1) { rotState.page--; renderRotatePreview(); } });
     box.querySelector("#rotNextPage").addEventListener("click", function(){ if (rotState.page < rotState.total) { rotState.page++; renderRotatePreview(); } });
+    var rotEyeBtn = box.querySelector("#btnRotTogglePreview");
+    if (rotEyeBtn) rotEyeBtn.addEventListener("click", function(){
+      var body = box.querySelector("#rotPreviewBody"); if (!body) return;
+      var show = body.style.display === "none";
+      body.style.display = show ? "" : "none";
+      rotEyeBtn.setAttribute("aria-expanded", show ? "true" : "false");
+      rotEyeBtn.title = show ? tx("Sembunyikan pratinjau", "Hide preview") : tx("Tampilkan pratinjau", "Show preview");
+      rotEyeBtn.setAttribute("aria-label", rotEyeBtn.title);
+      rotEyeBtn.innerHTML = show ? WM_EYE_SVG : WM_EYE_OFF_SVG;
+    });
     if (state.files.length) setupRotatePreview();
     var rotScope = box.querySelector("#optRotateScope");
     rotScope.addEventListener("click", function(e){
