@@ -957,6 +957,8 @@ $("btnBack").addEventListener("click", goHome);
 function applyStaticLang(){
   document.documentElement.lang = LANG === "en" ? "en" : "id";
   document.title = tx("SalmanPDF — Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF", "SalmanPDF - Free Online PDF Tools: Merge, Split, Compress & Edit PDF");
+  var dzEl = $("dropzone"); if (dzEl) dzEl.setAttribute("aria-label", tx("Pilih file atau seret file ke sini", "Choose a file or drag a file here"));
+  var gridEl = $("toolGrid"); if (gridEl) gridEl.setAttribute("aria-label", tx("Daftar alat PDF", "List of PDF tools"));
   var S = function(id, idT, enT){ var el = $(id); if (el) el.textContent = tx(idT, enT); };
   S("heroTitle", "Semua urusan PDF, beres di browser.", "All your PDF chores, done in the browser.");
   S("heroSub", "Gabung, pisah, kompres, dan konversi PDF & gambar. Tanpa install, tanpa antre, tanpa ribet.", "Merge, split, compress, and convert PDFs & images. No installation, no queues, no hassle.");
@@ -1269,6 +1271,10 @@ var I18N_BOX = {
 "Perkecil huruf": "Decrease font size",
 "Perbesar huruf": "Increase font size",
 "Pilih file EPUB untuk mulai membaca.": "Choose an EPUB file to start reading.",
+"Daftar isi — pilih file EPUB dulu": "Table of contents - choose an EPUB file first",
+"Pilih file EPUB dulu — isi bukunya akan tampil di sini untuk dibaca.": "Choose an EPUB file first - its contents will appear here for you to read.",
+"Gulir untuk membaca, lompat antar bab lewat daftar isi di atas.": "Scroll to read, and jump between chapters via the table of contents above.",
+"Tampilan baca memakai tipografi bersih dari SalmanPDF (gaya bawaan buku tidak dipakai) supaya nyaman dibaca. Buku tetap utuh di perangkatmu.": "The reader uses SalmanPDF's clean typography (the book's own styling is not used) for comfortable reading. Your book stays entirely on your device.",
 "Isi bukunya akan tampil di sini, bab demi bab.": "The book's content will appear here, chapter by chapter."
 };
 function translateBox(box){
@@ -3092,7 +3098,7 @@ function setupWatermarkPreview(){
   if (overlay) overlay.innerHTML = "";
   if (!state.files.length) {
     if (canvas) canvas.style.display = "none";
-    if (empty) { empty.style.display = ""; empty.textContent = "Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF."; }
+    if (empty) { empty.style.display = ""; empty.textContent = tx("Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.", "A preview of page 1 will appear here after you choose a PDF file."); }
     return;
   }
   var file = state.files[0].file;
@@ -4118,9 +4124,9 @@ function resetBacaEpub(){
   epubRevokeBlobs();
   epubState.chapters = []; epubState.current = 0;
   var sc = $("epubScroll");
-  if (sc) sc.innerHTML = '<div class="baca-empty" id="epubEmpty">Pilih file EPUB dulu — isi bukunya akan tampil di sini untuk dibaca.<br>Gulir untuk membaca, lompat antar bab lewat daftar isi di atas.</div>';
+  if (sc) sc.innerHTML = '<div class="baca-empty" id="epubEmpty">' + tx("Pilih file EPUB dulu — isi bukunya akan tampil di sini untuk dibaca.", "Choose an EPUB file first - its contents will appear here for you to read.") + '<br>' + tx("Gulir untuk membaca, lompat antar bab lewat daftar isi di atas.", "Scroll to read, and jump between chapters via the table of contents above.") + '</div>';
   var sel = $("epubTocSelect");
-  if (sel) { sel.innerHTML = "<option>Daftar isi — pilih file EPUB dulu</option>"; sel.disabled = true; }
+  if (sel) { sel.innerHTML = "<option>" + tx("Daftar isi — pilih file EPUB dulu", "Table of contents - choose an EPUB file first") + "</option>"; sel.disabled = true; }
   epubChapterChrome();
 }
 function epubGoToChapter(i){
