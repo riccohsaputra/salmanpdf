@@ -986,6 +986,14 @@ function applyStaticLang(){
   var fl = $("footerLicense"); if (fl) fl.innerHTML = tx('Open Source di bawah <a href="LICENSE">Lisensi MIT</a>', 'Open Source under the <a href="LICENSE">MIT License</a>');
   S("coffeeText", "SalmanPDF gratis dan tanpa iklan. Kalau alat ini ngebantu, boleh traktir kopi lewat DANA:", "SalmanPDF is free and ad-free. If these tools helped you, you can buy me a coffee via DANA:");
   S("coffeeCaption", "Scan pakai aplikasi DANA", "Scan with the DANA app");
+  S("coffeeTitle", "Traktir Kopi", "Treat Me a Coffee");
+  var cBtn = $("btnTraktirKopi");
+  if (cBtn) {
+    var cLbl = cBtn.querySelector(".btn-coffee-label");
+    if (cLbl) cLbl.textContent = tx("Traktir Kopi", "Treat Me a Coffee");
+    cBtn.setAttribute("aria-label", tx("Traktir Kopi", "Treat Me a Coffee"));
+    cBtn.setAttribute("title", tx("Traktir Kopi", "Treat Me a Coffee"));
+  }
   var cc = $("btnCoffeeClose"); if (cc) cc.setAttribute("aria-label", tx("Tutup", "Close"));
   var bt = $("btnTheme"); if (bt) { bt.title = tx("Ganti tema terang / gelap", "Switch light / dark theme"); bt.setAttribute("aria-label", tx("Ganti tema terang atau gelap", "Switch light or dark theme")); }
   var pl = $("progressLabel"); if (pl) pl.textContent = tx("Memproses…", "Processing...");
