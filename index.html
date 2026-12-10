@@ -2657,7 +2657,7 @@ async function wmEmbedFont(doc){
   var bytes = await wmFontBytes(key);
   var fontkit = await loadFontkitLib();
   doc.registerFontkit(fontkit);
-  return doc.embedFont(bytes, { subset: true });
+  return doc.embedFont(bytes);
 }
 
 /* ---------- Watermark PDF: pratinjau halaman 1 ---------- */
