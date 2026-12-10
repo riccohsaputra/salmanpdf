@@ -281,6 +281,12 @@
   .crop-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
   .crop-preview-wrap canvas{display:block;width:100%;height:auto}
   .crop-preview-empty{padding:38px 16px;text-align:center;color:var(--ink-3);font-size:14px;background:var(--surface-2)}
+  .lib-warning{background:#FDECEA;border:1px solid #E5322D;color:#7A1F1B;border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.55;margin:0 0 18px}
+  .lib-warning button{background:none;border:none;padding:0;font:inherit;color:#B3261E;font-weight:700;text-decoration:underline;cursor:pointer}
+  .wm-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;container-type:inline-size}
+  .wm-preview-wrap canvas{display:block;width:100%;height:auto}
+  .wm-overlay{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .wm-overlay span{position:absolute;font-family:Arial,Helvetica,sans-serif;font-weight:700;white-space:nowrap;line-height:1;transform-origin:center center}
   .crop-box{position:absolute;border:2px solid var(--red);box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box;z-index:3}
   .crop-handle{position:absolute;width:24px;height:24px;min-height:24px;background:var(--red);border:2px solid #fff;border-radius:50%;padding:0;z-index:4;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .crop-handle[data-corner="nw"]{left:-13px;top:-13px;cursor:nwse-resize}
@@ -434,6 +440,7 @@
         <h3>Selesai!</h3>
         <p id="resultText"></p>
         <div id="resultLinks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <p class="hint" id="resultHint" style="display:none">File biasanya langsung terunduh otomatis. Kalau tidak muncul di folder Download, tap tombol Unduh di atas. Bila halaman ini kamu buka dari dalam aplikasi lain (Threads, Instagram, TikTok, dsb.), unduhan sering diblokir — buka halaman ini di browser utama (mis. Chrome) lewat menu titik tiga.</p>
       </div>
       <div class="error-box" id="errorBox"></div>
       <div class="bg-compare" id="bgCompare">
@@ -483,10 +490,53 @@
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
+/* Cadangan CDN: bila pustaka inti gagal dimuat dari jsDelivr (koneksi putus,
+   CDN terganggu), muat salinannya dari cdnjs supaya tool tetap jalan. */
+window.__pdfjsFallback = false;
+(function(){
+  var fb = [
+    ["PDFLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"],
+    ["pdfjsLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"],
+    ["JSZip", "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"]
+  ];
+  for (var i = 0; i < fb.length; i++) {
+    if (!window[fb[i][0]]) {
+      if (fb[i][0] === "pdfjsLib") window.__pdfjsFallback = true;
+      document.write('<script src="' + fb[i][1] + '"><\/script>');
+    }
+  }
+})();
+</script>
+<script>
 "use strict";
 if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = window.__pdfjsFallback
+    ? "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+    : "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
 }
+
+/* Pustaka inti yang tetap gagal dimuat dari kedua CDN. Situs ini memuat
+   pustakanya dari internet, jadi tanpa koneksi tool tidak bisa berjalan —
+   beri tahu pengunjung dengan bahasa yang jelas, bukan error mentah. */
+var MISSING_LIBS = [];
+if (!window.PDFLib) MISSING_LIBS.push("pdf-lib");
+if (!window.pdfjsLib) MISSING_LIBS.push("pdf.js");
+if (!window.JSZip) MISSING_LIBS.push("JSZip");
+function showLibWarning(){
+  if (!MISSING_LIBS.length || document.getElementById("libWarning")) return;
+  var bar = document.createElement("div");
+  bar.id = "libWarning";
+  bar.className = "lib-warning";
+  bar.setAttribute("role", "alert");
+  bar.innerHTML = "<strong>Sebagian pustaka SalmanPDF gagal dimuat.</strong> Situs ini memuat pustaka pemroses PDF dari internet — periksa koneksimu, lalu <button type=\"button\" id=\"libWarningReload\">muat ulang halaman</button>.";
+  var main = document.querySelector("main");
+  if (main) main.insertBefore(bar, main.firstChild);
+  else if (document.body) document.body.insertBefore(bar, document.body.firstChild);
+  var btn = document.getElementById("libWarningReload");
+  if (btn) btn.addEventListener("click", function(){ location.reload(); });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showLibWarning);
+else showLibWarning();
 
 /* ---------- Definisi tool ---------- */
 var ICONS = {
@@ -640,6 +690,8 @@ function showResult(htmlText, links){
     a.textContent = "Unduh " + l.name;
     zone.appendChild(a);
   });
+  var dlHint = $("resultHint");
+  if (dlHint) dlHint.style.display = links.length ? "" : "none";
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 function showError(msg){
@@ -777,6 +829,7 @@ function openTool(id){
   if (tool.id === "tanda-tangan") resetSignState();
   if (tool.id === "crop-pdf") resetCropState();
   if (tool.id === "isi-formulir") setupFormFill();
+  if (tool.id === "watermark") setupWatermarkPreview();
   if (tool.id === "edit-teks") resetEtState();
   homeView.style.display = "none";
   toolView.style.display = "block";
@@ -982,7 +1035,13 @@ function buildOptions(tool){
       '<button type="button" class="wm-swatch" data-val="#E67E22" style="background:#E67E22" aria-label="Oranye #E67E22" title="Oranye"></button>' +
       '<button type="button" class="wm-swatch" data-val="#8E44AD" style="background:#8E44AD" aria-label="Ungu #8E44AD" title="Ungu"></button>' +
       '<button type="button" class="wm-swatch" data-val="#B7950B" style="background:#B7950B" aria-label="Emas #B7950B" title="Emas"></button></div>' +
-      '<p class="hint">Watermark digambar di atas isi halaman pada semua halaman. Makin besar kepekatan, makin jelas tulisannya — 25% biasanya cukup terbaca tanpa menutupi isi.</p>';
+      '<p class="hint">Watermark digambar di atas isi halaman pada semua halaman. Makin besar kepekatan, makin jelas tulisannya — 25% biasanya cukup terbaca tanpa menutupi isi.</p>' +
+      '<h3 style="margin-top:18px">Pratinjau</h3>' +
+      '<div class="wm-preview-wrap" id="wmPreviewWrap">' +
+      '<div class="crop-preview-empty" id="wmPreviewEmpty">Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.</div>' +
+      '<canvas id="wmPreviewCanvas" style="display:none"></canvas>' +
+      '<div class="wm-overlay" id="wmPreviewOverlay"></div></div>' +
+      '<p class="hint">Pratinjau halaman 1 — perkiraan tampilan; ukuran dan posisi mengikuti PDF aslinya saat diproses.</p>';
     wirePills(box.querySelector("#optWmPos"));
     (function(){
       var colorInput = box.querySelector("#optWmColorInput");
@@ -1015,6 +1074,14 @@ function buildOptions(tool){
     box.querySelector("#optWmOpacity").addEventListener("input", function(){
       box.querySelector("#optWmOpacityVal").textContent = this.value;
     });
+    ["optWmText", "optWmSize", "optWmOpacity", "optWmColorInput"].forEach(function(id){
+      var el = box.querySelector("#" + id);
+      if (el) el.addEventListener("input", updateWmPreview);
+    });
+    var wmPosRow = box.querySelector("#optWmPos");
+    if (wmPosRow) wmPosRow.addEventListener("click", function(){ setTimeout(updateWmPreview, 0); });
+    var wmPresetsRow = box.querySelector("#optWmPresets");
+    if (wmPresetsRow) wmPresetsRow.addEventListener("click", function(){ setTimeout(updateWmPreview, 0); });
   } else if (tool.options === "htmlpdf"){
     box.innerHTML =
       '<h3>Tempel kode HTML di sini</h3>' +
@@ -1286,6 +1353,7 @@ function addFiles(fileList){
   if (tool.id === "tanda-tangan") setupSignPreview();
   if (tool.id === "crop-pdf") setupCropPreview();
   if (tool.id === "isi-formulir") setupFormFill();
+  if (tool.id === "watermark") setupWatermarkPreview();
   if (tool.id === "edit-teks") setupEditTeksPreview();
   if (tool.id === "html-pdf") setupHtmlFromFile();
   state.files.forEach(function(item){
@@ -1328,6 +1396,7 @@ $("fileList").addEventListener("click", function(e){
   if (state.tool && state.tool.id === "tanda-tangan") setupSignPreview();
   if (state.tool && state.tool.id === "crop-pdf") setupCropPreview();
   if (state.tool && state.tool.id === "isi-formulir") setupFormFill();
+  if (state.tool && state.tool.id === "watermark") setupWatermarkPreview();
   if (state.tool && state.tool.id === "edit-teks") setupEditTeksPreview();
 });
 function escapeHtml(s){
@@ -1348,6 +1417,7 @@ function hapusSesi(){
   if (state.tool && state.tool.id === "tanda-tangan") { resetSignState(); setupSignPreview(); }
   if (state.tool && state.tool.id === "crop-pdf") { resetCropState(); setupCropPreview(); }
   if (state.tool && state.tool.id === "isi-formulir") setupFormFill();
+  if (state.tool && state.tool.id === "watermark") setupWatermarkPreview();
   if (state.tool && state.tool.id === "edit-teks") resetEtState();
   if (state.tool && state.tool.id === "html-pdf") { var ta = $("optHtmlCode"); if (ta) { ta.value = ""; updateHtmlPreview(); } }
   ["optProtectPw1","optProtectPw2","optUnlockPw"].forEach(function(id){ var el = $(id); if (el) el.value = ""; });
@@ -2498,6 +2568,102 @@ function renderCropPage(){
     if (n) n.disabled = cropState.currentPage >= cropState.numPages;
     positionCropBox();
   })();
+}
+
+/* ---------- Watermark PDF: pratinjau halaman 1 ---------- */
+var wmState = { token: 0, pdfDoc: null, pageW: 0, pageH: 0 };
+var wmMeasureCtx = null;
+function wmTextWidthPt(text, fontPt){
+  if (!wmMeasureCtx) wmMeasureCtx = document.createElement("canvas").getContext("2d");
+  wmMeasureCtx.font = "700 " + fontPt + "px Arial, Helvetica, sans-serif";
+  return wmMeasureCtx.measureText(text).width;
+}
+function setupWatermarkPreview(){
+  var wrap = $("wmPreviewWrap"); if (!wrap) return;
+  wmState.token++;
+  var token = wmState.token;
+  wmState.pdfDoc = null; wmState.pageW = 0; wmState.pageH = 0;
+  var canvas = $("wmPreviewCanvas"), empty = $("wmPreviewEmpty"), overlay = $("wmPreviewOverlay");
+  if (overlay) overlay.innerHTML = "";
+  if (!state.files.length) {
+    if (canvas) canvas.style.display = "none";
+    if (empty) { empty.style.display = ""; empty.textContent = "Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF."; }
+    return;
+  }
+  var file = state.files[0].file;
+  (async function(){
+    var buf = await file.arrayBuffer();
+    var pdf = await loadPdfJs(buf.slice(0));
+    if (token !== wmState.token) return;
+    wmState.pdfDoc = pdf;
+    var page = await pdf.getPage(1);
+    if (token !== wmState.token) return;
+    var baseVp = page.getViewport({ scale: 1 });
+    wmState.pageW = baseVp.width; wmState.pageH = baseVp.height;
+    var vp = page.getViewport({ scale: 680 / baseVp.width });
+    canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    if (token !== wmState.token) return;
+    canvas.style.display = "block";
+    if (empty) empty.style.display = "none";
+    updateWmPreview();
+  })().catch(function(err){
+    console.error(err);
+    if (token === wmState.token && empty) { empty.style.display = ""; empty.textContent = "Pratinjau gagal dimuat — file mungkin rusak atau terproteksi kata sandi."; }
+  });
+}
+function updateWmPreview(){
+  var overlay = $("wmPreviewOverlay"); if (!overlay) return;
+  var textEl = $("optWmText");
+  if (!textEl || !wmState.pageW) { overlay.innerHTML = ""; return; }
+  var text = textEl.value || "";
+  if (!text) { overlay.innerHTML = ""; return; }
+  var fontPt = parseInt($("optWmSize").value, 10) || 64;
+  var opacity = (parseInt($("optWmOpacity").value, 10) || 25) / 100;
+  var color = ($("optWmColorInput") && $("optWmColorInput").value) || "#888888";
+  var pos = pillValue("optWmPos") || "diagonal";
+  var W = wmState.pageW, H = wmState.pageH;
+  var fontPx = Math.round(fontPt * 680 / W) + "px";
+  var fontCqw = (fontPt / W * 100).toFixed(3) + "cqw";
+  overlay.innerHTML = "";
+  function styleSpan(s){
+    s.style.fontSize = fontPx;
+    s.style.fontSize = fontCqw;
+    s.style.color = color;
+    s.style.opacity = opacity;
+  }
+  function makeSpan(leftPct, topPct, rotate){
+    var s = document.createElement("span");
+    s.textContent = text;
+    s.style.left = leftPct + "%";
+    s.style.top = topPct + "%";
+    styleSpan(s);
+    s.style.transform = "translate(-50%,-50%)" + (rotate ? " rotate(-45deg)" : "");
+    overlay.appendChild(s);
+  }
+  if (pos === "tengah") {
+    makeSpan(50, 50, false);
+  } else if (pos === "bawah") {
+    var s = document.createElement("span");
+    s.textContent = text;
+    s.style.left = "50%";
+    s.style.bottom = (36 / H * 100) + "%";
+    styleSpan(s);
+    s.style.transform = "translateX(-50%)";
+    overlay.appendChild(s);
+  } else if (pos === "ulang") {
+    var tw = wmTextWidthPt(text, fontPt);
+    var stepX = tw + 90, stepY = fontPt * 3.2;
+    for (var yy = 0; yy < H + stepY; yy += stepY) {
+      for (var xx = -tw; xx < W + tw; xx += stepX) {
+        makeSpan((xx + tw / 2) / W * 100, (1 - (yy + fontPt / 2) / H) * 100, true);
+      }
+    }
+  } else {
+    makeSpan(50, 50, true);
+  }
 }
 
 /* ---------- HTML ke PDF: sanitasi, pratinjau & library ---------- */
@@ -4551,6 +4717,7 @@ $("btnProcess").addEventListener("click", function(){
       else if (err.message && String(err.message).trim()) msg = String(err.message).trim();
     }
     if (!msg) msg = "Terjadi kesalahan saat memproses file.";
+    if (/(PDFLib|pdfjsLib|JSZip) is not defined/i.test(msg)) msg = "Pustaka pemroses gagal dimuat — periksa koneksi internetmu, lalu muat ulang halaman ini dan coba lagi.";
     if (state.tool && state.tool.id !== "protect-pdf" && state.tool.id !== "unlock-pdf" && /encrypt|password/i.test(msg)) msg = "PDF ini dilindungi kata sandi, jadi tidak bisa dibuka. Lepaskan dulu perlindungannya dengan tool Unlock PDF, lalu coba lagi.";
     showError("Gagal memproses: " + msg);
   }).finally(function(){
