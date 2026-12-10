@@ -288,6 +288,12 @@
   .wm-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;container-type:inline-size}
   .wm-preview-wrap canvas{display:block;width:100%;height:auto}
   .wm-overlay{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .wm-side{margin-top:18px}
+  .wm-prev-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .wm-prev-head h3{margin:0}
+  .wm-eye-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:9px;width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .wm-eye-btn:hover{color:var(--ink)}
+  @media (min-width:920px){.wm-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:30px;align-items:start}.wm-side{margin-top:0;position:sticky;top:14px}}
   .wm-overlay span{position:absolute;font-family:Arial,Helvetica,sans-serif;font-weight:700;white-space:nowrap;line-height:1;transform-origin:center center}
   .crop-box{position:absolute;border:2px solid var(--red);box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box;z-index:3}
   .crop-handle{position:absolute;width:24px;height:24px;min-height:24px;background:var(--red);border:2px solid #fff;border-radius:50%;padding:0;z-index:4;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -1010,6 +1016,7 @@ function buildOptions(tool){
     });
   } else if (tool.options === "watermarkpdf"){
     box.innerHTML =
+      '<div class="wm-layout"><div class="wm-settings">' +
       '<h3>Teks watermark</h3><div class="opt-row"><div class="field">' +
       '<label for="optWmText">Tulisan yang ditempel di semua halaman</label>' +
       '<input type="text" id="optWmText" value="DRAFT" maxlength="60" /></div></div>' +
@@ -1045,7 +1052,8 @@ function buildOptions(tool){
       '<button type="button" class="radio-pill" data-val="ulang" title="Diulang ke seluruh halaman" aria-label="Diulang ke seluruh halaman"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><rect x="11" y="13" width="11" height="5" rx="1.5" transform="rotate(-45 16.5 15.5)"/><rect x="27" y="13" width="11" height="5" rx="1.5" transform="rotate(-45 32.5 15.5)"/><rect x="11" y="29" width="11" height="5" rx="1.5" transform="rotate(-45 16.5 31.5)"/><rect x="27" y="29" width="11" height="5" rx="1.5" transform="rotate(-45 32.5 31.5)"/><rect x="11" y="45" width="11" height="5" rx="1.5" transform="rotate(-45 16.5 47.5)"/><rect x="27" y="45" width="11" height="5" rx="1.5" transform="rotate(-45 32.5 47.5)"/></g></svg></button></div>' +
       '<div class="opt-row" style="margin-top:16px">' +
       '<div class="field"><label for="optWmSize">Ukuran tulisan: <span id="optWmSizeVal">64</span> pt</label>' +
-      '<input type="range" id="optWmSize" min="24" max="120" value="64" /></div>' +
+      '<input type="range" id="optWmSize" min="24" max="120" value="64" /></div></div>' +
+      '<div class="opt-row" style="margin-top:12px">' +
       '<div class="field"><label for="optWmOpacity">Kepekatan: <span id="optWmOpacityVal">25</span>%</label>' +
       '<input type="range" id="optWmOpacity" min="5" max="60" value="25" /></div></div>' +
       '<h3 style="margin-top:18px">Warna</h3>' +
@@ -1063,12 +1071,15 @@ function buildOptions(tool){
       '<button type="button" class="wm-swatch" data-val="#8E44AD" style="background:#8E44AD" aria-label="Ungu #8E44AD" title="Ungu"></button>' +
       '<button type="button" class="wm-swatch" data-val="#B7950B" style="background:#B7950B" aria-label="Emas #B7950B" title="Emas"></button></div>' +
       '<p class="hint">Watermark digambar di atas isi halaman pada semua halaman. Makin besar kepekatan, makin jelas tulisannya — 25% biasanya cukup terbaca tanpa menutupi isi.</p>' +
-      '<h3 style="margin-top:18px">Pratinjau</h3>' +
+      '</div><div class="wm-side">' +
+      '<div class="wm-prev-head"><h3>Pratinjau</h3>' +
+      '<button type="button" class="wm-eye-btn" id="btnWmTogglePreview" aria-expanded="true" title="Sembunyikan pratinjau" aria-label="Sembunyikan pratinjau">' + WM_EYE_SVG + '</button></div>' +
+      '<div id="wmPreviewBody">' +
       '<div class="wm-preview-wrap" id="wmPreviewWrap">' +
       '<div class="crop-preview-empty" id="wmPreviewEmpty">Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.</div>' +
       '<canvas id="wmPreviewCanvas" style="display:none"></canvas>' +
       '<div class="wm-overlay" id="wmPreviewOverlay"></div></div>' +
-      '<p class="hint">Pratinjau halaman 1 — perkiraan tampilan; ukuran dan posisi mengikuti PDF aslinya saat diproses.</p>';
+      '<p class="hint">Pratinjau halaman 1 — perkiraan tampilan; ukuran dan posisi mengikuti PDF aslinya saat diproses.</p></div></div></div>';
     wirePills(box.querySelector("#optWmPos"));
     (function(){
       var colorInput = box.querySelector("#optWmColorInput");
@@ -1107,6 +1118,16 @@ function buildOptions(tool){
     });
     var wmFontSel = box.querySelector("#optWmFont");
     if (wmFontSel) wmFontSel.addEventListener("change", function(){ wmEnsurePreviewFont(); updateWmPreview(); });
+    var wmEyeBtn = box.querySelector("#btnWmTogglePreview");
+    if (wmEyeBtn) wmEyeBtn.addEventListener("click", function(){
+      var body = box.querySelector("#wmPreviewBody"); if (!body) return;
+      var show = body.style.display === "none";
+      body.style.display = show ? "" : "none";
+      wmEyeBtn.setAttribute("aria-expanded", show ? "true" : "false");
+      wmEyeBtn.title = show ? "Sembunyikan pratinjau" : "Tampilkan pratinjau";
+      wmEyeBtn.setAttribute("aria-label", wmEyeBtn.title);
+      wmEyeBtn.innerHTML = show ? WM_EYE_SVG : WM_EYE_OFF_SVG;
+    });
     var wmPosRow = box.querySelector("#optWmPos");
     if (wmPosRow) wmPosRow.addEventListener("click", function(){ setTimeout(updateWmPreview, 0); });
     var wmPresetsRow = box.querySelector("#optWmPresets");
@@ -2600,6 +2621,8 @@ function renderCropPage(){
 }
 
 /* ---------- Watermark PDF: pilihan font (Google Fonts / Office / LibreOffice) ---------- */
+var WM_EYE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var WM_EYE_OFF_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 var WM_FONTS = {
   poppins: { face: "Poppins", url: "https://cdn.jsdelivr.net/fontsource/fonts/poppins@latest/latin-700-normal.ttf", css: "\"Poppins\", Arial, sans-serif" },
   montserrat: { face: "Montserrat", url: "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-700-normal.ttf", css: "\"Montserrat\", Arial, sans-serif" },
