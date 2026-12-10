@@ -584,7 +584,7 @@ var TOOLS = [
     cardDesc:"Putar, hapus, dan urutkan halaman PDF pakai thumbnail.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Simpan PDF", options:"editpages" },
   { id:"kompres", cat:"atur", catLabel:"Atur PDF", color:"#7CB342", icon:"compress",
-    title:"Kompres PDF", desc:"Kecilkan ukuran file PDF. Mode Kuat merender ulang halaman sebagai gambar — cocok untuk PDF hasil scan yang besar.",
+    title:"Kompres PDF", desc:"Kecilkan ukuran file PDF. Mode Kuat merender ulang halaman sebagai gambar — cocok untuk PDF hasil scan yang besar. Untuk PDF berisi teks, mode Kuat otomatis memakai kompres aman agar teks tidak hilang dan file tidak malah membesar.",
     cardDesc:"Kecilkan ukuran PDF biar gampang dikirim lewat WA atau email.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Kompres PDF", options:"compress" },
   { id:"tanda-tangan", cat:"atur", catLabel:"Atur PDF", color:"#3949AB", icon:"sign",
@@ -3596,41 +3596,61 @@ var processors = {
       var mode = pillValue("optCompMode") || "ringan";
       var file = state.files[0].file;
       var buf = await file.arrayBuffer();
-      var outBlob;
+      var name = baseName(file.name) + "-kompres.pdf";
+      async function simpanUlang(){
+        var doc = await PDFLib.PDFDocument.load(buf.slice(0), { ignoreEncryption: true });
+        var bytes = await doc.save({ useObjectStreams: true });
+        return new Blob([bytes], { type: "application/pdf" });
+      }
+      var outBlob = null;
+      var dialihkan = false;
       if (mode === "ringan") {
         setProgress(40, "Menyimpan ulang PDF secara efisien…");
-        var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
-        var bytes = await doc.save({ useObjectStreams: true });
-        outBlob = new Blob([bytes], { type: "application/pdf" });
+        outBlob = await simpanUlang();
       } else {
         var pdf = await loadPdfJs(buf.slice(0));
-        var out = await PDFLib.PDFDocument.create();
-        for (var i = 1; i <= pdf.numPages; i++) {
-          setProgress(Math.round(i / pdf.numPages * 90) + 5, "Merender halaman " + i + " dari " + pdf.numPages + "…");
-          var page = await pdf.getPage(i);
-          var viewport = page.getViewport({ scale: 1.4 });
-          var canvas = document.createElement("canvas");
-          canvas.width = viewport.width; canvas.height = viewport.height;
-          await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
-          var imgBlob = await canvasToBlob(canvas, "image/jpeg", 0.62);
-          var imgBytes = await imgBlob.arrayBuffer();
-          var jpg = await out.embedJpg(imgBytes);
-          var pg = out.addPage([viewport.width * 0.75, viewport.height * 0.75]);
-          pg.drawImage(jpg, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() });
+        var textChars = 0;
+        var probe = Math.min(pdf.numPages, 3);
+        for (var p = 1; p <= probe; p++) {
+          var tc = await (await pdf.getPage(p)).getTextContent();
+          for (var it = 0; it < tc.items.length; it++) textChars += (tc.items[it].str || "").length;
         }
-        var bytes2 = await out.save();
-        outBlob = new Blob([bytes2], { type: "application/pdf" });
+        if (textChars > 200) {
+          dialihkan = true;
+          setProgress(40, "PDF ini berisi teks — memakai kompres aman tanpa merusak teks…");
+          outBlob = await simpanUlang();
+        } else {
+          var out = await PDFLib.PDFDocument.create();
+          for (var i = 1; i <= pdf.numPages; i++) {
+            setProgress(Math.round(i / pdf.numPages * 90) + 5, "Merender halaman " + i + " dari " + pdf.numPages + "…");
+            var page = await pdf.getPage(i);
+            var viewport = page.getViewport({ scale: 1.4 });
+            var canvas = document.createElement("canvas");
+            canvas.width = viewport.width; canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+            var imgBlob = await canvasToBlob(canvas, "image/jpeg", 0.62);
+            var imgBytes = await imgBlob.arrayBuffer();
+            var jpg = await out.embedJpg(imgBytes);
+            var pg = out.addPage([viewport.width * 0.75, viewport.height * 0.75]);
+            pg.drawImage(jpg, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() });
+          }
+          var bytes2 = await out.save();
+          outBlob = new Blob([bytes2], { type: "application/pdf" });
+        }
       }
-      var name = baseName(file.name) + "-kompres.pdf";
+      if (outBlob.size >= file.size) {
+        var url0 = downloadBlob(file, file.name);
+        setProgress(100, "Selesai");
+        showResult("Hasil kompres (<b>" + fmtSize(outBlob.size) + "</b>) tidak lebih kecil dari file asli (<b>" + fmtSize(file.size) + "</b>) — file ini sudah efisien, jadi yang terunduh adalah <b>file aslimu tanpa perubahan</b>.", [{ url: url0, name: file.name }]);
+        return;
+      }
       var url = downloadBlob(outBlob, name);
       setProgress(100, "Selesai");
       var saved = file.size - outBlob.size;
       var pct = Math.round(saved / file.size * 100);
-      if (saved > 0) {
-        showResult("Ukuran turun dari <b>" + fmtSize(file.size) + "</b> menjadi <b>" + fmtSize(outBlob.size) + "</b> — hemat " + pct + "%. File sudah terunduh otomatis.", [{ url: url, name: name }]);
-      } else {
-        showResult("Kompresi selesai, tapi hasilnya (<b>" + fmtSize(outBlob.size) + "</b>) tidak lebih kecil dari file asli (<b>" + fmtSize(file.size) + "</b>) — file ini kemungkinan sudah terkompresi maksimal. File tetap terunduh otomatis — kalau mode tadi Ringan, coba mode Kuat untuk hasil jauh lebih kecil.", [{ url: url, name: name }]);
-      }
+      var msg = "Ukuran turun dari <b>" + fmtSize(file.size) + "</b> menjadi <b>" + fmtSize(outBlob.size) + "</b> — hemat " + pct + "%. File sudah terunduh otomatis.";
+      if (dialihkan) msg = "PDF ini isinya teks (bukan hasil scan), jadi mode Kuat tidak dipakai — merender teks jadi gambar malah membuat file lebih besar dan teksnya tidak bisa disalin lagi. Dipakai kompres aman tanpa mengubah isi. " + msg;
+      showResult(msg, [{ url: url, name: name }]);
     })();
   },
 
