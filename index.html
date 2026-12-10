@@ -4804,7 +4804,7 @@ var processors = {
       if (blobs.length === 1) {
         var url1 = downloadBlob(blobs[0].blob, blobs[0].name);
         setProgress(100, tx("Selesai", "Done"));
-        showResult(tx("Satu halaman berhasil diubah jadi gambar <b>", "One page was converted into a <b>") + fmt.toUpperCase() + tx("</b> image (", "</b> image (") + fmtSize(blobs[0].blob.size) + tx(") dan sudah terunduh otomatis.", ") and has been downloaded automatically."), [{ url: url1, name: blobs[0].name }]);
+        showResult(tx("Satu halaman berhasil diubah jadi gambar <b>", "One page was converted into a <b>") + fmt.toUpperCase() + tx("</b> (", "</b> image (") + fmtSize(blobs[0].blob.size) + tx(") dan sudah terunduh otomatis.", ") and has been downloaded automatically."), [{ url: url1, name: blobs[0].name }]);
       } else {
         setProgress(96, tx("Membungkus jadi ZIP…", "Packing into a ZIP..."));
         var zip = new JSZip();
@@ -4813,7 +4813,7 @@ var processors = {
         var zipName = base + "-gambar.zip";
         var url2 = downloadBlob(zipBlob, zipName);
         setProgress(100, tx("Selesai", "Done"));
-        showResult("<b>" + blobs.length + tx(" halaman</b> berhasil diubah jadi gambar ", " pages</b> were converted into ") + fmt.toUpperCase() + tx(" images and packed into one ZIP (", " images and packed into one ZIP (") + fmtSize(zipBlob.size) + tx("). File sudah terunduh otomatis.", "). The file has been downloaded automatically."), [{ url: url2, name: zipName }]);
+        showResult("<b>" + blobs.length + tx(" halaman</b> berhasil diubah jadi gambar ", " pages</b> were converted into ") + fmt.toUpperCase() + tx(" dan dibungkus dalam satu ZIP (", " images and packed into one ZIP (") + fmtSize(zipBlob.size) + tx("). File sudah terunduh otomatis.", "). The file has been downloaded automatically."), [{ url: url2, name: zipName }]);
       }
     })();
   },
