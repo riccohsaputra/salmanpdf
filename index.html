@@ -1387,6 +1387,7 @@ function buildOptions(tool){
       '<button type="button" class="icon-btn" id="btnEpubFontDown" aria-label="Perkecil huruf" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 10 6l5 12M6.9 13.5h6.2"/><path d="M17.5 15.5h4"/></svg></button>' +
       '<span id="epubFontLabel">18px</span>' +
       '<button type="button" class="icon-btn" id="btnEpubFontUp" aria-label="Perbesar huruf" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9.5 5 15 18M6.2 13.5h6.6"/><path d="M18.5 9v6M15.5 12h6"/></svg></button>' +
+      '<button type="button" class="icon-btn" id="btnEpubFs" aria-label="Layar penuh" title="Layar penuh" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>' +
       '</div>' +
       '<div style="margin-bottom:10px"><span class="sign-status" id="epubChapterInfo"></span></div>' +
       '<div class="baca-scroll" id="epubScroll"><div class="baca-empty" id="epubEmpty">Pilih file EPUB dulu — isi bukunya akan tampil di sini untuk dibaca.<br>Gulir untuk membaca, lompat antar bab lewat daftar isi di atas.</div></div>' +
@@ -3498,9 +3499,11 @@ var bacaState = { pdfDoc: null, numPages: 0, token: 0, factor: 1, current: 1, di
 var BACA_FS_IN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 var BACA_FS_OUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 function bacaFsChange(){
-  var btn = $("btnBacaFs");
   var inFs = !!document.fullscreenElement;
-  if (btn) { btn.innerHTML = inFs ? BACA_FS_OUT : BACA_FS_IN; btn.title = inFs ? "Keluar layar penuh" : "Layar penuh"; btn.setAttribute("aria-label", btn.title); }
+  ["btnBacaFs", "btnEpubFs"].forEach(function(id){
+    var btn = $(id);
+    if (btn) { btn.innerHTML = inFs ? BACA_FS_OUT : BACA_FS_IN; btn.title = inFs ? "Keluar layar penuh" : "Layar penuh"; btn.setAttribute("aria-label", btn.title); }
+  });
   if (!bacaState.numPages) return;
   setTimeout(function(){
     var sc = $("bacaScroll"); if (!sc) return;
@@ -3691,6 +3694,7 @@ function epubChapterChrome(){
   var fu = $("btnEpubFontUp"), fd = $("btnEpubFontDown");
   if (fu) fu.disabled = !n || epubState.fontSize >= 26;
   if (fd) fd.disabled = !n || epubState.fontSize <= 13;
+  var fb = $("btnEpubFs"); if (fb) fb.disabled = !n;
   var fl = $("epubFontLabel"); if (fl) fl.textContent = epubState.fontSize + "px";
 }
 function resetBacaEpub(){
@@ -3722,6 +3726,13 @@ function wireBacaEpubOptions(box){
   box.querySelector("#btnEpubFontUp").addEventListener("click", function(){ epubSetFont(epubState.fontSize + 1); });
   box.querySelector("#btnEpubFontDown").addEventListener("click", function(){ epubSetFont(epubState.fontSize - 1); });
   box.querySelector("#epubTocSelect").addEventListener("change", function(e){ epubGoToChapter(parseInt(e.target.value, 10) || 0); });
+  var fsBtn = box.querySelector("#btnEpubFs");
+  if (fsBtn && !box.requestFullscreen) fsBtn.style.display = "none";
+  if (fsBtn) fsBtn.addEventListener("click", function(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (box.requestFullscreen) box.requestFullscreen();
+  });
+  if (!document._bacaFsBound) { document.addEventListener("fullscreenchange", bacaFsChange); document._bacaFsBound = 1; }
   var sc = box.querySelector("#epubScroll");
   var ticking = false;
   sc.addEventListener("scroll", function(){
