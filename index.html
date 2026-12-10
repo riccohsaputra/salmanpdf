@@ -297,6 +297,8 @@
   .baca-page-input{width:74px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;text-align:center}
   .options:fullscreen{background:var(--bg);padding:20px;overflow-y:auto}
   .options:fullscreen .baca-scroll{max-height:none;height:calc(100vh - 150px)}
+  .options.fs-pseudo{position:fixed;inset:0;z-index:200;background:var(--bg);padding:20px;overflow-y:auto;border-radius:0;box-shadow:none}
+  .options.fs-pseudo .baca-scroll{max-height:none;height:calc(100vh - 150px)}
   .baca-scroll{max-height:78vh;overflow-y:auto;background:#E3E1DB;border:1px solid var(--line-2);border-radius:12px;padding:16px 10px}
   :root[data-theme="dark"] .baca-scroll{background:#26282C}
   .baca-page{margin:0 auto 16px;background:#fff;box-shadow:0 2px 12px rgba(20,20,30,.22);position:relative}
@@ -3498,18 +3500,41 @@ function wireEditTeksOptions(box){
 var bacaState = { pdfDoc: null, numPages: 0, token: 0, factor: 1, current: 1, dims: [], observer: null, rendering: {} };
 var BACA_FS_IN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 var BACA_FS_OUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
-function bacaFsChange(){
-  var inFs = !!document.fullscreenElement;
+function fsAnyActive(){ return !!document.fullscreenElement || !!document.querySelector(".options.fs-pseudo"); }
+function fsIconSync(){
+  var inFs = fsAnyActive();
   ["btnBacaFs", "btnEpubFs"].forEach(function(id){
     var btn = $(id);
     if (btn) { btn.innerHTML = inFs ? BACA_FS_OUT : BACA_FS_IN; btn.title = inFs ? "Keluar layar penuh" : "Layar penuh"; btn.setAttribute("aria-label", btn.title); }
   });
+}
+function bacaAfterFsChange(){
+  fsIconSync();
   if (!bacaState.numPages) return;
   setTimeout(function(){
     var sc = $("bacaScroll"); if (!sc) return;
     sc.querySelectorAll(".baca-page").forEach(function(el){ el.innerHTML = '<div class="baca-ph">Halaman ' + el.dataset.page + '</div>'; delete el.dataset.done; });
     bacaLayoutPages(); bacaObserve(); bacaUpdateChrome();
   }, 60);
+}
+function bacaFsChange(){ bacaAfterFsChange(); }
+function toggleFsFor(box){
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  if (box.classList.contains("fs-pseudo")) { box.classList.remove("fs-pseudo"); bacaAfterFsChange(); return; }
+  if (box.requestFullscreen) {
+    var pr = box.requestFullscreen();
+    if (pr && pr.catch) pr.catch(function(){ box.classList.add("fs-pseudo"); bacaAfterFsChange(); });
+  } else { box.classList.add("fs-pseudo"); bacaAfterFsChange(); }
+}
+function bindFsListeners(){
+  if (document._bacaFsBound) return;
+  document._bacaFsBound = 1;
+  document.addEventListener("fullscreenchange", bacaFsChange);
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    var el = document.querySelector(".options.fs-pseudo");
+    if (el) { el.classList.remove("fs-pseudo"); bacaAfterFsChange(); }
+  });
 }
 function bacaScaleFor(n){
   var sc = $("bacaScroll"); if (!sc || !bacaState.dims[n - 1]) return 1;
@@ -3630,12 +3655,8 @@ function wireBacaPdfOptions(box){
   box.querySelector("#btnBacaZoomIn").addEventListener("click", function(){ bacaSetZoom(bacaState.factor + 0.2); });
   box.querySelector("#btnBacaZoomOut").addEventListener("click", function(){ bacaSetZoom(bacaState.factor - 0.2); });
   var fsBtn = box.querySelector("#btnBacaFs");
-  if (fsBtn && !box.requestFullscreen) fsBtn.style.display = "none";
-  if (fsBtn) fsBtn.addEventListener("click", function(){
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (box.requestFullscreen) box.requestFullscreen();
-  });
-  if (!document._bacaFsBound) { document.addEventListener("fullscreenchange", bacaFsChange); document._bacaFsBound = 1; }
+  if (fsBtn) fsBtn.addEventListener("click", function(){ toggleFsFor(box); });
+  bindFsListeners();
   var inp = box.querySelector("#bacaPageInput");
   inp.addEventListener("change", function(){ var v = parseInt(inp.value, 10); if (!isNaN(v)) bacaGoTo(v); inp.value = bacaState.current; });
   inp.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
@@ -3727,12 +3748,8 @@ function wireBacaEpubOptions(box){
   box.querySelector("#btnEpubFontDown").addEventListener("click", function(){ epubSetFont(epubState.fontSize - 1); });
   box.querySelector("#epubTocSelect").addEventListener("change", function(e){ epubGoToChapter(parseInt(e.target.value, 10) || 0); });
   var fsBtn = box.querySelector("#btnEpubFs");
-  if (fsBtn && !box.requestFullscreen) fsBtn.style.display = "none";
-  if (fsBtn) fsBtn.addEventListener("click", function(){
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (box.requestFullscreen) box.requestFullscreen();
-  });
-  if (!document._bacaFsBound) { document.addEventListener("fullscreenchange", bacaFsChange); document._bacaFsBound = 1; }
+  if (fsBtn) fsBtn.addEventListener("click", function(){ toggleFsFor(box); });
+  bindFsListeners();
   var sc = box.querySelector("#epubScroll");
   var ticking = false;
   sc.addEventListener("scroll", function(){
