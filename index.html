@@ -299,7 +299,7 @@
   .rot-nav-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:9px;width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .rot-nav-btn:hover{color:var(--ink)}
   .radio-pill svg{display:block}
-  #optRotateAngle .radio-pill{padding:8px 16px}
+  #optRotateAngle .radio-pill{padding:9px 15px}
   .baca-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
   .baca-page-input{width:74px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;text-align:center}
   .options:fullscreen{background:var(--bg);padding:20px;overflow-y:auto}
@@ -1170,6 +1170,7 @@ var I18N_BOX = {
 "Pratinjau halaman akan muncul di sini setelah kamu memilih file PDF.": "A preview of the page will appear here after you choose a PDF file.",
 "Pratinjau menampilkan halaman yang sedang dilihat, sudah diputar dengan sudut yang kamu pilih.": "The preview shows the page you are viewing, already rotated by the angle you picked.",
 "Sembunyikan pratinjau": "Hide preview",
+"Tanpa putaran": "No rotation",
 "Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.": "A preview of page 1 will appear here after you choose a PDF file.",
 "Pratinjau halaman 1 — perkiraan tampilan; ukuran dan posisi mengikuti PDF aslinya saat diproses.": "Page 1 preview - approximate appearance; size and position follow the original PDF when processed.",
 "Tempel kode HTML di sini": "Paste HTML code here",
@@ -1460,9 +1461,10 @@ function buildOptions(tool){
     box.innerHTML =
       '<div class="wm-layout"><div class="wm-settings">' +
       '<h3>Sudut putar</h3><div class="radio-row" id="optRotateAngle">' +
-      '<button type="button" class="radio-pill active" data-val="90" title="90° ke kanan" aria-label="90° ke kanan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"/><path d="M20 7.6V12h-4.4"/></svg></button>' +
-      '<button type="button" class="radio-pill" data-val="270" title="90° ke kiri" aria-label="90° ke kiri"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-8 8"/><path d="M4 7.6V12h4.4"/></svg></button>' +
-      '<button type="button" class="radio-pill" data-val="180" title="180°" aria-label="180°"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.2h12.4"/><path d="M13.6 4.8 17 8.2l-3.4 3.4"/><path d="M20 15.8H7.6"/><path d="M10.4 12.4 7 15.8l3.4 3.4"/></svg></button></div>' +
+      '<button type="button" class="radio-pill active" data-val="0" title="Tanpa putaran" aria-label="Tanpa putaran"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.2" y="4.6" width="9.6" height="14.8" rx="1.8"/><path d="M9.8 9.2h4.4M9.8 12h4.4"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="90" title="90° ke kanan" aria-label="90° ke kanan"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 10.8a7.9 7.9 0 0 1 14.8 0"/><path d="M19.4 7v3.8h-3.8"/><rect x="7.2" y="4.6" width="9.6" height="14.8" rx="1.8"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="270" title="90° ke kiri" aria-label="90° ke kiri"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 10.8a7.9 7.9 0 0 0-14.8 0"/><path d="M4.6 7v3.8h3.8"/><rect x="7.2" y="4.6" width="9.6" height="14.8" rx="1.8"/></svg></button>' +
+      '<button type="button" class="radio-pill" data-val="180" title="180°" aria-label="180°"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.6a8 8 0 1 1 14 0"/><path d="M19 11.9v3.7h-3.7"/><rect x="7.2" y="4.6" width="9.6" height="14.8" rx="1.8"/></svg></button></div>' +
       '<h3 style="margin-top:18px">Terapkan ke</h3><div class="radio-row" id="optRotateScope">' +
       '<button type="button" class="radio-pill active" data-val="semua">Semua halaman</button>' +
       '<button type="button" class="radio-pill" data-val="rentang">Rentang halaman</button></div>' +
@@ -3096,7 +3098,7 @@ function renderRotatePreview(){
   var empty = $("rotPreviewEmpty"), canvas = $("rotPreviewCanvas"), info = $("rotPageInfo");
   if (!rotState.doc || !canvas || !empty) return;
   var my = ++rotState.token;
-  var angle = parseInt(pillValue("optRotateAngle") || "90", 10);
+  var angle = parseInt(pillValue("optRotateAngle") || "0", 10);
   rotState.doc.getPage(rotState.page).then(function(page){
     var viewport = page.getViewport({ scale: 1.6, rotation: (page.rotate + angle) % 360 });
     canvas.width = viewport.width; canvas.height = viewport.height;
@@ -3105,6 +3107,9 @@ function renderRotatePreview(){
     if (my !== rotState.token) return;
     empty.style.display = "none"; canvas.style.display = "";
     if (info) info.textContent = tx("Halaman ", "Page ") + rotState.page + tx(" dari ", " of ") + rotState.total;
+    var pb = $("rotPrevPage"), nb = $("rotNextPage");
+    if (pb) { pb.disabled = rotState.page <= 1; pb.style.opacity = pb.disabled ? "0.4" : ""; }
+    if (nb) { nb.disabled = rotState.page >= rotState.total; nb.style.opacity = nb.disabled ? "0.4" : ""; }
   }).catch(function(){});
 }
 
@@ -5477,7 +5482,7 @@ var processors = {
       var name = baseName(file.name) + "-putar.pdf";
       var url = downloadBlob(blob, name);
       setProgress(100, tx("Selesai", "Done"));
-      var labelSudut = angle === 90 ? tx("90° ke kanan", "90° clockwise") : (angle === 270 ? tx("90° ke kiri", "90° counter-clockwise") : "180°");
+      var labelSudut = angle === 0 ? tx("0° (tanpa putaran)", "0° (no rotation)") : (angle === 90 ? tx("90° ke kanan", "90° clockwise") : (angle === 270 ? tx("90° ke kiri", "90° counter-clockwise") : "180°"));
       showResult(tx("Berhasil memutar <b>", "Successfully rotated <b>") + targets.length + tx(" halaman</b> sebesar <b>", " pages</b> by <b>") + labelSudut + tx("</b>. Hasilnya <b>", "</b>. The result is <b>") + fmtSize(blob.size) + tx("</b> dan sudah terunduh otomatis. File asli tidak berubah.", "</b> and has been downloaded automatically. The original file is unchanged."), [{ url: url, name: name }]);
     })();
   },
