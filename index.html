@@ -249,6 +249,8 @@
 .file-row.draggable:active{cursor:grabbing}
 .file-row.dragging{opacity:.45}
 .file-row.drag-over{outline:2px solid var(--red);outline-offset:-2px}
+.file-grip{flex:none;color:var(--ink-3);display:flex;align-items:center;padding:0 2px}
+.file-list-hint{margin:0 0 8px}
   .thumb-wrap{position:relative;width:100%;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
   .thumb-wrap canvas{position:absolute;left:50%;top:50%;display:block}
   .page-badge{font-size:12px;font-weight:700;color:var(--ink-2);text-align:center;margin-bottom:8px}
@@ -2202,11 +2204,17 @@ function addFiles(fileList){
 function renderFiles(){
   var list = $("fileList"); list.innerHTML = "";
   var tool = state.tool;
+  if (tool && tool.reorder && state.files.length > 1) {
+    var hint = document.createElement("p"); hint.className = "hint file-list-hint";
+    hint.textContent = tx("Seret baris untuk menggeser urutan, atau pakai tombol panah di tiap baris (lebih gampang di layar sentuh).", "Drag a row to reorder, or use the arrow buttons on each row (easier on touch screens).");
+    list.appendChild(hint);
+  }
   state.files.forEach(function(item, idx){
     var row = document.createElement("div"); row.className = "file-row";
     if (tool && tool.reorder && state.files.length > 1) { row.draggable = true; row.dataset.idx = idx; row.classList.add("draggable"); }
     var sub = fmtSize(item.file.size) + (item.pages ? " • " + item.pages + tx(" halaman", " pages") : "");
-    var html = '<span class="file-ico">' + fileKind(item.file) + '</span>' +
+    var grip = (tool && tool.reorder && state.files.length > 1) ? '<span class="file-grip" aria-hidden="true"><svg width="10" height="18" viewBox="0 0 10 18" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.6"/><circle cx="7.5" cy="2.5" r="1.6"/><circle cx="2.5" cy="9" r="1.6"/><circle cx="7.5" cy="9" r="1.6"/><circle cx="2.5" cy="15.5" r="1.6"/><circle cx="7.5" cy="15.5" r="1.6"/></svg></span>' : '';
+    var html = grip + '<span class="file-ico">' + fileKind(item.file) + '</span>' +
       '<span class="file-meta"><span class="file-name">' + escapeHtml(item.file.name) + '</span><br><span class="file-sub">' + sub + '</span></span>';
     if (tool && tool.reorder && state.files.length > 1) {
       html += '<button type="button" class="icon-btn" data-act="up" data-idx="' + idx + '" aria-label="' + tx('Geser ke atas', 'Move up') + '" ' + (idx === 0 ? "disabled" : "") + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button>';
