@@ -245,6 +245,10 @@
   .page-card{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:grab}
   .page-card.dragging{opacity:.45}
   .page-card.drag-over{outline:2px solid var(--red);outline-offset:-2px}
+.file-row.draggable{cursor:grab}
+.file-row.draggable:active{cursor:grabbing}
+.file-row.dragging{opacity:.45}
+.file-row.drag-over{outline:2px solid var(--red);outline-offset:-2px}
   .thumb-wrap{position:relative;width:100%;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
   .thumb-wrap canvas{position:absolute;left:50%;top:50%;display:block}
   .page-badge{font-size:12px;font-weight:700;color:var(--ink-2);text-align:center;margin-bottom:8px}
@@ -2200,6 +2204,7 @@ function renderFiles(){
   var tool = state.tool;
   state.files.forEach(function(item, idx){
     var row = document.createElement("div"); row.className = "file-row";
+    if (tool && tool.reorder && state.files.length > 1) { row.draggable = true; row.dataset.idx = idx; row.classList.add("draggable"); }
     var sub = fmtSize(item.file.size) + (item.pages ? " • " + item.pages + tx(" halaman", " pages") : "");
     var html = '<span class="file-ico">' + fileKind(item.file) + '</span>' +
       '<span class="file-meta"><span class="file-name">' + escapeHtml(item.file.name) + '</span><br><span class="file-sub">' + sub + '</span></span>';
@@ -2214,6 +2219,40 @@ function renderFiles(){
   $("btnProcess").disabled = !tool || state.files.length < tool.minFiles;
   renderPill();
 }
+var dragFileIdx = null;
+$("fileList").addEventListener("dragstart", function(e){
+  var row = e.target.closest(".file-row.draggable"); if (!row) return;
+  dragFileIdx = parseInt(row.dataset.idx, 10);
+  row.classList.add("dragging");
+  if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(dragFileIdx)); } catch(_){} }
+});
+$("fileList").addEventListener("dragover", function(e){
+  if (dragFileIdx === null) return;
+  var row = e.target.closest(".file-row"); if (!row) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+  document.querySelectorAll(".file-row.drag-over").forEach(function(r){ if (r !== row) r.classList.remove("drag-over"); });
+  row.classList.add("drag-over");
+});
+$("fileList").addEventListener("dragleave", function(e){
+  var row = e.target.closest(".file-row"); if (row) row.classList.remove("drag-over");
+});
+$("fileList").addEventListener("drop", function(e){
+  if (dragFileIdx === null) return;
+  var row = e.target.closest(".file-row"); if (!row) return;
+  e.preventDefault(); e.stopPropagation();
+  var to = parseInt(row.dataset.idx, 10);
+  if (!isNaN(to) && to !== dragFileIdx) {
+    var moved = state.files.splice(dragFileIdx, 1)[0];
+    state.files.splice(to, 0, moved);
+    clearFeedback(); renderFiles();
+  }
+  dragFileIdx = null;
+});
+$("fileList").addEventListener("dragend", function(){
+  dragFileIdx = null;
+  document.querySelectorAll(".file-row.dragging,.file-row.drag-over").forEach(function(r){ r.classList.remove("dragging"); r.classList.remove("drag-over"); });
+});
 $("fileList").addEventListener("click", function(e){
   var btn = e.target.closest(".icon-btn"); if (!btn || btn.disabled) return;
   var idx = parseInt(btn.dataset.idx, 10), act = btn.dataset.act;
