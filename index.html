@@ -2295,6 +2295,11 @@ function buildOptions(tool){
       '<p class="hint">Klik Unduh pada file yang kamu perlukan, atau tombol Proses ZIP di bawah untuk mengunduh semuanya satu per satu. Browser mungkin meminta izin unduhan banyak file — izinkan bila muncul. ZIP berpassword tidak bisa dibuka.</p></div>';
     wirePills(box.querySelector("#optZipMode"));
     wirePills(box.querySelector("#optZipLevel"));
+    if (zipState.mode === "ekstrak") {
+      box.querySelectorAll("#optZipMode .radio-pill").forEach(function(p){
+        p.classList.toggle("active", p.dataset.val === "ekstrak");
+      });
+    }
     setupZip();
   }
   translateBox(box);
@@ -2410,7 +2415,8 @@ function fileKind(f){
   if (n.endsWith(".webp")) return "WEBP";
   if (n.endsWith(".heic") || n.endsWith(".heif")) return "HEIC";
   if (n.endsWith(".html") || n.endsWith(".htm")) return "HTML";
-  return "FILE";
+  var ext = n.match(/\.([a-z0-9]{2,4})$/);
+  return ext ? ext[1].toUpperCase() : "FILE";
 }
 function addFiles(fileList){
   if (!state.tool) return;
@@ -6241,8 +6247,8 @@ function setupExif(){
 }
 
 /* ---------- ZIP: Buat & Ekstrak ---------- */
-var zipState = { file: null, zip: null, entries: [] };
-function resetZipState(){ zipState = { file: null, zip: null, entries: [] }; }
+var zipState = { file: null, zip: null, entries: [], mode: "buat" };
+function resetZipState(){ zipState = { file: null, zip: null, entries: [], mode: "buat" }; }
 function zipMode(){ return pillValue("optZipMode") || "buat"; }
 function setupZip(){
   if (!state.tool || state.tool.id !== "zip-file") return;
@@ -6250,14 +6256,22 @@ function setupZip(){
   if (modeRow && !modeRow.dataset.wired) {
     modeRow.dataset.wired = "1";
     modeRow.addEventListener("click", function(e){
-      if (e.target.closest(".radio-pill")) setTimeout(setupZip, 0);
+      var p = e.target.closest(".radio-pill");
+      if (p) { zipState.mode = p.dataset.val; clearFeedback(); setTimeout(setupZip, 0); }
     });
   }
   var buat = $("zipBuatPanel"), ekstrak = $("zipEkstrakPanel"), contents = $("zipContents");
   if (!buat || !ekstrak || !contents) return;
   var mode = zipMode();
+  zipState.mode = mode;
   buat.style.display = mode === "buat" ? "" : "none";
   ekstrak.style.display = mode === "ekstrak" ? "" : "none";
+  var dzHint = $("dzHint");
+  if (dzHint) dzHint.textContent = mode === "ekstrak"
+    ? tx("atau seret & letakkan file .zip di sini — format: ZIP (satu file)", "or drag & drop a .zip file here - format: ZIP (single file)")
+    : tx("atau seret & letakkan file di sini — format: ", "or drag & drop files here - formats: ") + tAccept(state.tool) + tx(" (bisa banyak file)", " (multiple files allowed)");
+  var btnP = $("btnProcess");
+  if (btnP) btnP.disabled = !state.files.length || (mode === "ekstrak" && !/\.zip$/i.test(state.files[0].file.name));
   if (mode !== "ekstrak") return;
   if (!state.files.length) {
     resetZipState();
@@ -6266,7 +6280,7 @@ function setupZip(){
   }
   var file = state.files[0].file;
   if (!/\.zip$/i.test(file.name)) {
-    contents.innerHTML = '<p class="hint">' + tx("Mode Ekstrak butuh satu file .zip — file yang dipilih bukan .zip. Ganti file, atau pindah ke mode Buat ZIP untuk mengemasnya.", "Extract mode needs one .zip file - the chosen file is not a .zip. Replace the file, or switch to Create ZIP mode to pack it.") + "</p>";
+    contents.innerHTML = '<p class="hint" style="color:#C62828;font-weight:600">' + tx("Mode Ekstrak butuh satu file .zip — file yang dipilih bukan .zip. Ganti file, atau pindah ke mode Buat ZIP untuk mengemasnya.", "Extract mode needs one .zip file - the chosen file is not a .zip. Replace the file, or switch to Create ZIP mode to pack it.") + "</p>";
     return;
   }
   if (zipState.file === file && zipState.zip) { renderZipContents(); return; }
@@ -6277,7 +6291,7 @@ function setupZip(){
     zip.forEach(function(relPath, entry){
       if (!entry.dir) entries.push({ name: relPath, entry: entry });
     });
-    zipState = { file: file, zip: zip, entries: entries };
+    zipState = { file: file, zip: zip, entries: entries, mode: zipState.mode };
     renderZipContents();
   }).catch(function(){
     contents.innerHTML = '<p class="hint">' + tx("File ini tidak bisa dibaca sebagai ZIP — mungkin rusak, atau format arsip lain (RAR/7Z tidak didukung).", "This file cannot be read as a ZIP - it may be damaged, or another archive format (RAR/7Z are not supported).") + "</p>";
@@ -8361,7 +8375,7 @@ var processors = {
           catch (e) { throw new Error(tx("File ini tidak bisa dibaca sebagai ZIP — mungkin rusak, atau format arsip lain (RAR/7Z tidak didukung).", "This file cannot be read as a ZIP - it may be damaged, or another archive format (RAR/7Z are not supported).")); }
           var entries = [];
           zipObj.forEach(function(relPath, entry){ if (!entry.dir) entries.push({ name: relPath, entry: entry }); });
-          zipState = { file: file, zip: zipObj, entries: entries };
+          zipState = { file: file, zip: zipObj, entries: entries, mode: zipState.mode };
           renderZipContents();
         }
         if (!zipState.entries.length)
