@@ -738,7 +738,7 @@ var TOOLS = [
     cardDesc:"PDF jadi buklet siap cetak bolak-balik & lipat di tengah.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Buat Buklet", options:"buklet", dzTitle:"Pilih PDF" },
   { id:"skala-abu", cat:"atur", catLabel:"Atur PDF", color:"#455A64", icon:"grayscale",
-    title:"PDF Skala Abu-abu", desc:"Ubah PDF berwarna menjadi hitam-putih (skala abu-abu) — hemat tinta warna saat mencetak dan ukuran file biasanya lebih kecil. Catatan jujur: halaman dirender ulang menjadi gambar, jadi teks di hasil tidak bisa diseleksi atau disalin lagi. Untuk PDF yang teksnya perlu tetap hidup, jangan pakai tool ini.",
+    title:"PDF Skala Abu-abu", desc:"Ubah PDF berwarna menjadi hitam-putih (skala abu-abu) — hemat tinta warna saat mencetak. Ukuran file hasil bisa lebih kecil atau lebih besar tergantung isi dokumennya. Catatan jujur: halaman dirender ulang menjadi gambar, jadi teks di hasil tidak bisa diseleksi atau disalin lagi. Untuk PDF yang teksnya perlu tetap hidup, jangan pakai tool ini.",
     cardDesc:"PDF berwarna jadi hitam-putih — hemat tinta saat mencetak.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Ubah ke Abu-abu", options:"grayscale", dzTitle:"Pilih PDF" },
   { id:"pdf-gambar", cat:"konversi", catLabel:"Konversi", color:"#D9A514", icon:"image",
@@ -836,7 +836,7 @@ var TOOLS_EN = {
   "kompres-gambar": { title:"Compress Image", desc:"Shrink an image file below a size limit you set - for example for job applications, documents, or forms that cap file size. Everything runs in this browser; your image is never uploaded to any server.", cardDesc:"Shrink JPG, PNG, or WebP to a target KB - perfect for upload requirements.", action:"Compress Image" },
   "halaman-per-lembar": { title:"Pages per Sheet (N-up)", desc:"Put several PDF pages on one sheet - 2, 4, 6, 8, or 9 pages per sheet. Save paper when printing handouts, slides, or reading copies. Pages stay vector, so text remains sharp when printed or zoomed.", cardDesc:"2-9 PDF pages on one sheet - save paper on handouts & slides.", action:"Lay Out Sheets", dz:"Choose a PDF" },
   "buklet-pdf": { title:"PDF Booklet", desc:"Rearrange PDF pages into a fold-ready booklet: print double-sided (duplex, flip on short edge), stack, fold in the middle - a small book with pages in the right order. The page count is padded automatically to a multiple of 4 with blank pages. Pages stay vector and sharp.", cardDesc:"Turn a PDF into a booklet ready to print duplex & fold.", action:"Make Booklet", dz:"Choose a PDF" },
-  "skala-abu": { title:"Grayscale PDF", desc:"Turn a color PDF into black-and-white (grayscale) - save color ink when printing, and the file is usually smaller. Honest note: pages are re-rendered as images, so text in the result can no longer be selected or copied. If the text needs to stay alive, do not use this tool.", cardDesc:"Color PDF to black-and-white - save ink when printing.", action:"Convert to Grayscale", dz:"Choose a PDF" },
+  "skala-abu": { title:"Grayscale PDF", desc:"Turn a color PDF into black-and-white (grayscale) - save color ink when printing. The resulting file size can be smaller or larger depending on the document. Honest note: pages are re-rendered as images, so text in the result can no longer be selected or copied. If the text needs to stay alive, do not use this tool.", cardDesc:"Color PDF to black-and-white - save ink when printing.", action:"Convert to Grayscale", dz:"Choose a PDF" },
   "pdf-gambar-panjang": { title:"PDF to Long Image", desc:"Stitch all PDF pages into one long vertical image - easy to share via WhatsApp or chat, the receiver just scrolls. Choose a page range and image width. For very long PDFs the width is reduced automatically to stay within browser limits, and the result tells you so.", cardDesc:"All PDF pages stitched into one long image for sharing.", action:"Create Long Image", dz:"Choose a PDF" },
   "anotasi-gambar": { title:"Annotate Image", desc:"Mark up an image or screenshot before sending it to someone: draw arrows, boxes, highlights, text, and step numbers right on it. Pick a tool, then drag or tap on the image. The result downloads at the image's original resolution, processed entirely in this browser.", cardDesc:"Arrows, boxes, highlights, text & numbers on images/screenshots.", action:"Download Annotated Image", dz:"Choose an Image" },
   "edit-gambar": { title:"Edit Image", desc:"Crop an image with ready-made ratios (1:1, 4:3, 3:2, 16:9, 9:16, or free), rotate 90 degrees, and flip horizontally/vertically. Drag the crop box right on the preview. The result downloads at the full resolution of the selected area.", cardDesc:"Crop by ratio, rotate & flip images right in the browser.", action:"Download Edited Image", dz:"Choose an Image" },
@@ -2189,8 +2189,8 @@ function buildOptions(tool){
   } else if (tool.options === "longimg"){
     box.innerHTML =
       '<h3>Lebar gambar</h3><div class="radio-row" id="optLongW">' +
-      '<button type="button" class="radio-pill" data-val="1080">1080 px</button>' +
-      '<button type="button" class="radio-pill active" data-val="1440">1440 px</button>' +
+      '<button type="button" class="radio-pill active" data-val="1080">1080 px</button>' +
+      '<button type="button" class="radio-pill" data-val="1440">1440 px</button>' +
       '<button type="button" class="radio-pill" data-val="2048">2048 px</button></div>' +
       '<h3 style="margin-top:18px">Format gambar hasil</h3><div class="radio-row" id="optLongFmt">' +
       '<button type="button" class="radio-pill active" data-val="jpg">JPG</button>' +
@@ -2241,7 +2241,7 @@ function buildOptions(tool){
       '<button type="button" class="radio-pill" id="btnEditRotR">Putar kanan 90°</button>' +
       '<button type="button" class="radio-pill" id="btnEditFlipH">Balik horizontal</button>' +
       '<button type="button" class="radio-pill" id="btnEditFlipV">Balik vertikal</button>' +
-      '<button type="button" class="radio-pill" id="btnEditReset">Atur ulang</button></div>' +
+      '<button type="button" class="radio-pill" id="btnEditImgReset">Atur ulang</button></div>' +
       '<div id="editWrap" style="margin-top:14px;text-align:center"><p class="hint" id="editEmpty">Pilih gambar untuk mulai mengedit. Seret kotak terang untuk menggeser area pangkas, tarik sudutnya untuk mengubah ukuran.</p>' +
       '<canvas id="editCanvas" style="display:none;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:move"></canvas></div>' +
       '<p class="hint" id="editInfo"></p>' +
@@ -5688,7 +5688,7 @@ function redrawAnno(){
   if (!canvas || !annoState.img) return;
   var wrap = $("annoWrap");
   var maxW = Math.min(920, (wrap ? wrap.clientWidth : 920) || 920);
-  var sc = Math.min(1, maxW / annoState.img.width);
+  var sc = Math.min(1, maxW / annoState.img.width, 560 / annoState.img.height);
   annoState.scale = sc;
   canvas.width = Math.round(annoState.img.width * sc);
   canvas.height = Math.round(annoState.img.height * sc);
@@ -5789,7 +5789,7 @@ function redrawEdit(){
   if (!canvas || !editState.canvas) return;
   var wrap = $("editWrap");
   var maxW = Math.min(920, (wrap ? wrap.clientWidth : 920) || 920);
-  var sc = Math.min(1, maxW / editState.canvas.width);
+  var sc = Math.min(1, maxW / editState.canvas.width, 560 / editState.canvas.height);
   editState.scale = sc;
   canvas.width = Math.round(editState.canvas.width * sc);
   canvas.height = Math.round(editState.canvas.height * sc);
@@ -5803,12 +5803,12 @@ function redrawEdit(){
     ctx.fillRect(0, y + h, canvas.width, canvas.height - y - h);
     ctx.fillRect(0, y, x, h);
     ctx.fillRect(x + w, y, canvas.width - x - w, h);
-    ctx.strokeStyle = "#E5322D"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#E5322D"; ctx.lineWidth = 2.5;
     ctx.strokeRect(x, y, w, h);
     ctx.fillStyle = "#ffffff";
     [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(function(pt){
-      ctx.fillRect(pt[0] - 6, pt[1] - 6, 12, 12);
-      ctx.strokeRect(pt[0] - 6, pt[1] - 6, 12, 12);
+      ctx.fillRect(pt[0] - 9, pt[1] - 9, 18, 18);
+      ctx.strokeRect(pt[0] - 9, pt[1] - 9, 18, 18);
     });
     var info = $("editInfo");
     if (info) info.textContent = tx("Area hasil: ", "Result area: ") + Math.round(c.w) + "×" + Math.round(c.h) +
@@ -5851,7 +5851,7 @@ function setupEditImg(){
   wireBtn("btnEditRotR", function(){ editTransform(function(ctx, src, out){ ctx.translate(out.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(src, 0, 0); }, true); });
   wireBtn("btnEditFlipH", function(){ editTransform(function(ctx, src, out){ ctx.translate(out.width, 0); ctx.scale(-1, 1); ctx.drawImage(src, 0, 0); }, false); });
   wireBtn("btnEditFlipV", function(){ editTransform(function(ctx, src, out){ ctx.translate(0, out.height); ctx.scale(1, -1); ctx.drawImage(src, 0, 0); }, false); });
-  wireBtn("btnEditReset", function(){
+  wireBtn("btnEditImgReset", function(){
     if (!editState.file) return;
     var file = editState.file;
     loadImageFromFile(file).then(function(r){
@@ -8079,7 +8079,7 @@ var processors = {
   },
   "pdf-gambar-panjang": function(){
     return (async function(){
-      var targetW = parseInt(pillValue("optLongW") || "1440", 10);
+      var targetW = parseInt(pillValue("optLongW") || "1080", 10);
       var fmt = pillValue("optLongFmt") || "jpg";
       var buf = await state.files[0].file.arrayBuffer();
       var pdf = await loadPdfJs(buf.slice(0));
