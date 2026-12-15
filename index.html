@@ -1182,7 +1182,7 @@ var I18N_BOX = {
 "Kosongkan untuk semua halaman — contoh: 2 atau 1-3, 5": "Leave empty for all pages - e.g. 2 or 1-3, 5",
 "Hanya halaman yang kamu tulis yang diubah jadi gambar. Satu halaman = gambar langsung terunduh; lebih dari satu = dibungkus ZIP.": "Only the pages you list are converted into images. One page = the image downloads directly; more than one = packed into a ZIP.",
 "Contoh: 1-3, 5, 8-10": "Example: 1-3, 5, 8-10",
-"Tulis nomor halaman yang mau disimpan, pisahkan dengan koma. Contoh:": "Write the page numbers you want to keep, separated by commas. Example:",
+"Sudah terisi rentang awal, tinggal ganti angkanya. Pisahkan dengan koma bila lebih dari satu rentang. Contoh:": "Prefilled with a starting range, just change the numbers. Separate multiple ranges with commas. Example:",
 "berarti halaman 1, 2, 3, dan 5.": "means pages 1, 2, 3, and 5.",
 "Format gambar hasil": "Output image format",
 "JPG ukurannya lebih kecil, PNG lebih tajam. Halaman dirender pada kualitas tinggi (2×).": "JPG files are smaller, PNG is sharper. Pages are rendered at high quality (2x).",
@@ -1557,8 +1557,8 @@ function buildOptions(tool){
   if (tool.options === "range"){
     box.innerHTML = '<h3>Halaman yang diambil</h3><div class="opt-row"><div class="field">' +
       '<label for="optRange">Rentang halaman</label>' +
-      '<input type="text" id="optRange" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" />' +
-      '</div></div><p class="hint">Tulis nomor halaman yang mau disimpan, pisahkan dengan koma. Contoh: <b>1-3, 5</b> berarti halaman 1, 2, 3, dan 5.</p>';
+      '<input type="text" id="optRange" value="1-2" placeholder="Contoh: 1-3, 5, 8-10" inputmode="text" />' +
+      '</div></div><p class="hint">Sudah terisi rentang awal, tinggal ganti angkanya. Pisahkan dengan koma bila lebih dari satu rentang. Contoh: <b>1-3, 5</b> berarti halaman 1, 2, 3, dan 5.</p>';
   } else if (tool.options === "imgformat"){
     box.innerHTML = '<h3>Format gambar hasil</h3><div class="radio-row" id="optImgFmt">' +
       '<button type="button" class="radio-pill active" data-val="jpg">JPG</button>' +
@@ -2473,6 +2473,7 @@ function addFiles(fileList){
         return PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
       }).then(function(doc){
         item.pages = doc.getPageCount(); renderFiles();
+        if (state.tool && state.tool.id === "pisah") { var orEl = $("optRange"); if (orEl && (orEl.value === "1-2" || !orEl.value)) orEl.value = item.pages > 1 ? "1-" + item.pages : "1"; }
       }).catch(function(){ item.pages = "?"; renderFiles(); });
     }
   });
@@ -6385,7 +6386,7 @@ var processors = {
       setProgress(97, tx("Menyimpan hasil…", "Saving the result..."));
       var bytes = await out.save();
       var blob = new Blob([bytes], { type: "application/pdf" });
-      var name = "gabungan-salmanpdf.pdf";
+      var name = baseName(state.files[0].file.name) + "-gabungan.pdf";
       var url = downloadBlob(blob, name);
       setProgress(100, tx("Selesai", "Done"));
       showResult(tx("Berhasil menggabungkan <b>", "Successfully merged <b>") + state.files.length + tx(" file</b> (", " files</b> (") + totalPages + tx(" halaman) menjadi satu PDF berukuran <b>", " pages) into one PDF of <b>") + fmtSize(blob.size) + tx("</b>. File sudah terunduh otomatis.", "</b>. The file has been downloaded automatically."), [{ url: url, name: name }]);
@@ -6407,7 +6408,16 @@ var processors = {
       copied.forEach(function(p){ out.addPage(p); });
       var bytes = await out.save();
       var blob = new Blob([bytes], { type: "application/pdf" });
-      var name = baseName(state.files[0].file.name) + "-halaman-" + pages.join("-") + ".pdf";
+      var labelParts = [], runStart = pages[0], prev = pages[0];
+      for (var pi = 1; pi <= pages.length; pi++) {
+        if (pi === pages.length || pages[pi] !== prev + 1) {
+          labelParts.push(runStart === prev ? String(runStart) : runStart + "-" + prev);
+          if (pi < pages.length) { runStart = pages[pi]; }
+        }
+        if (pi < pages.length) prev = pages[pi];
+      }
+      var rangeLabel = labelParts.join(",");
+      var name = baseName(state.files[0].file.name) + (rangeLabel.length <= 18 ? "-halaman-" + rangeLabel : "-pisah") + ".pdf";
       var url = downloadBlob(blob, name);
       setProgress(100, tx("Selesai", "Done"));
       showResult(tx("Berhasil mengambil <b>", "Successfully extracted <b>") + pages.length + tx(" halaman</b> (", " pages</b> (") + pages.join(", ") + tx(") dari total ", ") out of ") + total + tx(" halaman. Hasilnya <b>", " pages in total. The result is <b>") + fmtSize(blob.size) + tx("</b> dan sudah terunduh otomatis.", "</b> and has been downloaded automatically."), [{ url: url, name: name }]);
