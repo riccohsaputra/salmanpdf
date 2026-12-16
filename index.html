@@ -699,11 +699,11 @@ var TOOLS = [
     cardDesc:"Tambahkan nomor halaman otomatis, format, posisi, dan angka awal bisa diatur.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Tambahkan Nomor Halaman", options:"pagenumber" },
   { id:"protect-pdf", cat:"atur", catLabel:"Atur PDF", color:"#922B21", icon:"lock",
-    title:"Protect PDF", desc:"Lindungi PDF dengan password memakai enkripsi AES-256 asli (mesin qpdf). File hasil hanya bisa dibuka dengan password yang kamu pasang di sini. Simpan passwordnya baik-baik: kalau lupa, file tidak bisa dibuka siapa pun \u2014 termasuk oleh kami, karena semua proses berjalan di browser ini dan passwordmu tidak pernah dikirim ke mana pun.",
-    cardDesc:"Kunci PDF dengan password \u2014 enkripsi AES-256.",
+    title:"Protect PDF", desc:"Lindungi PDF dengan password memakai enkripsi AES-256 asli (mesin qpdf). File hasil hanya bisa dibuka dengan password yang kamu pasang di sini. Simpan passwordnya baik-baik: kalau lupa, file tidak bisa dibuka siapa pun, termasuk oleh kami, karena semua proses berjalan di browser ini dan passwordmu tidak pernah dikirim ke mana pun.",
+    cardDesc:"Kunci PDF dengan password (enkripsi AES-256).",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Kunci PDF", options:"protectpdf" },
   { id:"unlock-pdf", cat:"atur", catLabel:"Atur PDF", color:"#1E8449", icon:"unlock",
-    title:"Unlock PDF", desc:"Hapus proteksi dari PDF: masukkan password yang benar untuk melepas kunci buka, atau kosongkan password bila file hanya kena kunci pemilik (bisa dibuka tapi tidak bisa dicetak/disalin). Ini BUKAN alat bobol password \u2014 password yang tidak diketahui tidak bisa ditebak oleh tool ini. Struktur dan teks dokumen dipertahankan utuh oleh mesin qpdf.",
+    title:"Unlock PDF", desc:"Hapus proteksi dari PDF: masukkan password yang benar untuk melepas kunci buka, atau kosongkan password bila file hanya kena kunci pemilik (bisa dibuka tapi tidak bisa dicetak/disalin). Ini BUKAN alat bobol password: password yang tidak diketahui tidak bisa ditebak oleh tool ini. Struktur dan teks dokumen dipertahankan utuh oleh mesin qpdf.",
     cardDesc:"Lepas password dan proteksi dari PDF milikmu sendiri.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Buka Proteksi", options:"unlockpdf" },
   { id:"isi-formulir", cat:"atur", catLabel:"Atur PDF", color:"#2874A6", icon:"formulir",
@@ -1937,7 +1937,7 @@ function buildOptions(tool){
       '<h3 style="margin-top:20px">Izin untuk pembaca</h3>' +
       '<label class="check-row" for="optProtectPrint"><input type="checkbox" id="optProtectPrint" checked /><span>Izinkan mencetak<small>Kalau dimatikan, tombol cetak di pembaca PDF akan dikunci oleh kunci pemilik.</small></span></label>' +
       '<label class="check-row" for="optProtectCopy"><input type="checkbox" id="optProtectCopy" checked /><span>Izinkan menyalin teks &amp; gambar<small>Kalau dimatikan, teks dan gambar tidak bisa disalin, diubah, atau diberi anotasi.</small></span></label>' +
-      '<p class="hint">Izin yang dimatikan ditegakkan oleh kunci pemilik (password yang sama). Mesin enkripsinya (qpdf) diunduh sekali dari internet saat pertama kali dipakai \u2014 file dan passwordmu tetap hanya di browser ini, tidak dikirim ke mana pun. Enkripsi yang dipakai: AES-256.</p>';
+      '<p class="hint">Izin yang dimatikan ditegakkan oleh kunci pemilik (password yang sama). Mesin enkripsinya (qpdf) diunduh sekali dari internet saat pertama kali dipakai. File dan passwordmu tetap hanya di browser ini, tidak dikirim ke mana pun. Enkripsi yang dipakai: AES-256.</p>';
     (function(){
       var show = box.querySelector("#optProtectShow");
       var pw1 = box.querySelector("#optProtectPw1");
@@ -1954,7 +1954,7 @@ function buildOptions(tool){
       '<div class="opt-row"><div class="field"><label for="optUnlockPw">Password PDF (kosongkan bila hanya kunci pemilik)</label>' +
       '<input type="password" id="optUnlockPw" autocomplete="off" placeholder="Kosongkan bila file bisa dibuka tanpa password" /></div></div>' +
       '<label class="check-row" for="optUnlockShow"><input type="checkbox" id="optUnlockShow" /><span>Tampilkan password</span></label>' +
-      '<p class="hint">Dua kasus: (1) file minta password saat dibuka \u2014 isi password yang benar di atas. (2) file bisa dibuka bebas tapi tidak bisa dicetak/disalin (kunci pemilik) \u2014 kosongkan saja passwordnya. Mesinnya (qpdf) diunduh sekali dari internet saat pertama kali dipakai; file dan passwordmu tetap hanya di browser ini.</p>';
+      '<p class="hint">Dua kasus: (1) file minta password saat dibuka: isi password yang benar di atas. (2) file bisa dibuka bebas tapi tidak bisa dicetak/disalin (kunci pemilik): kosongkan saja passwordnya. Mesinnya (qpdf) diunduh sekali dari internet saat pertama kali dipakai; file dan passwordmu tetap hanya di browser ini.</p>';
     (function(){
       var show = box.querySelector("#optUnlockShow");
       var pw = box.querySelector("#optUnlockPw");
@@ -5703,11 +5703,11 @@ function loadQpdfFactory(){
     }).catch(function(e){
       qpdfFactoryPromise = null;
       console.error(e);
-      throw new Error(tx("Mesin qpdf gagal dimuat \u2014 periksa koneksi internet lalu coba lagi.", "The qpdf engine failed to load - check your internet connection and try again."));
+      throw new Error(tx("Mesin qpdf gagal dimuat, periksa koneksi internet lalu coba lagi.", "The qpdf engine failed to load - check your internet connection and try again."));
     });
     if (typeof window.Module !== "function") {
       qpdfFactoryPromise = null;
-      throw new Error(tx("Mesin qpdf gagal dimuat \u2014 periksa koneksi internet lalu coba lagi.", "The qpdf engine failed to load - check your internet connection and try again."));
+      throw new Error(tx("Mesin qpdf gagal dimuat, periksa koneksi internet lalu coba lagi.", "The qpdf engine failed to load - check your internet connection and try again."));
     }
     return window.Module;
   })();
@@ -5724,7 +5724,7 @@ async function createQpdfInstance(){
     return instance;
   } catch (e) {
     console.error(e);
-    throw new Error(tx("Mesin qpdf gagal dimuat \u2014 periksa koneksi internet lalu coba lagi.", "The qpdf engine failed to load - check your internet connection and try again."));
+    throw new Error(tx("Mesin qpdf gagal dimuat, periksa koneksi internet lalu coba lagi.", "The qpdf engine failed to load - check your internet connection and try again."));
   }
 }
 /* Jalankan qpdf pada instance BARU. Kembalikan Uint8Array hasil, atau null bila gagal. */
@@ -7587,7 +7587,7 @@ var processors = {
       var args = ["--encrypt", pw, pw, "256"].concat(flags).concat(["--", "/in.pdf", "/out.pdf"]);
       setProgress(45, tx("Mengenkripsi PDF dengan AES-256\u2026", "Encrypting the PDF with AES-256..."));
       var outBytes = await runQpdf(inputBytes, args);
-      if (!outBytes) throw new Error("Gagal mengunci PDF \u2014 file mungkin rusak atau sudah terproteksi. Coba buka proteksinya dulu dengan Unlock PDF.");
+      if (!outBytes) throw new Error("Gagal mengunci PDF: file mungkin rusak atau sudah terproteksi. Coba buka proteksinya dulu dengan Unlock PDF.");
       setProgress(95, tx("Menyimpan hasil\u2026", "Saving the result..."));
       var blob = new Blob([outBytes], { type: "application/pdf" });
       var name = baseName(file.name) + "-terproteksi.pdf";
@@ -7596,7 +7596,7 @@ var processors = {
       var izin = [];
       izin.push(allowPrint ? tx("boleh dicetak", "printing allowed") : tx("tidak boleh dicetak", "printing not allowed"));
       izin.push(allowCopy ? tx("teks & gambar boleh disalin", "text & images can be copied") : tx("teks & gambar tidak boleh disalin/diubah", "text & images cannot be copied/edited"));
-      showResult(tx("PDF berhasil dikunci dengan <b>enkripsi AES-256</b> (", "The PDF was locked with <b>AES-256 encryption</b> (") + izin.join(", ") + tx("). Hasilnya <b>", "). The result is <b>") + fmtSize(blob.size) + tx("</b> dan sudah terunduh otomatis. File ini hanya bisa dibuka dengan password yang kamu pasang \u2014 simpan baik-baik, password tidak tersimpan di mana pun.", "</b> and has been downloaded automatically. This file can only be opened with the password you set - keep it safe, the password is not stored anywhere."), [{ url: url, name: name }]);
+      showResult(tx("PDF berhasil dikunci dengan <b>enkripsi AES-256</b> (", "The PDF was locked with <b>AES-256 encryption</b> (") + izin.join(", ") + tx("). Hasilnya <b>", "). The result is <b>") + fmtSize(blob.size) + tx("</b> dan sudah terunduh otomatis. File ini hanya bisa dibuka dengan password yang kamu pasang, simpan baik-baik, password tidak tersimpan di mana pun.", "</b> and has been downloaded automatically. This file can only be opened with the password you set - keep it safe, the password is not stored anywhere."), [{ url: url, name: name }]);
     })();
   },
 
@@ -7611,7 +7611,7 @@ var processors = {
       var args = pw ? ["--password=" + pw, "--decrypt", "/in.pdf", "/out.pdf"] : ["--decrypt", "/in.pdf", "/out.pdf"];
       setProgress(45, tx("Melepas proteksi PDF\u2026", "Removing the PDF protection..."));
       var outBytes = await runQpdf(inputBytes, args);
-      if (!outBytes) throw new Error(tx("Gagal membuka proteksi \u2014 password salah, atau file memakai proteksi sertifikat/DRM yang tidak didukung.", "Failed to remove the protection - wrong password, or the file uses unsupported certificate/DRM protection."));
+      if (!outBytes) throw new Error(tx("Gagal membuka proteksi: password salah, atau file memakai proteksi sertifikat/DRM yang tidak didukung.", "Failed to remove the protection - wrong password, or the file uses unsupported certificate/DRM protection."));
       setProgress(95, tx("Menyimpan hasil\u2026", "Saving the result..."));
       var blob = new Blob([outBytes], { type: "application/pdf" });
       var name = baseName(file.name) + "-dibuka.pdf";
