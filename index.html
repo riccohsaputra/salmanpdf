@@ -540,6 +540,7 @@
   <div class="wrap">
     <div class="credit">created by Ricco Abu Salman</div>
     <div class="license" id="footerLicense">Open Source di bawah <a href="LICENSE">Lisensi MIT</a></div>
+    <div class="license" id="footerDjki">SalmanPDF tercatat di DJKI Kementerian Hukum RI</div>
   </div>
 </footer>
 
@@ -1115,6 +1116,7 @@ function applyStaticLang(){
   var bb = $("bgBefore"); if (bb) bb.alt = tx("Gambar asli sebelum background dihapus", "Original image before background removal");
   var ba = $("bgAfter"); if (ba) ba.alt = tx("Hasil gambar dengan background transparan di atas pola papan catur", "Result image with a transparent background over a checkerboard pattern");
   var fl = $("footerLicense"); if (fl) fl.innerHTML = tx('Open Source di bawah <a href="LICENSE">Lisensi MIT</a>', 'Open Source under the <a href="LICENSE">MIT License</a>');
+  var fd = $("footerDjki"); if (fd) fd.textContent = tx('SalmanPDF tercatat di DJKI Kementerian Hukum RI', 'SalmanPDF is registered with DJKI, Ministry of Law of Indonesia');
   S("coffeeText", "SalmanPDF gratis dan tanpa iklan. Kalau alat ini ngebantu, boleh traktir kopi lewat DANA:", "SalmanPDF is free and ad-free. If these tools helped you, you can buy me a coffee via DANA:");
   S("coffeeCaption", "Scan pakai aplikasi DANA", "Scan with the DANA app");
   S("coffeeTitle", "Traktir Kopi", "Treat Me a Coffee");
