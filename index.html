@@ -867,8 +867,8 @@ var TOOLS = [
     cardDesc:"Logo jadi ikon Windows, macOS, dan Linux sekaligus.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Buat Ikon & Unduh", options:"buatico", dzTitle:"Pilih Gambar" },
   { id:"vektorisasi", cat:"gambar", catLabel:"Gambar", color:"#AD1457", icon:"vector",
-    title:"Vektorisasi Gambar ke SVG", desc:"Lacak gambar jadi vektor SVG yang bisa diperbesar tanpa pecah, cocok buat logo, ikon, dan sketsa sederhana yang mau dicetak besar atau diedit ulang. Jumlah warna bisa diatur, makin sedikit makin bersih hasilnya. Foto dan gambar rumit hasilnya akan kasar dan file-nya besar, karena tool ini memang dibuat untuk gambar sederhana dengan warna rata.",
-    cardDesc:"Logo dan sketsa dilacak jadi SVG vektor.",
+    title:"Vektorisasi Gambar ke SVG", desc:"Ubah gambar jadi vektor SVG yang bisa diperbesar tanpa pecah, cocok buat logo, ikon, dan sketsa sederhana yang mau dicetak besar atau diedit ulang. Jumlah warna bisa diatur, makin sedikit makin bersih hasilnya. Foto dan gambar rumit hasilnya akan kasar dan file-nya besar, karena tool ini memang dibuat untuk gambar sederhana dengan warna rata.",
+    cardDesc:"Logo dan sketsa diubah jadi SVG vektor.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Vektorisasi & Unduh", options:"vektorisasi", dzTitle:"Pilih Gambar" }
 ];
 
@@ -9874,7 +9874,7 @@ var processors = {
       var name = baseName(state.files[0].file.name) + "-vektor.svg";
       var url = downloadBlob(blob, name);
       setProgress(100, tx("Selesai", "Done"));
-      showResult(tx("Gambar dilacak jadi SVG vektor ", "Image traced into a ") + colors + tx(" warna, hasil ", " color vector SVG, result ") + fmtSize(blob.size) + tx(" sudah terunduh otomatis. Pratinjaunya ada di atas.", " downloaded automatically. The preview is above."), [{ url: url, name: name }]);
+      showResult(tx("Gambar diubah jadi SVG vektor ", "Image traced into a ") + colors + tx(" warna, hasil ", " color vector SVG, result ") + fmtSize(blob.size) + tx(" sudah terunduh otomatis. Pratinjaunya ada di atas.", " downloaded automatically. The preview is above."), [{ url: url, name: name }]);
     })();
   }
 };
