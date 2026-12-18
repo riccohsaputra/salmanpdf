@@ -9722,6 +9722,20 @@ var processors = {
           svg = await svgGfx.getSVG(opList, viewport);
         }
         var svgText = new XMLSerializer().serializeToString(svg);
+        var blobUrls = svgText.match(/blob:[^)"']+/g) || [];
+        var seenBlob = {};
+        for (var bi = 0; bi < blobUrls.length; bi++) {
+          var bUrl = blobUrls[bi];
+          if (seenBlob[bUrl]) continue;
+          seenBlob[bUrl] = 1;
+          try {
+            var fResp = await fetch(bUrl);
+            var fBuf = new Uint8Array(await fResp.arrayBuffer());
+            var bin = "";
+            for (var ci = 0; ci < fBuf.length; ci += 32768) bin += String.fromCharCode.apply(null, fBuf.subarray(ci, ci + 32768));
+            svgText = svgText.split(bUrl).join("data:font/woff2;base64," + btoa(bin));
+          } catch (e3) { /* font tidak bisa disematkan, biarkan apa adanya */ }
+        }
         results.push({ name: baseName(state.files[0].file.name) + "-halaman-" + pages[i] + ".svg", text: svgText });
       }
       var blob, name;
