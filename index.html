@@ -9700,7 +9700,8 @@ var processors = {
       var rangeStr = ($("optSvgRange") ? $("optSvgRange").value : "").trim();
       var buf = await state.files[0].file.arrayBuffer();
       var pdf;
-      try { pdf = await loadPdfJs(buf.slice(0)); }
+      await loadPdfJs(buf.slice(0)).catch(function(){});
+      try { pdf = await pdfjsLib.getDocument({ data: buf.slice(0), fontExtraProperties: true }).promise; }
       catch (e) { throw new Error(tx("PDF ini tidak bisa dibuka, file mungkin rusak atau terproteksi kata sandi.", "This PDF cannot be opened, it may be damaged or password-protected.")); }
       if (!pdfjsLib.SVGGraphics) throw new Error(tx("Mesin SVG tidak tersedia di browser ini, coba muat ulang halaman.", "The SVG engine is not available in this browser, try reloading the page."));
       var pages = rangeStr ? parseRange(rangeStr, pdf.numPages) : Array.from({ length: pdf.numPages }, function(_, i){ return i + 1; });
@@ -9713,7 +9714,13 @@ var processors = {
         var opList = await page.getOperatorList();
         var svgGfx = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
         svgGfx.embedFonts = true;
-        var svg = await svgGfx.getSVG(opList, viewport);
+        var svg;
+        try { svg = await svgGfx.getSVG(opList, viewport); }
+        catch (e2) {
+          svgGfx = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
+          svgGfx.embedFonts = false;
+          svg = await svgGfx.getSVG(opList, viewport);
+        }
         var svgText = new XMLSerializer().serializeToString(svg);
         results.push({ name: baseName(state.files[0].file.name) + "-halaman-" + pages[i] + ".svg", text: svgText });
       }
