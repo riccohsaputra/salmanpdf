@@ -1628,7 +1628,7 @@ var I18N_BOX = {
 "Halaman yang diubah": "Pages to convert",
 "Rentang halaman (opsional)": "Page range (optional)",
 "Kosongkan untuk semua halaman, contoh: 2 atau 1-3, 5": "Leave empty for all pages, e.g. 2 or 1-3, 5",
-"Satu halaman jadi satu file SVG. Kalau halamannya banyak, semua SVG dikemas dalam satu ZIP. Halaman hasil scan akan jadi gambar di dalam SVG, bukan vektor.": "One page becomes one SVG file. With many pages, all SVGs are packed in one ZIP. Scanned pages become an image inside the SVG, not vectors.",
+"Satu halaman jadi satu file SVG. Kalau halamannya banyak, semua SVG dikemas dalam satu ZIP. Halaman hasil scan akan jadi gambar di dalam SVG, bukan vektor. Buka hasil SVG di browser ya, penampil gambar bawaan Linux dan Windows sering tidak membaca font yang tertanam di SVG sehingga hurufnya terlihat kotak, padahal file-nya sehat.": "One page becomes one SVG file. With many pages, all SVGs are packed in one ZIP. Scanned pages become an image inside the SVG, not vectors. Open the resulting SVG in a browser, the built-in Linux and Windows image viewers often cannot read fonts embedded in SVG so letters look like boxes even though the file is healthy.",
 "Ubah menjadi": "Convert to",
 "Atau tempel teks datanya di sini (format asal terdeteksi otomatis)": "Or paste the data text here (source format is detected automatically)",
 "Hasil konversi": "Conversion result",
@@ -2537,7 +2537,7 @@ function buildOptions(tool){
       '<h3>Halaman yang diubah</h3><div class="opt-row"><div class="field">' +
       '<label for="optSvgRange">Rentang halaman (opsional)</label>' +
       '<input type="text" id="optSvgRange" placeholder="Kosongkan untuk semua halaman, contoh: 2 atau 1-3, 5" inputmode="text" /></div></div>' +
-      '<p class="hint">Satu halaman jadi satu file SVG. Kalau halamannya banyak, semua SVG dikemas dalam satu ZIP. Halaman hasil scan akan jadi gambar di dalam SVG, bukan vektor.</p>';
+      '<p class="hint">Satu halaman jadi satu file SVG. Kalau halamannya banyak, semua SVG dikemas dalam satu ZIP. Halaman hasil scan akan jadi gambar di dalam SVG, bukan vektor. Buka hasil SVG di browser ya, penampil gambar bawaan Linux dan Windows sering tidak membaca font yang tertanam di SVG sehingga hurufnya terlihat kotak, padahal file-nya sehat.</p>';
   } else if (tool.options === "dataconv"){
     box.innerHTML =
       '<h3>Ubah menjadi</h3><div class="radio-row" id="optDataTarget">' +
