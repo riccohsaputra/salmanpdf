@@ -1560,7 +1560,7 @@ var I18N_BOX = {
 "Ada jarak": "With gap",
 "Rapat (maksimal)": "Tight (maximum size)",
 "Orientasi lembar diatur otomatis mengikuti jumlah halaman. Teks tetap vektor dan tajam, cocok untuk handout dan slide.": "Sheet orientation is set automatically based on the page count. Text stays vector and sharp - great for handouts and slides.",
-"Cara mencetak: pilih cetak bolak-balik (duplex) dengan balik di sisi pendek, skala 100%. Tumpuk semua lembar sesuai urutan, lalu lipat di tengah, urutan halamannya sudah disusun untuk itu. Jumlah halaman dilengkapi halaman kosong sampai kelipatan 4 bila perlu.": "How to print: choose double-sided (duplex) with flip on short edge, at 100% scale. Stack all sheets in order, then fold in the middle - the page order is already arranged for that. The page count is padded with blank pages to a multiple of 4 when needed.",
+"Cara mencetaknya: pilih cetak bolak-balik (duplex) dengan pengaturan balik di sisi pendek, skala 100%. Tumpuk semua lembarannya, lalu lipat di tengah. Urutan halamannya sudah diatur, jadi bukunya langsung jadi. Kalau jumlah halamannya belum kelipatan 4, halaman kosong ditambahkan otomatis.": "How to print it: choose double-sided (duplex) with short-edge flipping, at 100% scale. Stack all the sheets, then fold them in the middle. The pages are already in the right order, so the book comes together on its own. If the page count is not a multiple of 4 yet, blank pages are added automatically.",
 "Kualitas render": "Render quality",
 "Sedang, file lebih kecil": "Medium - smaller file",
 "Tinggi, lebih tajam": "High - sharper",
@@ -2346,7 +2346,7 @@ function buildOptions(tool){
       '<h3>Ukuran kertas</h3><div class="radio-row" id="optBukletPaper">' +
       '<button type="button" class="radio-pill active" data-val="a4">A4</button>' +
       '<button type="button" class="radio-pill" data-val="letter">Letter</button></div>' +
-      '<p class="hint">Cara mencetak: pilih cetak bolak-balik (duplex) dengan balik di sisi pendek, skala 100%. Tumpuk semua lembar sesuai urutan, lalu lipat di tengah, urutan halamannya sudah disusun untuk itu. Jumlah halaman dilengkapi halaman kosong sampai kelipatan 4 bila perlu.</p>';
+      '<p class="hint">Cara mencetaknya: pilih cetak bolak-balik (duplex) dengan pengaturan balik di sisi pendek, skala 100%. Tumpuk semua lembarannya, lalu lipat di tengah. Urutan halamannya sudah diatur, jadi bukunya langsung jadi. Kalau jumlah halamannya belum kelipatan 4, halaman kosong ditambahkan otomatis.</p>';
     wirePills(box.querySelector("#optBukletPaper"));
   } else if (tool.options === "grayscale"){
     box.innerHTML =
@@ -9182,8 +9182,8 @@ var processors = {
       var url = downloadBlob(blob, outName);
       setProgress(100, tx("Selesai", "Done"));
       showResult(tx("Buklet selesai: <b>", "Booklet done: <b>") + total + tx(" halaman</b> menjadi <b>", " pages</b> became <b>") + order.length +
-        tx(" lembar</b> (" + fmtSize(blob.size) + ") dan sudah terunduh otomatis. Cetak bolak-balik (duplex, balik di sisi pendek) skala 100%, tumpuk sesuai urutan, lalu lipat di tengah.",
-           " sheets</b> (" + fmtSize(blob.size) + ") and downloaded automatically. Print double-sided (duplex, flip on short edge) at 100% scale, stack in order, then fold in the middle."),
+        tx(" lembar</b> (" + fmtSize(blob.size) + ") dan sudah terunduh otomatis. Cetak bolak-balik (duplex) dengan pengaturan balik di sisi pendek, skala 100%, lalu tumpuk lembarannya dan lipat di tengah.",
+           " sheets</b> (" + fmtSize(blob.size) + ") and downloaded automatically. Print double-sided (duplex) with short-edge flipping, at 100% scale, then stack the sheets and fold them in the middle."),
         [{ url: url, name: outName }]);
     })();
   },
