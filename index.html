@@ -5033,7 +5033,7 @@ async function bacaSearch(){
         var overlapStart = Math.max(found, sp.start) - sp.start;
         var overlapEnd = Math.min(endPos, sp.end) - sp.start;
         var charW = it.width / Math.max(1, it.str.length);
-        rects.push({ x: txm[4] + overlapStart * charW, y: bacaState.dims[n - 1].h - txm[5] - fontH, w: Math.max(4, (overlapEnd - overlapStart) * charW), h: fontH * 1.15 });
+        rects.push({ x: txm[4] + overlapStart * charW - 2, y: bacaState.dims[n - 1].h - txm[5] - fontH * 0.88, w: Math.max(6, (overlapEnd - overlapStart) * charW * 1.12 + 4), h: fontH * 1.12 });
       });
       var snippetStart = Math.max(0, found - 40);
       var snippet = full.slice(snippetStart, Math.min(full.length, endPos + 40)).replace(/\s+/g, " ").trim();
@@ -6779,6 +6779,16 @@ function downloadZipEntry(item){
   }).catch(function(){
     throw new Error(tx("File \"", "File \"") + item.name + tx("\" tidak bisa diekstrak, ZIP ini mungkin berpassword, dan ZIP berpassword tidak bisa dibuka oleh tool ini.", "\" cannot be extracted - this ZIP may be password-protected, and password-protected ZIPs cannot be opened by this tool."));
   });
+}
+
+async function loadPdfLibChecked(buf){
+  var doc;
+  try { doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }); }
+  catch (e) { throw new Error(tx("PDF ini tidak bisa dibuka, file mungkin rusak atau terproteksi kata sandi. Kalau file-nya hasil unduhan, coba unduh ulang.", "This PDF cannot be opened, it may be damaged or password-protected. If it was downloaded, try downloading it again.")); }
+  var count = 0;
+  try { count = doc.getPageCount(); if (count > 0) doc.getPage(0).getSize(); } catch (e) { count = 0; }
+  if (!count) throw new Error(tx("PDF ini tidak bisa dibuka, file mungkin rusak atau terproteksi kata sandi. Kalau file-nya hasil unduhan, coba unduh ulang.", "This PDF cannot be opened, it may be damaged or password-protected. If it was downloaded, try downloading it again."));
+  return doc;
 }
 
 /* ---------- Anotasi PDF ---------- */
@@ -9291,9 +9301,7 @@ var processors = {
       var sizes = { a4: [595.28, 841.89], f4: [609.45, 935.43], letter: [612, 792], legal: [612, 1008], a5: [419.53, 595.28] };
       var target = sizes[paper] || sizes.a4;
       var buf = await state.files[0].file.arrayBuffer();
-      var src;
-      try { src = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }); }
-      catch (e) { throw new Error(tx("PDF ini tidak bisa dibuka, file mungkin rusak atau terproteksi kata sandi.", "This PDF cannot be opened, it may be damaged or password-protected.")); }
+      var src = await loadPdfLibChecked(buf);
       var pages = scopePages("optUuScope", "optUuRange", src.getPageCount());
       var out = await PDFLib.PDFDocument.create();
       var embedded = await out.embedPdf(src, src.getPageIndices());
@@ -9339,9 +9347,7 @@ var processors = {
       var dir = pillValue("optSplitDir") || "vertikal";
       var order = pillValue("optSplitOrder") || "normal";
       var buf = await state.files[0].file.arrayBuffer();
-      var src;
-      try { src = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }); }
-      catch (e) { throw new Error(tx("PDF ini tidak bisa dibuka, file mungkin rusak atau terproteksi kata sandi.", "This PDF cannot be opened, it may be damaged or password-protected.")); }
+      var src = await loadPdfLibChecked(buf);
       var pages = scopePages("optPdScope", "optPdRange", src.getPageCount());
       var out = await PDFLib.PDFDocument.create();
       var embedded = await out.embedPdf(src, src.getPageIndices());
@@ -9376,9 +9382,7 @@ var processors = {
     return (async function(){
       if (!apTotalMarks()) throw new Error(tx("Belum ada tanda di halaman mana pun. Seret atau ketuk di halaman untuk membuat tanda dulu.", "There are no marks on any page yet. Drag or tap on a page to make a mark first."));
       var buf = await state.files[0].file.arrayBuffer();
-      var doc;
-      try { doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }); }
-      catch (e) { throw new Error(tx("PDF ini tidak bisa dibuka, file mungkin rusak atau terproteksi kata sandi.", "This PDF cannot be opened, it may be damaged or password-protected.")); }
+      var doc = await loadPdfLibChecked(buf);
       var font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
       Object.keys(apState.marks).forEach(function(pageKey){
         var pageNo = parseInt(pageKey, 10);
@@ -9649,7 +9653,8 @@ var processors = {
     return (async function(){
       var mode = pillValue("optIcoSizes") || "lengkap";
       var sizes = mode === "favicon" ? [16, 32, 48] : mode === "besar" ? [64, 128, 256] : [16, 24, 32, 48, 64, 128, 256];
-      var img = await loadImageFromFile(state.files[0].file);
+      var loadedImg = await loadImageFromFile(state.files[0].file);
+      var img = loadedImg.img;
       var entries = [];
       for (var i = 0; i < sizes.length; i++) {
         var size = sizes[i];
@@ -9695,7 +9700,8 @@ var processors = {
       var colors = parseInt(pillValue("optVecColors") || "8", 10);
       setProgress(15, tx("Memuat mesin vektorisasi…", "Loading the vectorizer engine..."));
       var tracer = await loadImageTracer();
-      var img = await loadImageFromFile(state.files[0].file);
+      var loadedImg = await loadImageFromFile(state.files[0].file);
+      var img = loadedImg.img;
       var maxSide = 900;
       var sc = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
       var canvas = document.createElement("canvas");
