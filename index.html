@@ -9722,6 +9722,7 @@ var processors = {
           svg = await svgGfx.getSVG(opList, viewport);
         }
         var svgText = new XMLSerializer().serializeToString(svg);
+        svgText = svgText.replace("<svg:svg ", '<svg:svg style="display:block;margin:0 auto;background:#ffffff" ');
         var blobUrls = svgText.match(/blob:[^)"']+/g) || [];
         var seenBlob = {};
         for (var bi = 0; bi < blobUrls.length; bi++) {
