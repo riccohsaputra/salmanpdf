@@ -6808,8 +6808,8 @@ async function loadPdfLibChecked(buf){
 }
 
 /* ---------- Anotasi PDF ---------- */
-var apState = { file: null, pdfDoc: null, numPages: 0, page: 1, marks: {}, pageW: 0, pageH: 0, base: null, drag: null, token: 0 };
-function resetAnnoPdfState(){ apState = { file: null, pdfDoc: null, numPages: 0, page: 1, marks: {}, pageW: 0, pageH: 0, base: null, drag: null, token: apState.token + 1 }; }
+var apState = { file: null, pdfDoc: null, numPages: 0, page: 1, marks: {}, pageW: 0, pageH: 0, base: null, drag: null, hover: null, token: 0 };
+function resetAnnoPdfState(){ apState = { file: null, pdfDoc: null, numPages: 0, page: 1, marks: {}, pageW: 0, pageH: 0, base: null, drag: null, hover: null, token: apState.token + 1 }; }
 function apMarks(){ return apState.marks[apState.page] || (apState.marks[apState.page] = []); }
 function apTotalMarks(){ return Object.keys(apState.marks).reduce(function(a, k){ return a + apState.marks[k].length; }, 0); }
 function apUpdateChrome(){
@@ -6856,6 +6856,20 @@ function apRedraw(){
   var sc = canvas.width / apState.pageW;
   apMarks().forEach(function(m){ apDrawMark(ctx, m, sc); });
   if (apState.drag && apState.drag.mark) apDrawMark(ctx, apState.drag.mark, sc);
+  if (apState.hover && !apState.drag) {
+    var tool = pillValue("optApTool") || "panah";
+    var colorEl = $("optApColorInput");
+    var color = colorEl ? colorEl.value : "#E5322D";
+    ctx.save(); ctx.globalAlpha = 0.55;
+    if (tool === "teks") {
+      var t = ($("optApText") ? $("optApText").value : "").trim();
+      if (t) apDrawMark(ctx, { type: "teks", x1: apState.hover.x, y1: apState.hover.y, text: t, color: color }, sc);
+    } else if (tool === "nomor") {
+      var n = apMarks().filter(function(m){ return m.type === "nomor"; }).length + 1;
+      apDrawMark(ctx, { type: "nomor", x1: apState.hover.x, y1: apState.hover.y, num: n, color: color }, sc);
+    }
+    ctx.restore();
+  }
 }
 function apRenderPage(){
   var canvas = $("apCanvas"), empty = $("apEmpty");
@@ -6909,10 +6923,18 @@ function setupAnnoPdf(){
       apState.drag = { mark: { type: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: color } };
     });
     canvas.addEventListener("pointermove", function(e){
-      if (!apState.drag) return;
       var p = pos(e);
+      if (!apState.drag) {
+        var tool = pillValue("optApTool") || "panah";
+        if (tool === "teks" || tool === "nomor") { apState.hover = p; apRedraw(); }
+        else if (apState.hover) { apState.hover = null; apRedraw(); }
+        return;
+      }
       apState.drag.mark.x2 = p.x; apState.drag.mark.y2 = p.y;
       apRedraw();
+    });
+    canvas.addEventListener("pointerleave", function(){
+      if (apState.hover) { apState.hover = null; apRedraw(); }
     });
     function endDrag(){
       if (!apState.drag) return;
@@ -6929,6 +6951,10 @@ function setupAnnoPdf(){
     if (undo) undo.addEventListener("click", function(){ apMarks().pop(); apRedraw(); apUpdateChrome(); });
     if (clear) clear.addEventListener("click", function(){ apState.marks[apState.page] = []; apRedraw(); apUpdateChrome(); });
   }
+  var textInput = $("optApText"), colorInput = $("optApColorInput"), toolRow = $("optApTool");
+  if (textInput && !textInput.dataset.wired) { textInput.dataset.wired = "1"; textInput.addEventListener("input", apRedraw); }
+  if (colorInput && !colorInput.dataset.wired) { colorInput.dataset.wired = "1"; colorInput.addEventListener("input", apRedraw); }
+  if (toolRow && !toolRow.dataset.wired) { toolRow.dataset.wired = "1"; toolRow.addEventListener("click", function(){ setTimeout(apRedraw, 0); }); }
   if (!state.files.length) {
     resetAnnoPdfState();
     canvas.style.display = "none";
