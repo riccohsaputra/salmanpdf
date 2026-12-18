@@ -2,6 +2,8 @@
 <html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://gc.zgo.at; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; connect-src 'self' blob: data: https:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="google-site-verification" content="aQpCPPv7HGCLG1kQ2vLwUkHUzLoHa9rOcUkJconS-Lk" />
 <meta name="google-site-verification" content="Nwak_M_T7J5VfQE1UYx0-s6F0PYZyeR9Ynrb6jOPw9Q" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -566,23 +568,23 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script>
 /* Cadangan CDN: bila pustaka inti gagal dimuat dari jsDelivr (koneksi putus,
    CDN terganggu), muat salinannya dari cdnjs supaya tool tetap jalan. */
 window.__pdfjsFallback = false;
 (function(){
   var fb = [
-    ["PDFLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"],
-    ["pdfjsLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"],
-    ["JSZip", "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"]
+    ["PDFLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"],
+    ["pdfjsLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"],
+    ["JSZip", "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"]
   ];
   for (var i = 0; i < fb.length; i++) {
     if (!window[fb[i][0]]) {
       if (fb[i][0] === "pdfjsLib") window.__pdfjsFallback = true;
-      document.write('<script src="' + fb[i][1] + '"><\/script>');
+      document.write('<script src="' + fb[i][1] + '" integrity="' + fb[i][2] + '" crossorigin="anonymous"><\/script>');
     }
   }
 })();
@@ -4205,7 +4207,7 @@ function loadHtml2pdfLib(){
   if (html2pdfLibPromise) return html2pdfLibPromise;
   html2pdfLibPromise = new Promise(function(res, rej){
     var s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"; s.integrity = "sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc"; s.crossOrigin = "anonymous";
     s.onload = function(){ window.html2pdf ? res(window.html2pdf) : rej(new Error("Library HTML ke PDF gagal dimuat.")); };
     s.onerror = function(){ html2pdfLibPromise = null; rej(new Error("Library HTML ke PDF gagal dimuat, periksa koneksi internetmu, lalu coba lagi.")); };
     document.head.appendChild(s);
@@ -4342,7 +4344,7 @@ function loadFontkitLib(){
   if (fontkitLibPromise) return fontkitLibPromise;
   fontkitLibPromise = new Promise(function(res, rej){
     var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js";
+    s.src = "https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"; s.integrity = "sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn"; s.crossOrigin = "anonymous";
     s.onload = function(){
       if (window.fontkit) res(window.fontkit);
       else { fontkitLibPromise = null; rej(new Error("Library fontkit gagal dimuat, periksa koneksi internetmu (diunduh sekali saat pertama kali dipakai).")); }
@@ -6064,7 +6066,7 @@ function loadTesseractLib(){
   if (tesseractLibPromise) return tesseractLibPromise;
   tesseractLibPromise = new Promise(function(res, rej){
     var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"; s.crossOrigin = "anonymous";
     s.onload = function(){
       if (window.Tesseract) res(window.Tesseract);
       else { tesseractLibPromise = null; rej(new Error("Mesin OCR gagal dimuat, periksa koneksi internetmu (mesin diunduh saat pemakaian pertama).")); }
@@ -6085,7 +6087,7 @@ function loadHeic2AnyLib(){
   if (heic2anyLibPromise) return heic2anyLibPromise;
   heic2anyLibPromise = new Promise(function(res, rej){
     var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+    s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"; s.integrity = "sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL"; s.crossOrigin = "anonymous";
     s.onload = function(){
       if (window.heic2any) res(window.heic2any);
       else { heic2anyLibPromise = null; rej(new Error("Dekoder HEIC gagal dimuat, periksa koneksi internetmu (diunduh sekali saat pertama kali dipakai).")); }
@@ -6107,7 +6109,7 @@ function loadQpdfFactory(){
     if (typeof window.Module === "function") return window.Module;
     await new Promise(function(resolve, reject){
       var s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/dist/qpdf.js";
+      s.src = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/dist/qpdf.js"; s.integrity = "sha384-viHHfnvZlwDzjAQCrTUX3UR1zDr3OW9ItyLOqwH2wTHYHXWK8NdKi5LFp++BT8NL"; s.crossOrigin = "anonymous";
       s.onload = function(){ resolve(); };
       s.onerror = function(){ reject(new Error("script qpdf.js gagal dimuat")); };
       document.head.appendChild(s);
@@ -7248,7 +7250,7 @@ function loadImageTracer(){
   if (tracerPromise) return tracerPromise;
   tracerPromise = new Promise(function(res, rej){
     var sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js";
+    sc.src = "https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"; sc.integrity = "sha384-YcOTH4/N9eULF5JC2kvcrQ7ZDfV1VOCErlPHqmUk77bzeZN9vJbYsi2gM8bJHgWc"; sc.crossOrigin = "anonymous";
     sc.onload = function(){
       if (window.ImageTracer) res(window.ImageTracer);
       else { tracerPromise = null; rej(new Error(tx("Mesin vektorisasi gagal dimuat, periksa koneksi internetmu.", "The vectorizer engine failed to load, check your internet connection."))); }
