@@ -544,9 +544,8 @@
 
 <footer class="site">
   <div class="wrap">
-    <div class="credit">created by Ricco Abu Salman</div>
+    <div class="credit">created by Ricco Abu Salman <span style="font-weight:400;color:var(--ink-3)">| <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:saputraherdiyanricco@gmail.com" aria-label="Email" style="color:var(--ink-3);text-decoration:none">saputraherdiyanricco@gmail.com</a></span></div>
     <div class="license" id="footerLicense">Open Source di bawah <a href="LICENSE">Lisensi MIT</a></div>
-    <div class="license" id="footerContact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:saputraherdiyanricco@gmail.com" aria-label="Kontak email">saputraherdiyanricco@gmail.com</a></div>
     <div class="license" id="footerDjki">SalmanPDF tercatat di DJKI Kementerian Hukum RI</div>
   </div>
 </footer>
@@ -1178,7 +1177,6 @@ function applyStaticLang(){
   var bb = $("bgBefore"); if (bb) bb.alt = tx("Gambar asli sebelum background dihapus", "Original image before background removal");
   var ba = $("bgAfter"); if (ba) ba.alt = tx("Hasil gambar dengan background transparan di atas pola papan catur", "Result image with a transparent background over a checkerboard pattern");
   var fl = $("footerLicense"); if (fl) fl.innerHTML = tx('Open Source di bawah <a href="LICENSE">Lisensi MIT</a>', 'Open Source under the <a href="LICENSE">MIT License</a>');
-  var fc = $("footerContact"); if (fc) fc.innerHTML = tx('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:saputraherdiyanricco@gmail.com" aria-label="Kontak email">saputraherdiyanricco@gmail.com</a>', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:saputraherdiyanricco@gmail.com" aria-label="Contact email">saputraherdiyanricco@gmail.com</a>');
   var fd = $("footerDjki"); if (fd) fd.textContent = tx('SalmanPDF tercatat di DJKI Kementerian Hukum RI', 'SalmanPDF is registered with DJKI, Ministry of Law of Indonesia');
   S("coffeeText", "SalmanPDF gratis dan tanpa iklan. Kalau alat ini ngebantu, boleh traktir kopi lewat DANA:", "SalmanPDF is free and ad-free. If these tools helped you, you can buy me a coffee via DANA:");
   S("coffeeCaption", "Scan pakai aplikasi DANA", "Scan with the DANA app");
