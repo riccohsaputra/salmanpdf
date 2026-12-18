@@ -863,9 +863,9 @@ var TOOLS = [
     cardDesc:"Lihat & hapus EXIF foto (termasuk lokasi GPS), tanpa turun kualitas.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Hapus Metadata & Unduh", options:"exif", dzTitle:"Pilih Gambar" },
   { id:"buat-ico", cat:"gambar", catLabel:"Gambar", color:"#1565C0", icon:"ico",
-    title:"Buat ICO / Favicon", desc:"Ubah logo atau gambar jadi file .ico berisi banyak ukuran sekaligus (16 sampai 256 piksel), siap dipakai sebagai favicon website dan ikon aplikasi Windows. Format ICO memang milik Windows dan web, Linux memakai PNG/SVG dan macOS memakai ICNS. Latar transparan dipertahankan, gambar yang tidak persegi diperkecil utuh di tengah bidang persegi, bentuknya tidak berubah jadi gepeng atau lonjong. Paling bagus hasilnya dari gambar persegi yang sederhana dan jelas di ukuran kecil.",
-    cardDesc:"Logo jadi .ico multi-ukuran buat favicon dan ikon aplikasi.",
-    accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Buat ICO & Unduh", options:"buatico", dzTitle:"Pilih Gambar" },
+    title:"Buat Ikon ICO / ICNS / PNG", desc:"Ubah logo atau gambar jadi ikon siap pakai untuk tiga sistem: file .ico buat Windows dan favicon website, file .icns buat macOS, paket PNG buat Linux, atau ketiganya sekaligus dalam satu ZIP. Tiap file berisi banyak ukuran sekaligus, dari 16 px sampai 256 atau 1024 px. Latar transparan dipertahankan, gambar yang tidak persegi diperkecil utuh di tengah bidang persegi, bentuknya tidak berubah jadi gepeng atau lonjong. Paling bagus hasilnya dari gambar persegi yang sederhana dan jelas di ukuran kecil.",
+    cardDesc:"Logo jadi ikon Windows, macOS, dan Linux sekaligus.",
+    accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:false, reorder:false, minFiles:1, actionLabel:"Buat Ikon & Unduh", options:"buatico", dzTitle:"Pilih Gambar" },
   { id:"vektorisasi", cat:"gambar", catLabel:"Gambar", color:"#AD1457", icon:"vector",
     title:"Vektorisasi Gambar ke SVG", desc:"Lacak gambar jadi vektor SVG yang bisa diperbesar tanpa pecah, cocok buat logo, ikon, dan sketsa sederhana yang mau dicetak besar atau diedit ulang. Jumlah warna bisa diatur, makin sedikit makin bersih hasilnya. Perlu tahu: foto dan gambar rumit hasilnya akan kasar dan file-nya besar, tool ini memang buat gambar sederhana dengan warna rata.",
     cardDesc:"Logo dan sketsa dilacak jadi SVG vektor.",
@@ -914,7 +914,7 @@ var TOOLS_EN = {
   "pdf-svg": { title:"PDF to SVG", desc:"Turn PDF pages into vector SVG files that scale without blurring, great for logos, diagrams, and illustrations from documents. One page becomes one SVG file, many pages are packed in a ZIP. Good to know: text in the SVG uses fonts available on the opening device, so it can look slightly different when the original font is missing.", cardDesc:"PDF pages become vector SVG, scale without blurring.", action:"Convert to SVG & Download", dz:"Choose PDF", acceptLabel:"PDF" },
   "konversi-data": { title:"Data Converter", desc:"Convert data between JSON, CSV, YAML, and XML, for example a CSV table from Excel into JSON for an app, or the other way around. Paste text directly or choose a file, then copy or download the result. Everything runs in this browser, data is never sent to a server. Supported YAML is the common form (maps, lists, simple values), not advanced YAML features.", cardDesc:"JSON, CSV, YAML, and XML convert between each other.", action:"Convert & Download", dz:"Choose Data File", acceptLabel:"JSON / CSV / YAML / XML" },
   "subtitle": { title:"Subtitle SRT / VTT", desc:"Convert subtitles between SRT and WebVTT, for example edited subtitles heading to YouTube or the web, or back again for a regular video player. Timing can be shifted forward or backward in seconds when subtitles do not match the audio. Everything runs in this browser.", cardDesc:"SRT and WebVTT subtitles convert, timing can shift.", action:"Convert & Download", dz:"Choose Subtitle File", acceptLabel:"SRT / VTT" },
-  "buat-ico": { title:"ICO / Favicon Maker", desc:"Turn a logo or image into an .ico file holding many sizes at once (16 to 256 pixels), ready as a website favicon and Windows app icon. Transparency is kept, non-square images are fitted centered without distortion. Best results come from a simple square image that stays clear at small sizes.", cardDesc:"Logo becomes a multi-size .ico for favicons and app icons.", action:"Make ICO & Download", dz:"Choose Image", acceptLabel:"JPG / PNG / WebP" },
+  "buat-ico": { title:"ICO / ICNS / PNG Icon Maker", desc:"Turn a logo or image into ready-to-use icons for three systems: an .ico file for Windows and website favicons, an .icns file for macOS, a PNG package for Linux, or all three at once in one ZIP. Each file holds many sizes at once, from 16 px up to 256 or 1024 px. Transparency is kept, non-square images are scaled down whole and centered on a square canvas, never squashed or stretched. Best results come from a simple square image that stays clear at small sizes.", cardDesc:"Logo becomes Windows, macOS, and Linux icons at once.", action:"Make Icon & Download", dz:"Choose Image", acceptLabel:"JPG / PNG / WebP" },
   "vektorisasi": { title:"Vectorize Image to SVG", desc:"Trace an image into vector SVG that scales without blurring, great for logos, icons, and simple sketches you want to print large or edit again. Color count is adjustable, fewer colors give a cleaner result. Good to know: photos and complex images come out rough with big files, this tool is meant for simple flat-color images.", cardDesc:"Logos and sketches traced into vector SVG.", action:"Vectorize & Download", dz:"Choose Image", acceptLabel:"JPG / PNG / WebP" },
   "hapus-bg": { title:"Remove Background", desc:"Remove an image's background to transparency (PNG), processed right in this browser - your image is never uploaded to any server. Two modes: Photo (AI) for regular photos, using an AI model downloaded once (about 40 MB) on first use; and Signature / Document for signatures, stamps, and writing on white paper - instant, no AI and no downloads, and thin ink strokes are not erased.", cardDesc:"Make a photo's background transparent (PNG) - AI-processed in the browser, no upload.", action:"Remove Background", dz:"Choose an Image" },
   "metadata-pdf": { title:"PDF Metadata", desc:"View, edit, or remove a PDF's metadata: title, author, subject, and keywords - the info shown in file properties and search results. Remove mode clears it all for privacy before sharing. Honest note: separately embedded XMP metadata (if any) is not removed by this tool.", cardDesc:"View, edit, or remove a PDF's title & author - for tidiness or privacy.", action:"Save Metadata", dz:"Choose a PDF" },
@@ -1637,6 +1637,11 @@ var I18N_BOX = {
 "SRT (.srt)": "SRT (.srt)",
 "Geser waktu (detik, boleh negatif)": "Time shift (seconds, may be negative)",
 "Isi 2 untuk memundurkan semua subtitle 2 detik, atau -1,5 untuk memajukannya 1,5 detik. Kosongkan atau isi 0 kalau waktunya sudah pas. Format asal terdeteksi dari isi file.": "Enter 2 to delay all subtitles by 2 seconds, or -1.5 to move them 1.5 seconds earlier. Leave empty or 0 if timing is already right. The source format is detected from the file content.",
+"Ikon untuk apa": "Icon for what",
+"Windows & Website (.ico)": "Windows & Website (.ico)",
+"macOS (.icns)": "macOS (.icns)",
+"Linux (paket PNG)": "Linux (PNG package)",
+"Semua sekaligus (ZIP)": "All at once (ZIP)",
 "Ukuran di dalam file ICO": "Sizes inside the ICO file",
 "Lengkap 16-256 px": "Complete 16-256 px",
 "Favicon 16, 32, 48 px": "Favicon 16, 32, 48 px",
@@ -2559,12 +2564,19 @@ function buildOptions(tool){
     wirePills(box.querySelector("#optSubTarget"));
   } else if (tool.options === "buatico"){
     box.innerHTML =
-      '<h3>Ukuran di dalam file ICO</h3><div class="radio-row" id="optIcoSizes">' +
-      '<button type="button" class="radio-pill active" data-val="lengkap" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="15" width="10" height="10" rx="2"/><rect x="13" y="9" width="14" height="14" rx="2"/><rect x="24" y="1" width="9" height="9" rx="2" transform="translate(0 0)"/></svg><span>Lengkap 16-256 px</span></button>' +
+      '<h3>Ikon untuk apa</h3><div class="radio-row" id="optIcoTarget">' +
+      '<button type="button" class="radio-pill active" data-val="windows" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5l11-1.5v9H3zM16 3.2L27 1.8v10.7H16zM3 14.5h11v9L3 22zM16 14.5h11v10.7L16 23.7z"/></svg><span>Windows &amp; Website (.ico)</span></button>' +
+      '<button type="button" class="radio-pill" data-val="macos" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="24" height="17" rx="2"/><path d="M11 24h8M15 20v4"/></svg><span>macOS (.icns)</span></button>' +
+      '<button type="button" class="radio-pill" data-val="linux" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="24" height="20" rx="2"/><path d="m8 9 4 3.5L8 16M15 17h7"/></svg><span>Linux (paket PNG)</span></button>' +
+      '<button type="button" class="radio-pill" data-val="semua" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="12" height="12" rx="2"/><rect x="10" y="3" width="12" height="12" rx="2"/><rect x="17" y="11" width="11" height="11" rx="2"/></svg><span>Semua sekaligus (ZIP)</span></button></div>' +
+      '<div id="icoSizeWrap"><h3 style="margin-top:18px">Ukuran di dalam file ICO</h3><div class="radio-row" id="optIcoSizes">' +
+      '<button type="button" class="radio-pill active" data-val="lengkap" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="15" width="10" height="10" rx="2"/><rect x="13" y="9" width="14" height="14" rx="2"/><rect x="24" y="1" width="9" height="9" rx="2"/></svg><span>Lengkap 16-256 px</span></button>' +
       '<button type="button" class="radio-pill" data-val="favicon" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="30" height="22" rx="3"/><path d="M2 8h30"/><circle cx="6" cy="5" r="1" fill="currentColor"/><rect x="13" y="12" width="8" height="8" rx="1.5"/></svg><span>Favicon 16, 32, 48 px</span></button>' +
-      '<button type="button" class="radio-pill" data-val="besar" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="1" width="24" height="24" rx="4"/><rect x="12" y="8" width="10" height="10" rx="2"/></svg><span>Besar 64, 128, 256 px</span></button></div>' +
-      '<p class="hint">Pilihan Lengkap paling aman karena isinya semua ukuran, dari favicon kecil di tab browser sampai ikon besar di desktop. Format ICO memang format ikonnya Windows dan website, jadi untuk Linux dan macOS file ini tidak dipakai: Linux memakai ikon PNG atau SVG, macOS memakai format ICNS. Kalau gambar kamu tidak persegi, gambarnya diperkecil utuh lalu ditaruh di tengah bidang persegi, sisa ruangnya transparan. Bentuk gambar tidak berubah, tidak jadi gepeng atau lonjong.</p>';
+      '<button type="button" class="radio-pill" data-val="besar" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="1" width="24" height="24" rx="4"/><rect x="12" y="8" width="10" height="10" rx="2"/></svg><span>Besar 64, 128, 256 px</span></button></div></div>' +
+      '<p class="hint" id="icoHint"></p>';
     wirePills(box.querySelector("#optIcoSizes"));
+    wirePills(box.querySelector("#optIcoTarget"));
+    setupIcoTarget(box);
   } else if (tool.options === "vektorisasi"){
     box.innerHTML =
       '<h3>Jumlah warna</h3><div class="radio-row" id="optVecColors">' +
@@ -7221,6 +7233,90 @@ function loadImageTracer(){
   return tracerPromise;
 }
 
+/* ---------- Buat Ikon 3 OS ---------- */
+var ICO_HINTS = {
+  windows: ["Pilihan Lengkap paling aman karena isinya semua ukuran, dari favicon kecil di tab browser sampai ikon besar di desktop Windows. Kalau gambar kamu tidak persegi, gambarnya diperkecil utuh lalu ditaruh di tengah bidang persegi, sisa ruangnya transparan. Bentuk gambar tidak berubah, tidak jadi gepeng atau lonjong.",
+            "Complete is safest because it holds every size, from a small browser-tab favicon to a large Windows desktop icon. If your image is not square, it is scaled down whole and centered on a square canvas with transparent leftover space. The image shape does not change, it never looks squashed or stretched."],
+  macos: ["File .icns berisi ikon macOS ukuran 16 sampai 1024 px, termasuk versi retina. Paling bagus dari gambar persegi minimal 1024 px supaya ukuran terbesarnya tajam. Gambar tidak persegi diperkecil utuh di tengah bidang persegi, sisa ruangnya transparan.",
+          "The .icns file holds macOS icons from 16 to 1024 px, including retina versions. Best from a square image of at least 1024 px so the largest size stays sharp. Non-square images are scaled down whole and centered on a square canvas with transparent leftover space."],
+  linux: ["Paket ZIP berisi ikon PNG ukuran 16 sampai 512 px, siap dipasang di folder ikon Linux (misalnya ~/.local/share/icons) atau dipakai di berkas .desktop. Gambar tidak persegi diperkecil utuh di tengah bidang persegi, sisa ruangnya transparan.",
+          "The ZIP package holds PNG icons from 16 to 512 px, ready for a Linux icon folder (for example ~/.local/share/icons) or a .desktop file. Non-square images are scaled down whole and centered on a square canvas with transparent leftover space."],
+  semua: ["Satu ZIP berisi ketiganya: file .ico untuk Windows dan website, file .icns untuk macOS, dan folder ikon PNG untuk Linux. Cocok buat rilis aplikasi lintas platform. Gambar tidak persegi diperkecil utuh di tengah bidang persegi, sisa ruangnya transparan.",
+          "One ZIP with all three: an .ico file for Windows and websites, an .icns file for macOS, and a PNG icon folder for Linux. Handy for cross-platform app releases. Non-square images are scaled down whole and centered on a square canvas with transparent leftover space."]
+};
+function setupIcoTarget(box){
+  var row = box.querySelector("#optIcoTarget");
+  if (!row) return;
+  function sync(){
+    var target = pillValue("optIcoTarget") || "windows";
+    var wrap = box.querySelector("#icoSizeWrap");
+    if (wrap) wrap.style.display = target === "windows" ? "" : "none";
+    var hint = box.querySelector("#icoHint");
+    if (hint) hint.textContent = tx(ICO_HINTS[target][0], ICO_HINTS[target][1]);
+  }
+  if (!row.dataset.wired) {
+    row.dataset.wired = "1";
+    row.addEventListener("click", function(e){ if (e.target.closest(".radio-pill")) setTimeout(sync, 0); });
+  }
+  sync();
+}
+async function iconPngBytes(img, size){
+  var canvas = document.createElement("canvas");
+  canvas.width = size; canvas.height = size;
+  var ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  var sc = Math.min(size / img.naturalWidth, size / img.naturalHeight);
+  var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+  ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  var blob = await canvasToBlob(canvas, "image/png");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+async function buildIco(img, sizes){
+  var entries = [];
+  for (var i = 0; i < sizes.length; i++) entries.push({ size: sizes[i], bytes: await iconPngBytes(img, sizes[i]) });
+  var headerSize = 6 + entries.length * 16;
+  var total = headerSize + entries.reduce(function(a, e){ return a + e.bytes.length; }, 0);
+  var out = new Uint8Array(total);
+  var view = new DataView(out.buffer);
+  view.setUint16(0, 0, true); view.setUint16(2, 1, true); view.setUint16(4, entries.length, true);
+  var offset = headerSize;
+  entries.forEach(function(e, idx){
+    var p = 6 + idx * 16;
+    out[p] = e.size >= 256 ? 0 : e.size;
+    out[p + 1] = e.size >= 256 ? 0 : e.size;
+    view.setUint16(p + 4, 1, true);
+    view.setUint16(p + 6, 32, true);
+    view.setUint32(p + 8, e.bytes.length, true);
+    view.setUint32(p + 12, offset, true);
+    out.set(e.bytes, offset);
+    offset += e.bytes.length;
+  });
+  return out;
+}
+async function buildIcns(img){
+  var types = [["icp4", 16], ["icp5", 32], ["ic11", 32], ["ic12", 64], ["ic07", 128], ["ic13", 256], ["ic08", 256], ["ic14", 512], ["ic09", 512], ["ic10", 1024]];
+  var cache = {};
+  var entries = [];
+  for (var i = 0; i < types.length; i++) {
+    var size = types[i][1];
+    if (!cache[size]) cache[size] = await iconPngBytes(img, size);
+    entries.push({ type: types[i][0], bytes: cache[size] });
+  }
+  var total = 8 + entries.reduce(function(a, e){ return a + 8 + e.bytes.length; }, 0);
+  var out = new Uint8Array(total);
+  var view = new DataView(out.buffer);
+  out.set([0x69, 0x63, 0x6e, 0x73], 0);
+  view.setUint32(4, total, false);
+  var offset = 8;
+  entries.forEach(function(e){
+    for (var j = 0; j < 4; j++) out[offset + j] = e.type.charCodeAt(j);
+    view.setUint32(offset + 4, 8 + e.bytes.length, false);
+    out.set(e.bytes, offset + 8);
+    offset += 8 + e.bytes.length;
+  });
+  return out;
+}
+
 /* ---------- Helper susun lembar (N-up & Buklet) ---------- */
 function paperSize(name, landscape){
   var d = name === "letter" ? [612, 792] : [595.28, 841.89];
@@ -9654,48 +9750,47 @@ var processors = {
   },
   "buat-ico": function(){
     return (async function(){
+      var target = pillValue("optIcoTarget") || "windows";
       var mode = pillValue("optIcoSizes") || "lengkap";
-      var sizes = mode === "favicon" ? [16, 32, 48] : mode === "besar" ? [64, 128, 256] : [16, 24, 32, 48, 64, 128, 256];
+      var icoSizes = mode === "favicon" ? [16, 32, 48] : mode === "besar" ? [64, 128, 256] : [16, 24, 32, 48, 64, 128, 256];
       var loadedImg = await loadImageFromFile(state.files[0].file);
       var img = loadedImg.img;
-      var entries = [];
-      for (var i = 0; i < sizes.length; i++) {
-        var size = sizes[i];
-        var canvas = document.createElement("canvas");
-        canvas.width = size; canvas.height = size;
-        var ctx = canvas.getContext("2d");
-        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-        var sc = Math.min(size / img.naturalWidth, size / img.naturalHeight);
-        var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
-        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-        var pngBlob = await canvasToBlob(canvas, "image/png");
-        entries.push({ size: size, bytes: new Uint8Array(await pngBlob.arrayBuffer()) });
+      var base = baseName(state.files[0].file.name);
+      var blob, name, msg;
+      if (target === "windows") {
+        var ico = await buildIco(img, icoSizes);
+        blob = new Blob([ico], { type: "image/x-icon" });
+        name = base + ".ico";
+        msg = tx("File ICO berisi ", "ICO file with ") + icoSizes.length + tx(" ukuran (", " sizes (") + icoSizes.join(", ") + tx(" px) selesai, hasil ", " px) is done, result ");
+      } else if (target === "macos") {
+        var icns = await buildIcns(img);
+        blob = new Blob([icns], { type: "image/icns" });
+        name = base + ".icns";
+        msg = tx("File ICNS macOS berisi ikon 16 sampai 1024 px selesai, hasil ", "macOS ICNS file with 16 to 1024 px icons is done, result ");
+      } else if (target === "linux") {
+        var zipL = new JSZip();
+        var linuxSizes = [16, 24, 32, 48, 64, 128, 256, 512];
+        for (var li = 0; li < linuxSizes.length; li++) {
+          zipL.file(base + "-" + linuxSizes[li] + "px.png", await iconPngBytes(img, linuxSizes[li]));
+        }
+        blob = await zipL.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+        name = base + "-ikon-linux.zip";
+        msg = tx("Paket ikon Linux berisi ", "Linux icon package with ") + linuxSizes.length + tx(" PNG (16 sampai 512 px) selesai, hasil ", " PNGs (16 to 512 px) is done, result ");
+      } else {
+        var zipAll = new JSZip();
+        zipAll.file(base + ".ico", await buildIco(img, [16, 24, 32, 48, 64, 128, 256]));
+        zipAll.file(base + ".icns", await buildIcns(img));
+        var allSizes = [16, 24, 32, 48, 64, 128, 256, 512];
+        for (var ai = 0; ai < allSizes.length; ai++) {
+          zipAll.file("linux/" + base + "-" + allSizes[ai] + "px.png", await iconPngBytes(img, allSizes[ai]));
+        }
+        blob = await zipAll.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+        name = base + "-ikon-semua-os.zip";
+        msg = tx("Paket ikon semua OS selesai: ICO buat Windows dan website, ICNS buat macOS, PNG buat Linux. Hasil ", "All-OS icon package is done: ICO for Windows and websites, ICNS for macOS, PNG for Linux. Result ");
       }
-      var headerSize = 6 + entries.length * 16;
-      var total = headerSize + entries.reduce(function(a, e){ return a + e.bytes.length; }, 0);
-      var out = new Uint8Array(total);
-      var view = new DataView(out.buffer);
-      view.setUint16(0, 0, true);
-      view.setUint16(2, 1, true);
-      view.setUint16(4, entries.length, true);
-      var offset = headerSize;
-      entries.forEach(function(e, idx){
-        var p = 6 + idx * 16;
-        out[p] = e.size >= 256 ? 0 : e.size;
-        out[p + 1] = e.size >= 256 ? 0 : e.size;
-        out[p + 2] = 0; out[p + 3] = 0;
-        view.setUint16(p + 4, 1, true);
-        view.setUint16(p + 6, 32, true);
-        view.setUint32(p + 8, e.bytes.length, true);
-        view.setUint32(p + 12, offset, true);
-        out.set(e.bytes, offset);
-        offset += e.bytes.length;
-      });
-      var blob = new Blob([out], { type: "image/x-icon" });
-      var name = baseName(state.files[0].file.name) + ".ico";
       var url = downloadBlob(blob, name);
       setProgress(100, tx("Selesai", "Done"));
-      showResult(tx("File ICO berisi ", "ICO file with ") + entries.length + tx(" ukuran (", " sizes (") + sizes.join(", ") + tx(" piksel) selesai, hasil ", " pixels) is done, result ") + fmtSize(blob.size) + tx(" sudah terunduh otomatis.", " downloaded automatically."), [{ url: url, name: name }]);
+      showResult(msg + fmtSize(blob.size) + tx(" sudah terunduh otomatis.", " downloaded automatically."), [{ url: url, name: name }]);
     })();
   },
   "vektorisasi": function(){
