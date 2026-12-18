@@ -9723,6 +9723,7 @@ var processors = {
         }
         var svgText = new XMLSerializer().serializeToString(svg);
         svgText = svgText.replace("<svg:svg ", '<svg:svg style="display:block;margin:0 auto;background:#ffffff" ');
+        svgText = svgText.replace('<svg:style type="text/css">', '<svg:style type="text/css">:root{display:block;margin:0 auto;background:#ffffff}\n');
         var blobUrls = svgText.match(/blob:[^)"']+/g) || [];
         var seenBlob = {};
         for (var bi = 0; bi < blobUrls.length; bi++) {
