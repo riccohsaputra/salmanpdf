@@ -1638,12 +1638,12 @@ var I18N_BOX = {
 "Geser waktu (detik, boleh negatif)": "Time shift (seconds, may be negative)",
 "Isi 2 untuk memundurkan semua subtitle 2 detik, atau -1,5 untuk memajukannya 1,5 detik. Kosongkan atau isi 0 kalau waktunya sudah pas. Format asal terdeteksi dari isi file.": "Enter 2 to delay all subtitles by 2 seconds, or -1.5 to move them 1.5 seconds earlier. Leave empty or 0 if timing is already right. The source format is detected from the file content.",
 "Ukuran di dalam file ICO": "Sizes inside the ICO file",
-"Lengkap 16-256": "Complete 16-256",
-"Favicon 16, 32, 48": "Favicon 16, 32, 48",
-"Besar 64, 128, 256": "Large 64, 128, 256",
-"Lengkap 16-256": "Complete 16-256",
-"Favicon 16, 32, 48": "Favicon 16, 32, 48",
-"Besar 64, 128, 256": "Large 64, 128, 256",
+"Lengkap 16-256 px": "Complete 16-256 px",
+"Favicon 16, 32, 48 px": "Favicon 16, 32, 48 px",
+"Besar 64, 128, 256 px": "Large 64, 128, 256 px",
+"Lengkap 16-256 px": "Complete 16-256 px",
+"Favicon 16, 32, 48 px": "Favicon 16, 32, 48 px",
+"Besar 64, 128, 256 px": "Large 64, 128, 256 px",
 "Pilihan Lengkap paling aman karena isinya semua ukuran, dari favicon kecil di tab browser sampai ikon besar di desktop. Format ICO memang format ikonnya Windows dan website, jadi untuk Linux dan macOS file ini tidak dipakai: Linux memakai ikon PNG atau SVG, macOS memakai format ICNS. Kalau gambar kamu tidak persegi, gambarnya diperkecil utuh lalu ditaruh di tengah bidang persegi, sisa ruangnya transparan. Bentuk gambar tidak berubah, tidak jadi gepeng atau lonjong.": "Complete is safest because it holds every size, from a small browser-tab favicon to a large desktop icon. ICO is the icon format of Windows and websites, so Linux and macOS do not use this file: Linux uses PNG or SVG icons, macOS uses the ICNS format. If your image is not square, it is scaled down whole and centered on a square canvas with transparent leftover space. The image shape does not change, it never looks squashed or stretched.",
 "Jumlah warna": "Color count",
 "2 warna (logo hitam putih)": "2 colors (black and white logo)",
@@ -2560,9 +2560,9 @@ function buildOptions(tool){
   } else if (tool.options === "buatico"){
     box.innerHTML =
       '<h3>Ukuran di dalam file ICO</h3><div class="radio-row" id="optIcoSizes">' +
-      '<button type="button" class="radio-pill active" data-val="lengkap" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="15" width="10" height="10" rx="2"/><rect x="13" y="9" width="14" height="14" rx="2"/><rect x="24" y="1" width="9" height="9" rx="2" transform="translate(0 0)"/></svg><span>Lengkap 16-256</span></button>' +
-      '<button type="button" class="radio-pill" data-val="favicon" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="30" height="22" rx="3"/><path d="M2 8h30"/><circle cx="6" cy="5" r="1" fill="currentColor"/><rect x="13" y="12" width="8" height="8" rx="1.5"/></svg><span>Favicon 16, 32, 48</span></button>' +
-      '<button type="button" class="radio-pill" data-val="besar" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="1" width="24" height="24" rx="4"/><rect x="12" y="8" width="10" height="10" rx="2"/></svg><span>Besar 64, 128, 256</span></button></div>' +
+      '<button type="button" class="radio-pill active" data-val="lengkap" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="15" width="10" height="10" rx="2"/><rect x="13" y="9" width="14" height="14" rx="2"/><rect x="24" y="1" width="9" height="9" rx="2" transform="translate(0 0)"/></svg><span>Lengkap 16-256 px</span></button>' +
+      '<button type="button" class="radio-pill" data-val="favicon" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="30" height="22" rx="3"/><path d="M2 8h30"/><circle cx="6" cy="5" r="1" fill="currentColor"/><rect x="13" y="12" width="8" height="8" rx="1.5"/></svg><span>Favicon 16, 32, 48 px</span></button>' +
+      '<button type="button" class="radio-pill" data-val="besar" style="flex-direction:column;gap:6px;padding:12px 18px"><svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="1" width="24" height="24" rx="4"/><rect x="12" y="8" width="10" height="10" rx="2"/></svg><span>Besar 64, 128, 256 px</span></button></div>' +
       '<p class="hint">Pilihan Lengkap paling aman karena isinya semua ukuran, dari favicon kecil di tab browser sampai ikon besar di desktop. Format ICO memang format ikonnya Windows dan website, jadi untuk Linux dan macOS file ini tidak dipakai: Linux memakai ikon PNG atau SVG, macOS memakai format ICNS. Kalau gambar kamu tidak persegi, gambarnya diperkecil utuh lalu ditaruh di tengah bidang persegi, sisa ruangnya transparan. Bentuk gambar tidak berubah, tidak jadi gepeng atau lonjong.</p>';
     wirePills(box.querySelector("#optIcoSizes"));
   } else if (tool.options === "vektorisasi"){
