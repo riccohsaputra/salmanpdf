@@ -438,7 +438,12 @@
   .bp-editor table{border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 0}
   .bp-editor td,.bp-editor th{border:1px solid var(--line-2);padding:6px 8px;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;min-width:0}
   .bp-editor th{background:var(--surface-2);font-weight:700}
-  .bp-editor img{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:4px}
+  .bp-editor img{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:4px;cursor:grab;touch-action:none}
+  .bp-editor img.bp-img-sel{outline:2px solid var(--red);outline-offset:2px}
+  .bp-img-bar{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--surface-2);border:1px solid var(--line-2);border-top:0;font-size:12.5px}
+  .bp-img-bar.open{display:flex}
+  .bp-img-bar input[type=range]{flex:1;min-width:110px}
+  .bp-drop-line{height:3px;background:var(--red);border-radius:2px;margin:2px 0;pointer-events:none}
   @media(max-width:420px){
     .bp-toolbar{gap:5px;padding:6px}
     .bp-btn{padding:6px 8px}
@@ -2406,6 +2411,12 @@ function buildOptions(tool){
         '</div>' +
       '</div>' +
       '<div class="bp-editor" id="bpEditor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="' + tx("Area ketik dokumen", "Document editor area") + '" data-placeholder="' + tx("Mulai ketik dokumenmu di sini...", "Start typing your document here...") + '"></div>' +
+      '<div class="bp-img-bar" id="bpImgBar"><span>' + tx("Gambar terpilih, seret untuk memindah. Lebar:", "Image selected, drag to move. Width:") + '</span>' +
+      '<input type="range" id="bpImgWidth" min="15" max="100" value="100" aria-label="' + tx("Lebar gambar persen", "Image width percent") + '" /><span id="bpImgWidthVal">100%</span>' +
+      '<button type="button" class="bp-btn" id="bpImgLeft">' + tx("Kiri", "Left") + '</button>' +
+      '<button type="button" class="bp-btn" id="bpImgCenter">' + tx("Tengah", "Center") + '</button>' +
+      '<button type="button" class="bp-btn" id="bpImgRight">' + tx("Kanan", "Right") + '</button>' +
+      '<button type="button" class="bp-btn" id="bpImgDel">' + tx("Hapus gambar", "Delete image") + '</button></div>' +
       '</div>' +
       '<h3 style="margin-top:18px">' + tx("Ukuran kertas", "Paper size") + '</h3><div class="radio-row" id="optBpPaper">' +
         '<button type="button" class="radio-pill' + (bpPaperAct === "a4" ? " active" : "") + '" data-val="a4">A4</button>' +
@@ -2915,6 +2926,88 @@ function setupBuatPdf(){
   var famSel = $("bpFontFam"), sizeSel = $("bpFontSize");
   if (famSel) famSel.addEventListener("change", function(){ bpApplySpanStyle("fontFamily", famSel.value); });
   if (sizeSel) sizeSel.addEventListener("change", function(){ bpApplySpanStyle("fontSize", sizeSel.value + "pt"); });
+
+  /* Gambar: klik pilih, seret pindah posisi, atur lebar dan rata */
+  var bpSelImg = null;
+  var imgBar = $("bpImgBar"), imgWidth = $("bpImgWidth"), imgWidthVal = $("bpImgWidthVal");
+  function bpSelectImg(img){
+    ed.querySelectorAll("img.bp-img-sel").forEach(function(x){ x.classList.remove("bp-img-sel"); });
+    bpSelImg = img || null;
+    if (bpSelImg) {
+      bpSelImg.classList.add("bp-img-sel");
+      var pct = parseInt(bpSelImg.style.width, 10) || 100;
+      if (imgWidth) imgWidth.value = pct;
+      if (imgWidthVal) imgWidthVal.textContent = pct + "%";
+    }
+    if (imgBar) imgBar.classList.toggle("open", !!bpSelImg);
+  }
+  ed.addEventListener("click", function(e){
+    if (e.target.tagName === "IMG") bpSelectImg(e.target);
+    else if (!e.target.closest || !e.target.closest("img")) bpSelectImg(null);
+  });
+  if (imgWidth) imgWidth.addEventListener("input", function(){
+    if (!bpSelImg) return;
+    bpSelImg.style.width = imgWidth.value + "%";
+    if (imgWidthVal) imgWidthVal.textContent = imgWidth.value + "%";
+    syncDraft();
+  });
+  function bpImgAlign(mode){
+    if (!bpSelImg) return;
+    bpSelImg.style.marginLeft = mode === "left" ? "0" : "auto";
+    bpSelImg.style.marginRight = mode === "right" ? "0" : "auto";
+    bpSelImg.dataset.align = mode;
+    syncDraft();
+  }
+  var bL = $("bpImgLeft"), bC = $("bpImgCenter"), bR = $("bpImgRight"), bD = $("bpImgDel");
+  if (bL) bL.addEventListener("click", function(){ bpImgAlign("left"); });
+  if (bC) bC.addEventListener("click", function(){ bpImgAlign("center"); });
+  if (bR) bR.addEventListener("click", function(){ bpImgAlign("right"); });
+  if (bD) bD.addEventListener("click", function(){
+    if (!bpSelImg) return;
+    bpSelImg.remove();
+    bpSelectImg(null);
+    syncDraft();
+  });
+  var dragImg = null, dropLine = null, dragMoved = false;
+  ed.addEventListener("pointerdown", function(e){
+    if (e.target.tagName !== "IMG") return;
+    e.preventDefault();
+    bpSelectImg(e.target);
+    dragImg = e.target;
+    dragMoved = false;
+    dropLine = document.createElement("div");
+    dropLine.className = "bp-drop-line";
+    dropLine.contentEditable = "false";
+    function onMove(ev){
+      if (!dragImg) return;
+      dragMoved = true;
+      var blocks = Array.prototype.filter.call(ed.children, function(ch){ return ch !== dragImg && ch !== dropLine; });
+      var placed = false;
+      for (var i = 0; i < blocks.length; i++) {
+        var r = blocks[i].getBoundingClientRect();
+        if (ev.clientY < r.top + r.height / 2) {
+          ed.insertBefore(dropLine, blocks[i]);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) ed.appendChild(dropLine);
+    }
+    function onUp(){
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      if (dragImg && dragMoved && dropLine && dropLine.parentNode === ed) {
+        ed.insertBefore(dragImg, dropLine);
+        syncDraft();
+        toast(tx("Gambar dipindah.", "Image moved."));
+      }
+      if (dropLine) dropLine.remove();
+      dragImg = null;
+      dropLine = null;
+    }
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+  });
 
   var imgBtn = $("bpBtnImg"), imgInput = $("bpImgInput");
   if (imgBtn && imgInput) {
@@ -9390,7 +9483,7 @@ var processors = {
         if (tag === "img") {
           if (hasMeaningfulRuns(runs)) blocks.push({ type: "para", align: align, runs: trimRuns(runs) });
           runs.length = 0;
-          if (node.getAttribute("src")) blocks.push({ type: "image", src: node.getAttribute("src"), align: align });
+          if (node.getAttribute("src")) blocks.push({ type: "image", src: node.getAttribute("src"), align: node.dataset.align || align, widthPct: parseInt(node.style.width, 10) || 0 });
           return;
         }
         if (tag === "table") {
@@ -9524,7 +9617,7 @@ var processors = {
           }
           if (tag === "img") {
             flushPending();
-            if (node.getAttribute("src")) blocks.push({ type: "image", src: node.getAttribute("src"), align: readAlign(node, baseAlign) });
+            if (node.getAttribute("src")) blocks.push({ type: "image", src: node.getAttribute("src"), align: node.dataset.align || readAlign(node, baseAlign), widthPct: parseInt(node.style.width, 10) || 0 });
             continue;
           }
           if (tag === "table") {
@@ -9849,6 +9942,11 @@ var processors = {
             var emb = await embedImageFromSrc(b.src);
             var natW = emb.width * 0.75;
             var natH = emb.height * 0.75;
+            if (b.widthPct && b.widthPct > 0 && b.widthPct < 100) {
+              var targetW = contentW * b.widthPct / 100;
+              natH = natH * targetW / natW;
+              natW = targetW;
+            }
             var scale = Math.min(1, contentW / natW, maxPageH / natH);
             if (!isFinite(scale) || scale <= 0) scale = 1;
             var drawW = natW * scale;
