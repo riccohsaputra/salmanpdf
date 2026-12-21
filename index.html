@@ -9655,6 +9655,7 @@ var processors = {
           buatPdfCustomRight = Math.max(18, tw(wAttr(pgMar, "right"), 56));
         }
       }
+      html = html.replace(/(<p><br><\/p>\s*){2,}/g, "<p><br></p>");
       buatPdfDraft = html;
       try { localStorage.setItem("salmanpdf-buatpdf-draft", html); } catch (e) {}
       buatPdfOutName = baseName(item.file.name) + ".pdf";
@@ -9742,6 +9743,8 @@ var processors = {
       function trimRuns(runs){
         var out = runs.slice();
         while (out.length && !out[0].br && !out[0].t) out.shift();
+        while (out.length && (out[out.length - 1].br || !(out[out.length - 1].t || "").trim())) out.pop();
+        while (out.length && (out[0].br || !(out[0].t || "").trim())) out.shift();
         return out;
       }
       function parseInlineInto(node, sty, runs, blocks, align){
@@ -10108,7 +10111,7 @@ var processors = {
           var font = pickFont(wd);
           var wdSize = tokSize(wd, size);
           var ww = font.widthOfTextAtSize(wd.t, wdSize) + (wd.space ? extraPerSpace : 0);
-          if (wd.space && ww < wdSize * 0.28) ww = wdSize * 0.28;
+          if (wd.space && ww < wdSize * 0.3) ww = wdSize * 0.3;
           if (!wd.space) {
             var wdColor = textColor;
             var cm = String(wd.color || "").match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
@@ -10276,7 +10279,7 @@ var processors = {
           var tSize = colCount > 6 ? 9 : 10;
           var tLineH = tSize * 1.38;
           var padX = 5;
-          var padY = 4.5;
+          var padY = 2;
           y -= 4;
           for (var rIdx = 0; rIdx < b.rows.length; rIdx++) {
             var row = b.rows[rIdx];
@@ -10303,7 +10306,7 @@ var processors = {
                 var ln2 = wc2.lines[lh];
                 if (ln2 && ln2.maxSize && ln2.maxSize > lhMax) lhMax = ln2.maxSize;
               });
-              lineHeights.push(lhMax * 1.24);
+              lineHeights.push(lhMax * 1.15);
             }
             var fullRowH = lineHeights.reduce(function(a, b2){ return a + b2; }, 0) + padY * 2;
             for (var imIdx = 0; imIdx < wrappedCells.length; imIdx++) {
@@ -10319,9 +10322,9 @@ var processors = {
                 } catch (e) { skippedImages++; }
               }
             }
-            if (fullRowH > lineHeights.reduce(function(a, b2){ return a + b2; }, 0) + padY * 2) {
-              lineHeights = [fullRowH - padY * 2];
-              maxLineCount = 1;
+            var linesTotalH = lineHeights.reduce(function(a, b2){ return a + b2; }, 0);
+            if (fullRowH > linesTotalH + padY * 2 && lineHeights.length) {
+              lineHeights[lineHeights.length - 1] += fullRowH - padY * 2 - linesTotalH;
             }
             if (fullRowH <= maxPageH && y - fullRowH < marginBottom) newPage();
             var lineOffset = 0;
