@@ -7,7 +7,7 @@
 <meta name="google-site-verification" content="aQpCPPv7HGCLG1kQ2vLwUkHUzLoHa9rOcUkJconS-Lk" />
 <meta name="google-site-verification" content="Nwak_M_T7J5VfQE1UYx0-s6F0PYZyeR9Ynrb6jOPw9Q" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="SalmanPDF, 49 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
+<meta name="description" content="SalmanPDF, 50 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
 <meta name="keywords" content="salmanpdf, salman pdf, gabung pdf, pisah pdf, kompres pdf, edit pdf online, tanda tangan pdf, watermark pdf, putar pdf, crop pdf, kunci pdf, buka password pdf, html ke pdf, kompres gambar" />
 <meta name="robots" content="index, follow" />
 <meta name="author" content="Ricco Abu Salman" />
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SalmanPDF" />
 <meta property="og:title" content="SalmanPDF | Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
-<meta property="og:description" content="49 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
+<meta property="og:description" content="50 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
 <meta property="og:url" content="https://salmanpdf.com/" />
 <meta property="og:locale" content="id_ID" />
 <meta property="og:image" content="https://salmanpdf.com/og-image.png" />
@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://salmanpdf.com/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="SalmanPDF | Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
-<meta name="twitter:description" content="49 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server." />
+<meta name="twitter:description" content="50 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server." />
 <meta name="color-scheme" content="light dark" />
 <script>
 (function(){var t="light";try{var s=localStorage.getItem("salmanpdf-theme");if(s==="dark"||s==="light"){t=s;}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){t="dark";}}catch(e){}document.documentElement.setAttribute("data-theme",t);})();
@@ -855,6 +855,10 @@ var TOOLS = [
     title:"Buat PDF", desc:"Editor dokumen visual seperti Word mini langsung di browser: ketik langsung, atur tebal, miring, garis bawah, judul, daftar, perataan, tabel, sampai sisip gambar, lalu klik Buat PDF. Teks di hasil PDF adalah teks asli yang bisa diseleksi dan disalin, 100% diproses di browser. Draf tersimpan otomatis di browser kamu sendiri, jadi tetap ada saat halaman dibuka lagi. Klik Hapus Sesi untuk menghapusnya.",
     cardDesc:"Editor visual seperti Word mini, tulis & atur format lalu unduh PDF berteks asli.",
     accept:"", acceptLabel:"", multiple:false, reorder:false, minFiles:0, noUpload:true, actionLabel:"Buat PDF", options:"buatpdf" },
+  { id:"word-pdf", cat:"konversi", catLabel:"Konversi", color:"#2E5FA3", icon:"edit-teks",
+    title:"Word ke PDF", desc:"Ubah dokumen Word (.docx) menjadi PDF langsung di browser, file tidak diunggah ke server. Judul, tebal, miring, garis bawah, daftar, tabel, dan gambar di dalam dokumen ikut terbawa, teks hasil PDF adalah teks asli yang bisa diseleksi. Tata letak rumit seperti kolom koran, kotak teks melayang, dan font khusus bisa berubah. Format lama .doc belum didukung, simpan dulu sebagai .docx dari Word.",
+    cardDesc:"Dokumen Word .docx jadi PDF, judul, daftar, tabel, dan gambar ikut terbawa.",
+    accept:".docx", acceptLabel:"Word .docx", multiple:false, reorder:false, minFiles:1, actionLabel:"Ubah ke PDF", options:"wordpdf", dzTitle:"Pilih File Word" },
   { id:"teks-pdf", cat:"konversi", catLabel:"Konversi", color:"#935116", icon:"type",
     title:"Teks / Markdown ke PDF", desc:"Ubah teks biasa atau Markdown menjadi PDF rapi: tulis atau tempel teksnya, atau pilih file .txt/.md. Markdown dasar didukung, judul (#), tebal (**), miring (*), daftar (-), dan kode (`). Teks di hasil PDF adalah teks asli yang bisa diseleksi dan disalin.",
     cardDesc:"Tulis teks atau Markdown, jadi PDF rapi yang teksnya bisa disalin.",
@@ -972,6 +976,7 @@ var TOOLS_EN = {
   "optimasi-web": { title:"Optimize for Web", desc:"Reorganize a PDF's structure (linearization) so the first page displays immediately when the file is opened online, without waiting for the whole file to download - ideal for PDFs uploaded to a website or shared via link. The file may grow slightly; the benefit is display speed, not size. The engine (qpdf) is downloaded once from the internet on first use; your file stays only in this browser.", cardDesc:"PDFs display faster when opened online - qpdf linearization.", action:"Optimize PDF", dz:"Choose a PDF" },
   "ekstrak-gambar": { title:"Extract Images from PDF", desc:"Pull every image embedded in a PDF out as separate image files (PNG or JPG), at their original resolution. The same image reused across pages is extracted only once. Note: vector logos and illustrations (lines) are not embedded images, so they are not extracted - use the PDF to JPG / PNG tool for those.", cardDesc:"Every image inside a PDF as separate files, original resolution.", action:"Extract Images", dz:"Choose a PDF" },
   "buat-pdf": { title:"Create PDF", desc:"A visual document editor like a mini Word right in your browser: type directly, format bold, italic, underline, headings, lists, alignment, tables, and insert images, then click Create PDF. The resulting PDF contains real selectable and copyable text, processed 100% in your browser. Your draft is saved automatically in your own browser, so it is still here when you come back. Click Clear Session to delete it.", cardDesc:"Mini visual document editor: write, format, and download real-text PDF.", action:"Create PDF", dz:"" },
+  "word-pdf": { title:"Word to PDF", desc:"Turn a Word document (.docx) into PDF right in your browser; the file is never uploaded. Headings, bold, italic, underline, lists, tables, and images carry over, and the resulting PDF text is real selectable text. Complex layouts such as newspaper columns, floating text boxes, and custom fonts may change. The old .doc format is not supported yet; save as .docx from Word first.", cardDesc:"Word .docx documents become PDF, with headings, lists, tables, and images.", action:"Convert to PDF", dz:"Choose a Word File" },
   "teks-pdf": { title:"Text / Markdown to PDF", desc:"Turn plain text or Markdown into a tidy PDF: type or paste the text, or choose a .txt/.md file. Basic Markdown is supported - headings (#), bold (**), italic (*), lists (-), and code (`). The text in the resulting PDF is real text that can be selected and copied.", cardDesc:"Write text or Markdown, get a tidy PDF with copyable text.", action:"Create PDF", dz:"Choose a Text File" }
 };
 function tTitle(tool){ var e = TOOLS_EN[tool.id]; return LANG === "en" && e ? e.title : tool.title; }
@@ -2357,6 +2362,9 @@ function buildOptions(tool){
       '<h3>Password PDF (bila ada)</h3>' +
       '<div class="opt-row"><div class="field"><input type="password" id="optWebPw" placeholder="Kosongkan bila PDF tidak berpassword" aria-label="Password PDF (bila ada)" autocomplete="off" /></div></div>' +
       '<p class="hint">Linearisisasi menyusun ulang isi PDF agar halaman pertama tampil seketika saat dibuka online. Ukuran file bisa sedikit bertambah. Alat bantunya diunduh sekali dari internet saat pertama kali dipakai; filemu tetap hanya di browser ini.</p>';
+  } else if (tool.options === "wordpdf"){
+    box.innerHTML =
+      '<p class="hint">' + tx("Pilih file Word .docx, lalu klik Ubah ke PDF. Isi dokumen dibuka di editor Buat PDF dan langsung dijadikan PDF, jadi kamu bisa memeriksa atau mengubahnya lagi di sana. Draf editor kamu sebelumnya akan tertimpa isi dokumen ini.", "Choose a Word .docx file, then click Convert to PDF. The document opens in the Create PDF editor and is turned into PDF right away, so you can check or edit it there. Your previous editor draft will be replaced by this document.") + '</p>';
   } else if (tool.options === "buatpdf"){
     var bpPaperAct = buatPdfPaper || "a4";
     var bpMarginAct = buatPdfMargin || "normal";
@@ -2821,6 +2829,7 @@ function setupTeksPdf(){
 
 /* ---------- Buat PDF (editor dokumen visual, draf hanya di memori) ---------- */
 var buatPdfDraft = "";
+var buatPdfOutName = "";
 var buatPdfPaper = "a4";
 var buatPdfMargin = "normal";
 var savedBpRange = null;
@@ -9392,6 +9401,222 @@ var processors = {
     })();
   },
 
+  "word-pdf": function(){
+    return (async function(){
+      var item = state.files[0];
+      if (!item) throw new Error(tx("Pilih file Word .docx dulu.", "Choose a Word .docx file first."));
+      if (!/\.docx$/i.test(item.file.name)) {
+        throw new Error(tx("File ini bukan .docx. Format lama .doc belum didukung, buka di Word lalu simpan sebagai .docx.", "This file is not a .docx. The old .doc format is not supported yet; open it in Word and save as .docx."));
+      }
+      setProgress(10, tx("Membaca dokumen Word…", "Reading the Word document..."));
+      var buf = await item.file.arrayBuffer();
+      var zip;
+      try { zip = await JSZip.loadAsync(buf); }
+      catch (e) { throw new Error(tx("File ini tidak bisa dibaca sebagai dokumen Word .docx, mungkin rusak atau formatnya lain.", "This file cannot be read as a Word .docx document; it may be damaged or in another format.")); }
+      var docFile = zip.file("word/document.xml");
+      if (!docFile) throw new Error(tx("Isi dokumen Word tidak ditemukan di file ini, mungkin bukan .docx yang valid.", "No Word document content was found in this file; it may not be a valid .docx."));
+      var xmlText = await docFile.async("string");
+      var xml = new DOMParser().parseFromString(xmlText, "text/xml");
+      if (xml.querySelector("parsererror")) throw new Error(tx("Dokumen Word ini rusak dan tidak bisa dibaca.", "This Word document is damaged and cannot be read."));
+
+      /* relasi gambar */
+      var rels = {};
+      var relFile = zip.file("word/_rels/document.xml.rels");
+      if (relFile) {
+        var relXml = new DOMParser().parseFromString(await relFile.async("string"), "text/xml");
+        relXml.querySelectorAll("Relationship").forEach(function(r){
+          rels[r.getAttribute("Id")] = r.getAttribute("Target") || "";
+        });
+      }
+      /* format penomoran daftar */
+      var numFmt = {};
+      var numFile = zip.file("word/numbering.xml");
+      if (numFile) {
+        var numXml = new DOMParser().parseFromString(await numFile.async("string"), "text/xml");
+        var absFmt = {};
+        numXml.querySelectorAll("abstractNum").forEach(function(an){
+          var lvl = an.querySelector("lvl");
+          var fmt = lvl ? (lvl.querySelector("numFmt") || {}).getAttribute ? (lvl.querySelector("numFmt").getAttribute("w:val") || lvl.querySelector("numFmt").getAttribute("val")) : "" : "";
+          absFmt[an.getAttribute("w:abstractNumId") || an.getAttribute("abstractNumId")] = fmt || "";
+        });
+        numXml.querySelectorAll("num").forEach(function(n){
+          var abs = n.querySelector("abstractNumId");
+          if (abs) numFmt[n.getAttribute("w:numId") || n.getAttribute("numId")] = absFmt[abs.getAttribute("w:val") || abs.getAttribute("val")] || "";
+        });
+      }
+      function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+      function wAttr(el, name){
+        if (!el) return "";
+        return el.getAttribute("w:" + name) || el.getAttribute(name) || "";
+      }
+      function wChild(el, tag){
+        if (!el) return null;
+        for (var i = 0; i < el.children.length; i++) {
+          if (el.children[i].localName === tag) return el.children[i];
+        }
+        return null;
+      }
+      function wDesc(el, tag){
+        if (!el) return null;
+        var all = el.getElementsByTagName("*");
+        for (var i = 0; i < all.length; i++) if (all[i].localName === tag) return all[i];
+        return null;
+      }
+      var imgCache = {};
+      async function imageDataUri(rid){
+        if (imgCache[rid]) return imgCache[rid];
+        var target = rels[rid] || "";
+        var path = target.replace(/^\//, "").replace(/^word\//, "");
+        var f = zip.file("word/" + path) || zip.file(path);
+        if (!f) return "";
+        var ext = (path.split(".").pop() || "").toLowerCase();
+        var mime = ext === "png" ? "image/png" : (ext === "jpg" || ext === "jpeg") ? "image/jpeg" : ext === "gif" ? "image/gif" : ext === "bmp" ? "image/bmp" : "";
+        if (!mime) return "";
+        var b64 = await f.async("base64");
+        imgCache[rid] = "data:" + mime + ";base64," + b64;
+        return imgCache[rid];
+      }
+      async function runHtml(r){
+        var rPr = wChild(r, "rPr");
+        var bold = !!(rPr && wChild(rPr, "b") && wAttr(wChild(rPr, "b"), "val") !== "false" && wAttr(wChild(rPr, "b"), "val") !== "0");
+        var ital = !!(rPr && wChild(rPr, "i") && wAttr(wChild(rPr, "i"), "val") !== "false" && wAttr(wChild(rPr, "i"), "val") !== "0");
+        var under = !!(rPr && wChild(rPr, "u") && wAttr(wChild(rPr, "u"), "val") !== "none");
+        var szEl = rPr ? wChild(rPr, "sz") : null;
+        var sz = szEl ? parseInt(wAttr(szEl, "val"), 10) / 2 : 0;
+        var fontsEl = rPr ? wChild(rPr, "rFonts") : null;
+        var fontName = fontsEl ? (wAttr(fontsEl, "ascii") || wAttr(fontsEl, "hAnsi") || "") : "";
+        var out = "";
+        for (var i = 0; i < r.children.length; i++) {
+          var ch = r.children[i];
+          if (ch.localName === "t") out += esc(ch.textContent || "");
+          else if (ch.localName === "tab") out += "    ";
+          else if (ch.localName === "br" || ch.localName === "cr") out += "<br>";
+          else if (ch.localName === "drawing" || ch.localName === "pict") {
+            var blip = wDesc(ch, "blip");
+            var rid = blip ? (blip.getAttribute("r:embed") || blip.getAttribute("embed") || "") : "";
+            if (rid) {
+              var uri = await imageDataUri(rid);
+              if (uri) out += '<img src="' + uri + '" alt="" />';
+            }
+          }
+        }
+        if (!out) return "";
+        if (out.indexOf("<img") === 0 && out.indexOf("</") === -1) return out;
+        var style = "";
+        if (sz && sz >= 6 && sz <= 72 && sz !== 11) style += "font-size:" + sz + "pt;";
+        var fl = fontName.toLowerCase();
+        if (fl.indexOf("times") !== -1 || fl.indexOf("georgia") !== -1 || fl.indexOf("garamond") !== -1) style += "font-family:'Times New Roman', Times, serif;";
+        else if (fl.indexOf("courier") !== -1 || fl.indexOf("consolas") !== -1) style += "font-family:'Courier New', Courier, monospace;";
+        if (style) out = '<span style="' + style + '">' + out + "</span>";
+        if (under) out = "<u>" + out + "</u>";
+        if (ital) out = "<i>" + out + "</i>";
+        if (bold) out = "<b>" + out + "</b>";
+        return out;
+      }
+      async function paraHtml(p, inTable){
+        var pPr = wChild(p, "pPr");
+        var styleEl = pPr ? wChild(pPr, "pStyle") : null;
+        var styleName = styleEl ? wAttr(styleEl, "val") : "";
+        var jc = pPr ? wChild(pPr, "jc") : null;
+        var align = jc ? wAttr(jc, "val") : "";
+        var numPr = pPr ? wChild(pPr, "numPr") : null;
+        var inner = "";
+        for (var i = 0; i < p.children.length; i++) {
+          var ch = p.children[i];
+          if (ch.localName === "r") inner += await runHtml(ch);
+          else if (ch.localName === "hyperlink" || ch.localName === "smartTag" || ch.localName === "ins") {
+            var rs = ch.getElementsByTagName("*");
+            for (var j = 0; j < rs.length; j++) {
+              if (rs[j].localName === "r" && rs[j].parentNode === ch) inner += await runHtml(rs[j]);
+            }
+          }
+        }
+        var alignStyle = "";
+        if (align === "center") alignStyle = ' style="text-align:center"';
+        else if (align === "right" || align === "end") alignStyle = ' style="text-align:right"';
+        else if (align === "both" || align === "distribute") alignStyle = ' style="text-align:justify"';
+        if (/^Heading1/i.test(styleName) || /^Title/i.test(styleName)) return { html: "<h1" + alignStyle + ">" + inner + "</h1>" };
+        if (/^Heading2/i.test(styleName)) return { html: "<h2" + alignStyle + ">" + inner + "</h2>" };
+        if (/^Heading[3-9]/i.test(styleName)) return { html: "<h2" + alignStyle + ">" + inner + "</h2>" };
+        if (numPr && !inTable) {
+          var numIdEl = wChild(numPr, "numId");
+          var fmt = numIdEl ? (numFmt[wAttr(numIdEl, "val")] || "") : "";
+          var ordered = fmt && fmt !== "bullet";
+          return { list: ordered ? "ol" : "ul", html: "<li" + alignStyle + ">" + inner + "</li>" };
+        }
+        if (!inner.trim()) return { html: "<p><br></p>" };
+        return { html: "<p" + alignStyle + ">" + inner + "</p>" };
+      }
+      async function tableHtml(tbl){
+        var rows = [];
+        for (var i = 0; i < tbl.children.length; i++) {
+          var tr = tbl.children[i];
+          if (tr.localName !== "tr") continue;
+          var cells = [];
+          for (var j = 0; j < tr.children.length; j++) {
+            var tc = tr.children[j];
+            if (tc.localName !== "tc") continue;
+            var cellInner = "";
+            for (var k = 0; k < tc.children.length; k++) {
+              if (tc.children[k].localName === "p") {
+                var ph = await paraHtml(tc.children[k], true);
+                cellInner += ph.html.replace(/^<p[^>]*>/, "").replace(/<\/p>$/, "");
+                if (k < tc.children.length - 1) cellInner += "<br>";
+              }
+            }
+            cells.push(cellInner);
+          }
+          if (cells.length) rows.push(cells);
+        }
+        if (!rows.length) return "";
+        var out = "<table>";
+        rows.forEach(function(row, ri){
+          out += "<tr>";
+          row.forEach(function(cell){
+            out += (ri === 0 ? "<th>" : "<td>") + cell + (ri === 0 ? "</th>" : "</td>");
+          });
+          out += "</tr>";
+        });
+        return out + "</table>";
+      }
+      setProgress(35, tx("Menyusun isi dokumen…", "Laying out the document..."));
+      var body = wDesc(xml, "body");
+      if (!body) throw new Error(tx("Isi dokumen Word tidak ditemukan.", "Word document content was not found."));
+      var html = "";
+      var openList = null;
+      for (var bi = 0; bi < body.children.length; bi++) {
+        var node = body.children[bi];
+        if (node.localName === "p") {
+          var res = await paraHtml(node, false);
+          if (res.list) {
+            if (openList !== res.list) {
+              if (openList) html += "</" + openList + ">";
+              html += "<" + res.list + ">";
+              openList = res.list;
+            }
+            html += res.html;
+          } else {
+            if (openList) { html += "</" + openList + ">"; openList = null; }
+            html += res.html;
+          }
+        } else if (node.localName === "tbl") {
+          if (openList) { html += "</" + openList + ">"; openList = null; }
+          html += await tableHtml(node);
+        }
+      }
+      if (openList) html += "</" + openList + ">";
+      if (!html.replace(/<[^>]+>/g, "").trim() && html.indexOf("<img") === -1) {
+        throw new Error(tx("Dokumen Word ini kosong, tidak ada isi yang bisa dijadikan PDF.", "This Word document is empty; there is nothing to turn into PDF."));
+      }
+      buatPdfDraft = html;
+      try { localStorage.setItem("salmanpdf-buatpdf-draft", html); } catch (e) {}
+      buatPdfOutName = baseName(item.file.name) + ".pdf";
+      openTool("buat-pdf");
+      toast(tx("Dokumen Word dibuka di editor Buat PDF, PDF-nya langsung dibuat.", "Word document opened in the Create PDF editor; the PDF is being created."));
+      return processors["buat-pdf"]();
+    })();
+  },
+
   "buat-pdf": function(){
     return (async function(){
       var ed = $("bpEditor");
@@ -10029,7 +10254,8 @@ var processors = {
       setProgress(90, tx("Menyimpan hasil…", "Saving the result..."));
       var bytes = await doc.save();
       var blob = new Blob([bytes], { type: "application/pdf" });
-      var outName = "dokumen.pdf";
+      var outName = buatPdfOutName || "dokumen.pdf";
+      buatPdfOutName = "";
       var url = downloadBlob(blob, outName);
       setProgress(100, tx("Selesai", "Done"));
       var msg = tx("PDF berhasil dibuat (<b>", "PDF created (<b>") + doc.getPageCount() +
