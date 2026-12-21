@@ -9483,6 +9483,8 @@ var processors = {
         var under = !!(rPr && wChild(rPr, "u") && wAttr(wChild(rPr, "u"), "val") !== "none");
         var szEl = rPr ? wChild(rPr, "sz") : null;
         var sz = szEl ? parseInt(wAttr(szEl, "val"), 10) / 2 : 0;
+        var colorEl = rPr ? wChild(rPr, "color") : null;
+        var colorVal = colorEl ? wAttr(colorEl, "val") : "";
         var fontsEl = rPr ? wChild(rPr, "rFonts") : null;
         var fontName = fontsEl ? (wAttr(fontsEl, "ascii") || wAttr(fontsEl, "hAnsi") || "") : "";
         var out = "";
@@ -9491,9 +9493,13 @@ var processors = {
           if (ch.localName === "t") out += esc(ch.textContent || "");
           else if (ch.localName === "tab") out += "    ";
           else if (ch.localName === "br" || ch.localName === "cr") out += "<br>";
-          else if (ch.localName === "drawing" || ch.localName === "pict") {
+          else if (ch.localName === "drawing" || ch.localName === "pict" || ch.localName === "AlternateContent" || ch.localName === "object") {
             var blip = wDesc(ch, "blip");
             var rid = blip ? (blip.getAttribute("r:embed") || blip.getAttribute("embed") || "") : "";
+            if (!rid) {
+              var idata = wDesc(ch, "imagedata");
+              rid = idata ? (idata.getAttribute("r:id") || idata.getAttribute("id") || "") : "";
+            }
             if (rid) {
               var uri = await imageDataUri(rid);
               if (uri) out += '<img src="' + uri + '" alt="" />';
@@ -9503,6 +9509,7 @@ var processors = {
         if (!out) return "";
         if (out.indexOf("<img") === 0 && out.indexOf("</") === -1) return out;
         var style = "";
+        if (/^[0-9A-Fa-f]{6}$/.test(colorVal) && colorVal.toUpperCase() !== "000000") style += "color:#" + colorVal + ";";
         if (sz && sz >= 6 && sz <= 72 && sz !== 11) style += "font-size:" + sz + "pt;";
         var fl = fontName.toLowerCase();
         if (fl.indexOf("times") !== -1 || fl.indexOf("georgia") !== -1 || fl.indexOf("garamond") !== -1) style += "font-family:'Times New Roman', Times, serif;";
@@ -9542,7 +9549,8 @@ var processors = {
           var numIdEl = wChild(numPr, "numId");
           var fmt = numIdEl ? (numFmt[wAttr(numIdEl, "val")] || "") : "";
           var ordered = fmt && fmt !== "bullet";
-          return { list: ordered ? "ol" : "ul", html: "<li" + alignStyle + ">" + inner + "</li>" };
+          var listType = fmt === "lowerLetter" ? ' type="a"' : fmt === "upperLetter" ? ' type="A"' : "";
+          return { list: ordered ? "ol" : "ul", listType: listType, html: "<li" + alignStyle + ">" + inner + "</li>" };
         }
         if (!inner.trim()) return { html: "<p><br></p>" };
         return { html: "<p" + alignStyle + ">" + inner + "</p>" };
@@ -9564,7 +9572,10 @@ var processors = {
                 if (k < tc.children.length - 1) cellInner += "<br>";
               }
             }
-            cells.push(cellInner);
+            var tcPr = wChild(tc, "tcPr");
+            var gs = tcPr ? wChild(tcPr, "gridSpan") : null;
+            var span = gs ? parseInt(wAttr(gs, "val"), 10) || 1 : 1;
+            cells.push({ inner: cellInner, span: span });
           }
           if (cells.length) rows.push(cells);
         }
@@ -9573,7 +9584,8 @@ var processors = {
         rows.forEach(function(row, ri){
           out += "<tr>";
           row.forEach(function(cell){
-            out += (ri === 0 ? "<th>" : "<td>") + cell + (ri === 0 ? "</th>" : "</td>");
+            var tag = ri === 0 ? "th" : "td";
+            out += "<" + tag + (cell.span > 1 ? ' colspan="' + cell.span + '"' : "") + ">" + cell.inner + "</" + tag + ">";
           });
           out += "</tr>";
         });
@@ -9589,22 +9601,22 @@ var processors = {
         if (node.localName === "p") {
           var res = await paraHtml(node, false);
           if (res.list) {
-            if (openList !== res.list) {
-              if (openList) html += "</" + openList + ">";
-              html += "<" + res.list + ">";
-              openList = res.list;
+            if (openList !== res.list + (res.listType || "")) {
+              if (openList) html += "</" + openList.split(" ")[0] + ">";
+              html += "<" + res.list + (res.listType || "") + ">";
+              openList = res.list + (res.listType || "");
             }
             html += res.html;
           } else {
-            if (openList) { html += "</" + openList + ">"; openList = null; }
+            if (openList) { html += "</" + openList.split(" ")[0] + ">"; openList = null; }
             html += res.html;
           }
         } else if (node.localName === "tbl") {
-          if (openList) { html += "</" + openList + ">"; openList = null; }
+          if (openList) { html += "</" + openList.split(" ")[0] + ">"; openList = null; }
           html += await tableHtml(node);
         }
       }
-      if (openList) html += "</" + openList + ">";
+      if (openList) html += "</" + openList.split(" ")[0] + ">";
       if (!html.replace(/<[^>]+>/g, "").trim() && html.indexOf("<img") === -1) {
         throw new Error(tx("Dokumen Word ini kosong, tidak ada isi yang bisa dijadikan PDF.", "This Word document is empty; there is nothing to turn into PDF."));
       }
@@ -9648,7 +9660,7 @@ var processors = {
         return fallback;
       }
       function readStyle(el, base){
-        var s = { bold: base.bold, ital: base.ital, under: base.under, fam: base.fam || "helvetica", size: base.size || 0 };
+        var s = { bold: base.bold, ital: base.ital, under: base.under, fam: base.fam || "helvetica", size: base.size || 0, color: base.color || "" };
         if (!el || el.nodeType !== 1) return s;
         var tag = el.tagName.toLowerCase();
         if (tag === "b" || tag === "strong" || tag === "h1" || tag === "h2" || tag === "h3" || tag === "th") s.bold = true;
@@ -9668,6 +9680,7 @@ var processors = {
           if (ff.indexOf("courier") !== -1) s.fam = "courier";
           else if (ff.indexOf("times") !== -1) s.fam = "times";
           else if (ff.indexOf("helvetica") !== -1 || ff.indexOf("arial") !== -1) s.fam = "helvetica";
+          if (el.style.color) s.color = String(el.style.color);
           var fsz = String(el.style.fontSize || "").toLowerCase();
           var mPt = fsz.match(/^([0-9.]+)pt$/), mPx = fsz.match(/^([0-9.]+)px$/);
           if (mPt) s.size = parseFloat(mPt[1]);
@@ -9699,7 +9712,7 @@ var processors = {
       function parseInlineInto(node, sty, runs, blocks, align){
         if (node.nodeType === 3) {
           var txt = node.nodeValue || "";
-          if (txt) runs.push({ t: txt, bold: sty.bold, ital: sty.ital, under: sty.under, fam: sty.fam, size: sty.size });
+          if (txt) runs.push({ t: txt, bold: sty.bold, ital: sty.ital, under: sty.under, fam: sty.fam, size: sty.size, color: sty.color });
           return;
         }
         if (node.nodeType !== 1) return;
@@ -9754,19 +9767,22 @@ var processors = {
                 parseInlineInto(ch, cellSty, cellRuns, nestedBlocks, cellAlign);
               }
             }
+            var cellImages = [];
             nestedBlocks.forEach(function(nb){
               if (nb.type === "para" && nb.runs && nb.runs.length) {
                 if (cellRuns.length) cellRuns.push({ br: true });
                 cellRuns = cellRuns.concat(nb.runs);
               }
+              if (nb.type === "image" && nb.src) cellImages.push(nb.src);
             });
-            cells.push({ runs: trimRuns(cellRuns), align: cellAlign, isHeader: isHeader });
+            cells.push({ runs: trimRuns(cellRuns), align: cellAlign, isHeader: isHeader, images: cellImages, span: Math.max(1, parseInt(td.getAttribute('colspan') || '1', 10) || 1) });
           }
           if (cells.length) rows.push(cells);
         }
         return { type: "table", rows: rows };
       }
       function parseList(listEl, ordered, depth, blocks, baseAlign){
+        var markerType = ordered ? (listEl.getAttribute("type") || "") : "";
         var listAlign = readAlign(listEl, baseAlign);
         var idx = 0;
         for (var i = 0; i < listEl.children.length; i++) {
@@ -9787,6 +9803,7 @@ var processors = {
               blocks.push({
                 type: "list",
                 ordered: ordered,
+                markerType: markerType,
                 index: idx,
                 depth: depth,
                 continued: emitted,
@@ -9830,7 +9847,7 @@ var processors = {
           var node = container.childNodes[i];
           if (node.nodeType === 3) {
             if (node.nodeValue && node.nodeValue.length) {
-              pending.push({ t: node.nodeValue, bold: baseSty.bold, ital: baseSty.ital, under: baseSty.under, fam: baseSty.fam, size: baseSty.size });
+              pending.push({ t: node.nodeValue, bold: baseSty.bold, ital: baseSty.ital, under: baseSty.under, fam: baseSty.fam, size: baseSty.size, color: baseSty.color });
             }
             continue;
           }
@@ -9946,9 +9963,9 @@ var processors = {
             if (isSp) {
               var prev = tokens.length ? tokens[tokens.length - 1] : null;
               if (prev && prev.space) return;
-              tokens.push({ t: " ", space: true, bold: r.bold, ital: r.ital, under: r.under, fam: r.fam, size: r.size });
+              tokens.push({ t: " ", space: true, bold: r.bold, ital: r.ital, under: r.under, fam: r.fam, size: r.size, color: r.color });
             } else {
-              tokens.push({ t: part, space: false, bold: r.bold, ital: r.ital, under: r.under, fam: r.fam, size: r.size });
+              tokens.push({ t: part, space: false, bold: r.bold, ital: r.ital, under: r.under, fam: r.fam, size: r.size, color: r.color });
             }
           });
         });
@@ -9975,7 +9992,7 @@ var processors = {
             var ch = tok.t.charAt(i);
             var cw = font.widthOfTextAtSize(ch, tokSize(tok, size));
             if (chunk && chunkW + cw > maxW) {
-              line.push({ t: chunk, space: false, bold: tok.bold, ital: tok.ital, under: tok.under, fam: tok.fam, size: tok.size });
+              line.push({ t: chunk, space: false, bold: tok.bold, ital: tok.ital, under: tok.under, fam: tok.fam, size: tok.size, color: tok.color });
               lineW += chunkW;
               pushLine(false);
               chunk = ch; chunkW = cw;
@@ -9984,7 +10001,7 @@ var processors = {
             }
           }
           if (chunk) {
-            line.push({ t: chunk, space: false, bold: tok.bold, ital: tok.ital, under: tok.under, fam: tok.fam, size: tok.size });
+            line.push({ t: chunk, space: false, bold: tok.bold, ital: tok.ital, under: tok.under, fam: tok.fam, size: tok.size, color: tok.color });
             lineW += chunkW;
           }
         }
@@ -10044,8 +10061,14 @@ var processors = {
           var font = pickFont(wd);
           var wdSize = tokSize(wd, size);
           var ww = font.widthOfTextAtSize(wd.t, wdSize) + (wd.space ? extraPerSpace : 0);
+          if (wd.space && ww < wdSize * 0.28) ww = wdSize * 0.28;
           if (!wd.space) {
-            targetPage.drawText(wd.t, { x: cx, y: baseLineY, size: wdSize, font: font, color: textColor });
+            var wdColor = textColor;
+            var cm = String(wd.color || "").match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
+            var chx = String(wd.color || "").match(/^#([0-9a-f]{6})$/i);
+            if (cm) wdColor = PDFLib.rgb(cm[1] / 255, cm[2] / 255, cm[3] / 255);
+            else if (chx) wdColor = PDFLib.rgb(parseInt(chx[1].slice(0,2),16) / 255, parseInt(chx[1].slice(2,4),16) / 255, parseInt(chx[1].slice(4,6),16) / 255);
+            targetPage.drawText(wd.t, { x: cx, y: baseLineY, size: wdSize, font: font, color: wdColor });
           }
           if (wd.under) {
             if (uStart === null) uStart = cx;
@@ -10139,7 +10162,7 @@ var processors = {
         if (b.type === "list") {
           var lLineH = baseSize * 1.45;
           var baseIndent = b.depth * 18;
-          var markerText = b.ordered ? (b.index + ". ") : "• ";
+          var markerText = b.ordered ? (b.markerType === "a" ? String.fromCharCode(96 + b.index) + ". " : b.markerType === "A" ? String.fromCharCode(64 + b.index) + ". " : b.index + ". ") : "• ";
           var markerW = Math.max(16, fonts.reg.widthOfTextAtSize(markerText, baseSize) + 2);
           var textX = margin + baseIndent + markerW;
           var textW = Math.max(40, contentW - baseIndent - markerW);
@@ -10190,7 +10213,9 @@ var processors = {
         if (b.type === "table" && b.rows.length) {
           var colCount = 0;
           for (var ri = 0; ri < b.rows.length; ri++) {
-            if (b.rows[ri].length > colCount) colCount = b.rows[ri].length;
+            var rowSpan = 0;
+            b.rows[ri].forEach(function(c){ rowSpan += c.span || 1; });
+            if (rowSpan > colCount) colCount = rowSpan;
           }
           if (!colCount) continue;
           var colW = contentW / colCount;
@@ -10203,43 +10228,81 @@ var processors = {
             var row = b.rows[rIdx];
             var wrappedCells = [];
             var maxLineCount = 1;
-            for (var cIdx = 0; cIdx < colCount; cIdx++) {
+            var spanCursor = 0;
+            for (var cIdx = 0; cIdx < row.length; cIdx++) {
               var cell = row[cIdx];
+              var cellSpan = cell.span || 1;
+              var cellW = colW * cellSpan;
               var cLines = cell && cell.runs && cell.runs.length
-                ? wrapRuns(cell.runs, tSize, Math.max(12, colW - padX * 2))
+                ? wrapRuns(cell.runs, tSize, Math.max(12, cellW - padX * 2))
                 : [];
               if (cLines.length > maxLineCount) maxLineCount = cLines.length;
-              wrappedCells.push({ cell: cell, lines: cLines });
+              wrappedCells.push({ cell: cell, lines: cLines, xOff: spanCursor * colW, w: cellW });
+              spanCursor += cellSpan;
             }
-            var fullRowH = maxLineCount * tLineH + padY * 2;
+            var lineHeights = [];
+            for (var lh = 0; lh < maxLineCount; lh++) {
+              var lhMax = tSize;
+              wrappedCells.forEach(function(wc2){
+                var ln2 = wc2.lines[lh];
+                if (ln2 && ln2.maxSize && ln2.maxSize > lhMax) lhMax = ln2.maxSize;
+              });
+              lineHeights.push(lhMax * 1.38);
+            }
+            var fullRowH = lineHeights.reduce(function(a, b2){ return a + b2; }, 0) + padY * 2;
+            for (var imIdx = 0; imIdx < wrappedCells.length; imIdx++) {
+              var wcIm = wrappedCells[imIdx];
+              if (wcIm.cell && wcIm.cell.images && wcIm.cell.images.length) {
+                try {
+                  var embIm = await embedImageFromSrc(wcIm.cell.images[0]);
+                  var imScale = Math.min((wcIm.w - padX * 2) / (embIm.width * 0.75), 150 / (embIm.height * 0.75), 1);
+                  wcIm.imgEmb = embIm;
+                  wcIm.imgW = embIm.width * 0.75 * imScale;
+                  wcIm.imgH = embIm.height * 0.75 * imScale;
+                  if (wcIm.imgH + padY * 2 > fullRowH) fullRowH = wcIm.imgH + padY * 2;
+                } catch (e) { skippedImages++; }
+              }
+            }
+            if (fullRowH > lineHeights.reduce(function(a, b2){ return a + b2; }, 0) + padY * 2) {
+              lineHeights = [fullRowH - padY * 2];
+              maxLineCount = 1;
+            }
             if (fullRowH <= maxPageH && y - fullRowH < margin) newPage();
             var lineOffset = 0;
             while (lineOffset < maxLineCount) {
               var availH = y - margin;
-              var fitLines = Math.floor((availH - padY * 2) / tLineH);
-              if (fitLines < 1) { newPage(); continue; }
-              var take = Math.min(fitLines, maxLineCount - lineOffset);
-              var sliceH = take * tLineH + padY * 2;
+              var take = 0, takeH = 0;
+              while (lineOffset + take < maxLineCount && takeH + lineHeights[lineOffset + take] + padY * 2 <= availH) {
+                takeH += lineHeights[lineOffset + take];
+                take++;
+              }
+              if (take < 1) { newPage(); continue; }
+              var sliceH = takeH + padY * 2;
               var rowBottomY = y - sliceH;
-              for (var cx = 0; cx < colCount; cx++) {
-                var cellX = margin + cx * colW;
+              for (var cx = 0; cx < wrappedCells.length; cx++) {
                 var wc = wrappedCells[cx];
+                var cellX = margin + wc.xOff;
                 var isHdr = wc.cell && wc.cell.isHeader;
                 page.drawRectangle({
                   x: cellX,
                   y: rowBottomY,
-                  width: colW,
+                  width: wc.w,
                   height: sliceH,
                   color: isHdr ? headerBg : undefined,
                   borderColor: borderColor,
                   borderWidth: 0.6
                 });
                 var cAlign = (wc.cell && wc.cell.align) || "left";
+                if (wc.imgEmb && lineOffset === 0) {
+                  page.drawImage(wc.imgEmb, { x: cellX + (wc.w - wc.imgW) / 2, y: y - padY - wc.imgH, width: wc.imgW, height: wc.imgH });
+                }
+                var lineY = y - padY;
                 for (var kl = 0; kl < take; kl++) {
                   var ln = wc.lines[lineOffset + kl];
                   if (ln) {
-                    drawWrappedLine(page, ln, cellX + padX, y - padY - kl * tLineH, tSize, Math.max(12, colW - padX * 2), cAlign);
+                    drawWrappedLine(page, ln, cellX + padX, lineY, tSize, Math.max(12, wc.w - padX * 2), cAlign);
                   }
+                  lineY -= lineHeights[lineOffset + kl];
                 }
               }
               y = rowBottomY;
