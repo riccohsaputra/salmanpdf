@@ -7,7 +7,7 @@
 <meta name="google-site-verification" content="aQpCPPv7HGCLG1kQ2vLwUkHUzLoHa9rOcUkJconS-Lk" />
 <meta name="google-site-verification" content="Nwak_M_T7J5VfQE1UYx0-s6F0PYZyeR9Ynrb6jOPw9Q" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="SalmanPDF, 48 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
+<meta name="description" content="SalmanPDF, 49 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
 <meta name="keywords" content="salmanpdf, salman pdf, gabung pdf, pisah pdf, kompres pdf, edit pdf online, tanda tangan pdf, watermark pdf, putar pdf, crop pdf, kunci pdf, buka password pdf, html ke pdf, kompres gambar" />
 <meta name="robots" content="index, follow" />
 <meta name="author" content="Ricco Abu Salman" />
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SalmanPDF" />
 <meta property="og:title" content="SalmanPDF | Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
-<meta property="og:description" content="48 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
+<meta property="og:description" content="49 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
 <meta property="og:url" content="https://salmanpdf.com/" />
 <meta property="og:locale" content="id_ID" />
 <meta property="og:image" content="https://salmanpdf.com/og-image.png" />
@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://salmanpdf.com/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="SalmanPDF | Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
-<meta name="twitter:description" content="48 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server." />
+<meta name="twitter:description" content="49 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server." />
 <meta name="color-scheme" content="light dark" />
 <script>
 (function(){var t="light";try{var s=localStorage.getItem("salmanpdf-theme");if(s==="dark"||s==="light"){t=s;}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){t="dark";}}catch(e){}document.documentElement.setAttribute("data-theme",t);})();
@@ -409,6 +409,41 @@
   .et-color-input::-webkit-color-swatch-wrapper{padding:2px}
   .et-color-input::-webkit-color-swatch{border:1px solid var(--line-2);border-radius:6px}
   .et-color-input::-moz-color-swatch{border:1px solid var(--line-2);border-radius:6px}
+  /* Buat PDF, editor dokumen visual */
+  .bp-wrap{max-width:100%;overflow:hidden}
+  .bp-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px 10px 0 0;align-items:center}
+  .bp-btn{min-height:40px;min-width:40px;padding:6px 10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.1;transition:background .12s,border-color .12s}
+  .bp-btn:hover{background:var(--bg);border-color:var(--ink-3)}
+  .bp-btn:active{background:var(--red-soft);border-color:var(--red)}
+  .bp-btn:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+  .bp-btn svg{display:block;flex:none}
+  .bp-btn-label{font-size:12.5px;font-weight:600}
+  .bp-sep{width:1px;height:24px;background:var(--line-2);margin:0 2px;flex:none}
+  .bp-table-pop{display:none;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line-2);border-top:0}
+  .bp-table-pop.open{display:flex}
+  .bp-table-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .bp-table-field label{font-size:12px;font-weight:600;color:var(--ink-2)}
+  .bp-table-field input{width:76px;min-height:40px;padding:6px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px}
+  .bp-table-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .bp-table-actions .btn{min-height:40px;padding:6px 12px;font-size:13px}
+  .bp-editor{width:100%;min-height:280px;max-height:600px;overflow-y:auto;overflow-x:hidden;padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-top:0;border-radius:0 0 10px 10px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;word-wrap:break-word;overflow-wrap:break-word;outline:none}
+  .bp-editor:focus{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .bp-editor:empty::before{content:attr(data-placeholder);color:var(--ink-3);pointer-events:none}
+  .bp-editor h1{font-size:22px;line-height:1.3;margin:10px 0 6px;font-weight:700}
+  .bp-editor h2{font-size:18px;line-height:1.35;margin:10px 0 5px;font-weight:700}
+  .bp-editor p{margin:0 0 8px}
+  .bp-editor ul,.bp-editor ol{margin:4px 0 8px;padding-left:22px}
+  .bp-editor li{margin:2px 0}
+  .bp-editor table{border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 0}
+  .bp-editor td,.bp-editor th{border:1px solid var(--line-2);padding:6px 8px;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;min-width:0}
+  .bp-editor th{background:var(--surface-2);font-weight:700}
+  .bp-editor img{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:4px}
+  @media(max-width:420px){
+    .bp-toolbar{gap:5px;padding:6px}
+    .bp-btn{padding:6px 8px}
+    .bp-sep{display:none}
+    .bp-editor{padding:12px;font-size:14px}
+  }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"SalmanPDF","url":"https://salmanpdf.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"id","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"author":{"@type":"Person","name":"Ricco Abu Salman"},"featureList":"Gabung PDF, Pisah PDF, Kompres PDF, PDF ke JPG/PNG, PDF ke TXT, PDF ke Markdown, JPG/PNG/WebP ke PDF, Konversi Gambar, Kompres Gambar, Hapus Background, Atur Halaman, Edit PDF, Crop PDF, Putar PDF, Watermark PDF, Tanda Tangan PDF, Protect PDF, Unlock PDF, Isi Formulir PDF, HTML ke PDF, Nomor Halaman PDF, OCR PDF, Baca PDF, PDF ke Excel, Baca EPUB, Ekstrak Gambar dari PDF, Metadata PDF, Header & Footer PDF, Overlay / Kop Surat PDF, Optimasi PDF untuk Web, Teks / Markdown ke PDF, Halaman per Lembar (N-up), Buklet PDF, PDF Skala Abu-abu, PDF ke Gambar Panjang, Anotasi Gambar, Edit Gambar (Crop/Putar/Balik), Metadata/EXIF Gambar, ZIP Buat & Ekstrak, Ubah Ukuran Halaman, Potong Halaman Jadi Dua, Anotasi PDF, EPUB ke PDF, PDF ke SVG, Buat ICO Favicon, Konversi Data, Subtitle SRT VTT, Vektorisasi Gambar ke SVG"}
@@ -810,6 +845,10 @@ var TOOLS = [
     title:"HTML ke PDF", desc:"Ubah HTML menjadi PDF: pilih file .html atau tempel kodenya, lihat pratinjaunya, lalu unduh sebagai PDF. Hasil PDF berupa gambar tampilan halamannya (teksnya tidak bisa diseleksi atau disalin), kode program di dalam HTML tidak dijalankan, dan tampilan mengikuti pengaturan gaya yang ada di HTML itu sendiri.",
     cardDesc:"Ubah file HTML atau tempelan kode HTML menjadi PDF.",
     accept:".html,.htm", acceptLabel:"HTML", multiple:false, reorder:false, minFiles:0, actionLabel:"Buat PDF", options:"htmlpdf", dzTitle:"Pilih File HTML" },
+  { id:"buat-pdf", cat:"konversi", catLabel:"Konversi", color:"#1F618D", icon:"edit-teks",
+    title:"Buat PDF", desc:"Editor dokumen visual seperti Word mini langsung di browser: ketik langsung, atur tebal, miring, garis bawah, judul, daftar, perataan, tabel, sampai sisip gambar, lalu klik Buat PDF. Teks di hasil PDF adalah teks asli yang bisa diseleksi dan disalin, 100% diproses di browser. Draf tersimpan otomatis di browser kamu sendiri, jadi tetap ada saat halaman dibuka lagi. Klik Hapus Sesi untuk menghapusnya.",
+    cardDesc:"Editor visual seperti Word mini, tulis & atur format lalu unduh PDF berteks asli.",
+    accept:"", acceptLabel:"", multiple:false, reorder:false, minFiles:0, noUpload:true, actionLabel:"Buat PDF", options:"buatpdf" },
   { id:"teks-pdf", cat:"konversi", catLabel:"Konversi", color:"#935116", icon:"type",
     title:"Teks / Markdown ke PDF", desc:"Ubah teks biasa atau Markdown menjadi PDF rapi: tulis atau tempel teksnya, atau pilih file .txt/.md. Markdown dasar didukung, judul (#), tebal (**), miring (*), daftar (-), dan kode (`). Teks di hasil PDF adalah teks asli yang bisa diseleksi dan disalin.",
     cardDesc:"Tulis teks atau Markdown, jadi PDF rapi yang teksnya bisa disalin.",
@@ -926,6 +965,7 @@ var TOOLS_EN = {
   "overlay-pdf": { title:"Overlay / Letterhead", desc:"Stamp one PDF onto another across all pages: letterhead, logo, stamp, or an official background. The first file is the main document, the second is the overlay (its first page is used). Behind-content mode rebuilds the pages, so links and form fields may be lost - above-content mode preserves the document structure.", cardDesc:"Stamp a letterhead, logo, or seal onto every PDF page.", action:"Apply Overlay", dz:"Choose 2 PDF Files" },
   "optimasi-web": { title:"Optimize for Web", desc:"Reorganize a PDF's structure (linearization) so the first page displays immediately when the file is opened online, without waiting for the whole file to download - ideal for PDFs uploaded to a website or shared via link. The file may grow slightly; the benefit is display speed, not size. The engine (qpdf) is downloaded once from the internet on first use; your file stays only in this browser.", cardDesc:"PDFs display faster when opened online - qpdf linearization.", action:"Optimize PDF", dz:"Choose a PDF" },
   "ekstrak-gambar": { title:"Extract Images from PDF", desc:"Pull every image embedded in a PDF out as separate image files (PNG or JPG), at their original resolution. The same image reused across pages is extracted only once. Note: vector logos and illustrations (lines) are not embedded images, so they are not extracted - use the PDF to JPG / PNG tool for those.", cardDesc:"Every image inside a PDF as separate files, original resolution.", action:"Extract Images", dz:"Choose a PDF" },
+  "buat-pdf": { title:"Create PDF", desc:"A visual document editor like a mini Word right in your browser: type directly, format bold, italic, underline, headings, lists, alignment, tables, and insert images, then click Create PDF. The resulting PDF contains real selectable and copyable text, processed 100% in your browser. Your draft is saved automatically in your own browser, so it is still here when you come back. Click Clear Session to delete it.", cardDesc:"Mini visual document editor: write, format, and download real-text PDF.", action:"Create PDF", dz:"" },
   "teks-pdf": { title:"Text / Markdown to PDF", desc:"Turn plain text or Markdown into a tidy PDF: type or paste the text, or choose a .txt/.md file. Basic Markdown is supported - headings (#), bold (**), italic (*), lists (-), and code (`). The text in the resulting PDF is real text that can be selected and copied.", cardDesc:"Write text or Markdown, get a tidy PDF with copyable text.", action:"Create PDF", dz:"Choose a Text File" }
 };
 function tTitle(tool){ var e = TOOLS_EN[tool.id]; return LANG === "en" && e ? e.title : tool.title; }
@@ -1113,6 +1153,10 @@ function openTool(id){
   $("toolTile").innerHTML = ICONS[tool.icon];
   $("toolTitle").textContent = tTitle(tool);
   $("toolDesc").textContent = tDesc(tool);
+  var dzHide = !!tool.noUpload;
+  var dzElOpen = $("dropzone"), flElOpen = $("fileList");
+  if (dzElOpen) dzElOpen.style.display = dzHide ? "none" : "";
+  if (flElOpen) flElOpen.style.display = dzHide ? "none" : "";
   $("dzTitle").textContent = tDz(tool);
   $("dzHint").textContent = tx("atau seret & letakkan file di sini, format: ", "or drag & drop files here - formats: ") + tAccept(tool) + (tool.multiple ? tx(" (bisa banyak file)", " (multiple files allowed)") : tx(" (satu file)", " (single file)"));
   var input = $("fileInput");
@@ -1128,6 +1172,7 @@ function openTool(id){
   if (tool.id === "isi-formulir") setupFormFill();
   if (tool.id === "metadata-pdf") setupMetadata();
   if (tool.id === "teks-pdf") setupTeksPdf();
+  if (tool.id === "buat-pdf") setupBuatPdf();
   if (tool.id === "watermark") setupWatermarkPreview();
   if (tool.id === "edit-teks") resetEtState();
   if (tool.id === "baca-pdf") resetBacaState();
@@ -1212,6 +1257,7 @@ function refreshToolSetup(){
   if (id === "isi-formulir") setupFormFill();
   if (id === "metadata-pdf") setupMetadata();
   if (id === "teks-pdf") setupTeksPdf();
+  if (id === "buat-pdf") setupBuatPdf();
   if (id === "watermark") setupWatermarkPreview();
   if (id === "edit-teks") setupEditTeksPreview();
   if (id === "baca-pdf") setupBacaPdf();
@@ -2305,6 +2351,70 @@ function buildOptions(tool){
       '<h3>Password PDF (bila ada)</h3>' +
       '<div class="opt-row"><div class="field"><input type="password" id="optWebPw" placeholder="Kosongkan bila PDF tidak berpassword" aria-label="Password PDF (bila ada)" autocomplete="off" /></div></div>' +
       '<p class="hint">Linearisisasi menyusun ulang isi PDF agar halaman pertama tampil seketika saat dibuka online. Ukuran file bisa sedikit bertambah. Alat bantunya diunduh sekali dari internet saat pertama kali dipakai; filemu tetap hanya di browser ini.</p>';
+  } else if (tool.options === "buatpdf"){
+    var bpPaperAct = buatPdfPaper || "a4";
+    var bpMarginAct = buatPdfMargin || "normal";
+    box.innerHTML =
+      '<div class="bp-wrap">' +
+      '<div class="bp-toolbar" id="bpToolbar" role="toolbar" aria-label="' + tx("Alat pemformatan dokumen", "Document formatting toolbar") + '">' +
+        '<button type="button" class="bp-btn" data-cmd="bold" title="' + tx("Tebal", "Bold") + '" aria-label="' + tx("Tebal", "Bold") + '"><b>B</b></button>' +
+        '<button type="button" class="bp-btn" data-cmd="italic" title="' + tx("Miring", "Italic") + '" aria-label="' + tx("Miring", "Italic") + '"><i>I</i></button>' +
+        '<button type="button" class="bp-btn" data-cmd="underline" title="' + tx("Garis bawah", "Underline") + '" aria-label="' + tx("Garis bawah", "Underline") + '"><u>U</u></button>' +
+        '<span class="bp-sep" aria-hidden="true"></span>' +
+        '<button type="button" class="bp-btn" data-cmd="formatBlock" data-val="H1" title="' + tx("Judul 1", "Heading 1") + '" aria-label="' + tx("Judul 1", "Heading 1") + '">H1</button>' +
+        '<button type="button" class="bp-btn" data-cmd="formatBlock" data-val="H2" title="' + tx("Judul 2", "Heading 2") + '" aria-label="' + tx("Judul 2", "Heading 2") + '">H2</button>' +
+        '<button type="button" class="bp-btn" data-cmd="formatBlock" data-val="P" title="' + tx("Paragraf", "Paragraph") + '" aria-label="' + tx("Paragraf", "Paragraph") + '">P</button>' +
+        '<span class="bp-sep" aria-hidden="true"></span>' +
+        '<button type="button" class="bp-btn" data-cmd="insertUnorderedList" title="' + tx("Daftar berpoin", "Bullet list") + '" aria-label="' + tx("Daftar berpoin", "Bullet list") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M9 6h12M9 12h12M9 18h12"/></svg></button>' +
+        '<button type="button" class="bp-btn" data-cmd="insertOrderedList" title="' + tx("Daftar bernomor", "Numbered list") + '" aria-label="' + tx("Daftar bernomor", "Numbered list") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v4M3 5h1M3 9h2M3 14.5c0-.8.6-1.2 1.2-1.2s1.2.4 1.2 1.1c0 .7-.8 1.3-2.4 2.6h2.5M10 6h11M10 12h11M10 18h11"/></svg></button>' +
+        '<span class="bp-sep" aria-hidden="true"></span>' +
+        '<button type="button" class="bp-btn" data-cmd="justifyLeft" title="' + tx("Rata kiri", "Align left") + '" aria-label="' + tx("Rata kiri", "Align left") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 10h12M3 14h18M3 18h12"/></svg></button>' +
+        '<button type="button" class="bp-btn" data-cmd="justifyCenter" title="' + tx("Rata tengah", "Align center") + '" aria-label="' + tx("Rata tengah", "Align center") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M6 10h12M3 14h18M6 18h12"/></svg></button>' +
+        '<button type="button" class="bp-btn" data-cmd="justifyRight" title="' + tx("Rata kanan", "Align right") + '" aria-label="' + tx("Rata kanan", "Align right") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 10h12M3 14h18M9 18h12"/></svg></button>' +
+        '<button type="button" class="bp-btn" data-cmd="justifyFull" title="' + tx("Rata kiri-kanan", "Justify") + '" aria-label="' + tx("Rata kiri-kanan", "Justify") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 10h18M3 14h18M3 18h18"/></svg></button>' +
+        '<span class="bp-sep" aria-hidden="true"></span>' +
+        '<button type="button" class="bp-btn" id="bpBtnImg" title="' + tx("Sisip gambar", "Insert image") + '" aria-label="' + tx("Sisip gambar", "Insert image") + '">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>' +
+          '<span class="bp-btn-label">' + tx("Gambar", "Image") + '</span></button>' +
+        '<button type="button" class="bp-btn" id="bpBtnTable" title="' + tx("Sisip tabel", "Insert table") + '" aria-label="' + tx("Sisip tabel", "Insert table") + '" aria-expanded="false">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></svg>' +
+          '<span class="bp-btn-label">' + tx("Tabel", "Table") + '</span></button>' +
+        '<input type="file" id="bpImgInput" accept="image/*" style="display:none" />' +
+      '</div>' +
+      '<div class="bp-table-pop" id="bpTablePop">' +
+        '<div class="bp-table-field"><label for="bpTblRows">' + tx("Baris", "Rows") + '</label><input type="number" id="bpTblRows" min="1" max="20" value="3" inputmode="numeric" /></div>' +
+        '<div class="bp-table-field"><label for="bpTblCols">' + tx("Kolom", "Cols") + '</label><input type="number" id="bpTblCols" min="1" max="10" value="3" inputmode="numeric" /></div>' +
+        '<div class="bp-table-actions">' +
+          '<button type="button" class="btn btn-red" id="bpTblInsert">' + tx("Sisipkan", "Insert") + '</button>' +
+          '<button type="button" class="btn" id="bpTblCancel">' + tx("Batal", "Cancel") + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bp-editor" id="bpEditor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="' + tx("Area ketik dokumen", "Document editor area") + '" data-placeholder="' + tx("Mulai ketik dokumenmu di sini...", "Start typing your document here...") + '"></div>' +
+      '</div>' +
+      '<h3 style="margin-top:18px">' + tx("Ukuran kertas", "Paper size") + '</h3><div class="radio-row" id="optBpPaper">' +
+        '<button type="button" class="radio-pill' + (bpPaperAct === "a4" ? " active" : "") + '" data-val="a4">A4</button>' +
+        '<button type="button" class="radio-pill' + (bpPaperAct === "f4" ? " active" : "") + '" data-val="f4">F4</button>' +
+        '<button type="button" class="radio-pill' + (bpPaperAct === "letter" ? " active" : "") + '" data-val="letter">Letter</button>' +
+      '</div>' +
+      '<h3 style="margin-top:18px">' + tx("Margin", "Margin") + '</h3><div class="radio-row" id="optBpMargin">' +
+        '<button type="button" class="radio-pill' + (bpMarginAct === "normal" ? " active" : "") + '" data-val="normal">' + tx("Normal", "Normal") + '</button>' +
+        '<button type="button" class="radio-pill' + (bpMarginAct === "sempit" ? " active" : "") + '" data-val="sempit">' + tx("Sempit", "Narrow") + '</button>' +
+      '</div>' +
+      '<p class="hint">' + tx("Teks hasil PDF memakai huruf standar Helvetica, jadi bisa diseleksi dan disalin. Karakter di luar huruf Latin dasar (seperti emoji) diganti tanda ?. Draf hanya ada di memori tab ini, tidak disimpan di mana pun, dan hilang saat tab ditutup atau saat kamu klik Hapus Sesi.", "The resulting PDF uses the standard Helvetica font, so its text can be selected and copied. Characters outside basic Latin (such as emoji) are replaced with ?. Drafts live only in this tab's memory, are never saved, and are lost when you close the tab or click Clear Session.") + '</p>';
+    wirePills(box.querySelector("#optBpPaper"));
+    wirePills(box.querySelector("#optBpMargin"));
+    box.querySelector("#optBpPaper").addEventListener("click", function(e){
+      var p = e.target.closest(".radio-pill"); if (p) buatPdfPaper = p.dataset.val;
+    });
+    box.querySelector("#optBpMargin").addEventListener("click", function(e){
+      var p = e.target.closest(".radio-pill"); if (p) buatPdfMargin = p.dataset.val;
+    });
   } else if (tool.options === "textpdf"){
     box.innerHTML =
       '<h3>Tulis atau tempel teks di sini</h3>' +
@@ -2688,6 +2798,158 @@ function setupTeksPdf(){
   }).catch(function(){});
 }
 
+/* ---------- Buat PDF (editor dokumen visual, draf hanya di memori) ---------- */
+var buatPdfDraft = "";
+var buatPdfPaper = "a4";
+var buatPdfMargin = "normal";
+var savedBpRange = null;
+function saveBpRange(){
+  var ed = $("bpEditor");
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (!ed || !sel || !sel.rangeCount) return;
+  var r = sel.getRangeAt(0);
+  if (ed.contains(r.commonAncestorContainer)) savedBpRange = r.cloneRange();
+}
+function restoreBpRange(){
+  var ed = $("bpEditor");
+  if (!ed) return;
+  ed.focus();
+  if (savedBpRange && ed.contains(savedBpRange.commonAncestorContainer) && window.getSelection) {
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    try { sel.addRange(savedBpRange); } catch (e) {}
+  }
+}
+function insertBpNode(node){
+  var ed = $("bpEditor");
+  if (!ed) return;
+  restoreBpRange();
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (sel && sel.rangeCount) {
+    var r = sel.getRangeAt(0);
+    if (ed.contains(r.commonAncestorContainer)) {
+      r.deleteContents();
+      var anchor = node.nodeType === 11 ? node.lastChild : node;
+      r.insertNode(node);
+      if (anchor && anchor.parentNode) {
+        r.setStartAfter(anchor);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        savedBpRange = r.cloneRange();
+      }
+      buatPdfDraft = ed.innerHTML;
+      return;
+    }
+  }
+  ed.appendChild(node);
+  buatPdfDraft = ed.innerHTML;
+}
+function setupBuatPdf(){
+  if (!state.tool || state.tool.id !== "buat-pdf") return;
+  var ed = $("bpEditor"), tb = $("bpToolbar");
+  if (!ed || !tb) return;
+  if (ed.dataset.bpWired === "1") return;
+  ed.dataset.bpWired = "1";
+  if (!buatPdfDraft) { try { buatPdfDraft = localStorage.getItem("salmanpdf-buatpdf-draft") || ""; } catch (e) {} }
+  if (buatPdfDraft) ed.innerHTML = buatPdfDraft;
+  function syncDraft(){ buatPdfDraft = ed.innerHTML; try { localStorage.setItem("salmanpdf-buatpdf-draft", buatPdfDraft); } catch (e) {} }
+  ed.addEventListener("input", syncDraft);
+  ed.addEventListener("keyup", saveBpRange);
+  ed.addEventListener("mouseup", saveBpRange);
+  ed.addEventListener("touchend", saveBpRange);
+  ed.addEventListener("blur", function(){ saveBpRange(); syncDraft(); });
+
+  tb.addEventListener("mousedown", function(e){
+    if (e.target.closest(".bp-btn")) e.preventDefault();
+  });
+  tb.addEventListener("click", function(e){
+    var btn = e.target.closest(".bp-btn[data-cmd]");
+    if (!btn) return;
+    ed.focus();
+    try { document.execCommand("styleWithCSS", false, false); } catch (err) {}
+    var cmd = btn.dataset.cmd;
+    var val = btn.dataset.val || null;
+    try { document.execCommand(cmd, false, val); } catch (err) {}
+    saveBpRange();
+    syncDraft();
+  });
+
+  var imgBtn = $("bpBtnImg"), imgInput = $("bpImgInput");
+  if (imgBtn && imgInput) {
+    imgBtn.addEventListener("click", function(){
+      saveBpRange();
+      imgInput.value = "";
+      imgInput.click();
+    });
+    imgInput.addEventListener("change", function(){
+      var file = imgInput.files && imgInput.files[0];
+      if (!file) return;
+      if (!/^image\//i.test(file.type || "")) {
+        toast(tx("Pilih file gambar yang valid.", "Please choose a valid image file."));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(){
+        var img = document.createElement("img");
+        img.src = reader.result;
+        img.alt = file.name || tx("Gambar", "Image");
+        insertBpNode(img);
+        var p = document.createElement("p");
+        p.innerHTML = "<br>";
+        if (img.parentNode === ed) {
+          img.parentNode.insertBefore(p, img.nextSibling);
+        }
+        syncDraft();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  var tblBtn = $("bpBtnTable"), tblPop = $("bpTablePop");
+  var tblInsert = $("bpTblInsert"), tblCancel = $("bpTblCancel");
+  function setTblOpen(open){
+    if (!tblPop || !tblBtn) return;
+    tblPop.classList.toggle("open", open);
+    tblBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (tblBtn && tblPop) {
+    tblBtn.addEventListener("click", function(){
+      saveBpRange();
+      setTblOpen(!tblPop.classList.contains("open"));
+    });
+  }
+  if (tblCancel) {
+    tblCancel.addEventListener("click", function(){ setTblOpen(false); restoreBpRange(); });
+  }
+  if (tblInsert) {
+    tblInsert.addEventListener("click", function(){
+      var rows = Math.max(1, Math.min(20, parseInt($("bpTblRows").value, 10) || 3));
+      var cols = Math.max(1, Math.min(10, parseInt($("bpTblCols").value, 10) || 3));
+      var tbl = document.createElement("table");
+      var tbody = document.createElement("tbody");
+      for (var r = 0; r < rows; r++) {
+        var tr = document.createElement("tr");
+        for (var c = 0; c < cols; c++) {
+          var cell = document.createElement(r === 0 ? "th" : "td");
+          cell.innerHTML = "<br>";
+          tr.appendChild(cell);
+        }
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      var frag = document.createDocumentFragment();
+      var afterP = document.createElement("p");
+      afterP.innerHTML = "<br>";
+      frag.appendChild(tbl);
+      frag.appendChild(afterP);
+      setTblOpen(false);
+      insertBpNode(frag);
+      syncDraft();
+    });
+  }
+}
+
 /* ---------- File handling ---------- */
 var dropzone = $("dropzone"), fileInput = $("fileInput");
 var dragDepth = 0;
@@ -2914,6 +3176,8 @@ function hapusSesi(){
   if (state.tool && state.tool.id === "konversi-data") setupDataConv();
   if (state.tool && state.tool.id === "html-pdf") { var ta = $("optHtmlCode"); if (ta) { ta.value = ""; updateHtmlPreview(); } }
   if (state.tool && state.tool.id === "teks-pdf") { var ta2 = $("optTeksCode"); if (ta2) ta2.value = ""; }
+  buatPdfDraft = ""; try { localStorage.removeItem("salmanpdf-buatpdf-draft"); } catch (e) {} buatPdfPaper = "a4"; buatPdfMargin = "normal"; savedBpRange = null;
+  if (state.tool && state.tool.id === "buat-pdf") { var bpEd = $("bpEditor"); if (bpEd) bpEd.innerHTML = ""; }
   ["optProtectPw1","optProtectPw2","optUnlockPw"].forEach(function(id){ var el = $(id); if (el) el.value = ""; });
   ["optProtectShow","optUnlockShow"].forEach(function(id){ var el = $(id); if (el) el.checked = false; });
   var pp1 = $("optProtectPw1"), pp2 = $("optProtectPw2"), pu = $("optUnlockPw");
@@ -8991,6 +9255,627 @@ var processors = {
       showResult(tx("PDF berhasil dioptimasi untuk web: halaman pertama akan tampil seketika saat dibuka online. ", "PDF optimized for the web: the first page will display instantly when opened online. ") +
         sizeNote + tx(" Hasilnya sudah terunduh otomatis.", " The result has been downloaded automatically."),
         [{ url: url, name: outName }]);
+    })();
+  },
+
+  "buat-pdf": function(){
+    return (async function(){
+      var ed = $("bpEditor");
+      if (!ed) throw new Error(tx("Editor tidak ditemukan.", "Editor not found."));
+      buatPdfDraft = ed.innerHTML;
+      var paper = pillValue("optBpPaper") || buatPdfPaper || "a4";
+      var marginMode = pillValue("optBpMargin") || buatPdfMargin || "normal";
+      var textColor = PDFLib.rgb(0.11, 0.12, 0.13);
+      var borderColor = PDFLib.rgb(0.62, 0.65, 0.68);
+      var headerBg = PDFLib.rgb(0.95, 0.96, 0.97);
+
+      function sanitize(s){
+        return String(s || "")
+          .replace(/\u00A0/g, " ")
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/[\u2013\u2014]/g, "-")
+          .replace(/\u2026/g, "...")
+          .replace(/[^\x09\x20-\x7E\xA0-\xFF\u2022]/g, "?");
+      }
+      function readAlign(el, fallback){
+        if (!el || el.nodeType !== 1) return fallback;
+        var st = el.style && el.style.textAlign ? el.style.textAlign.toLowerCase() : "";
+        var at = el.getAttribute ? (el.getAttribute("align") || "").toLowerCase() : "";
+        var a = st || at;
+        if (a === "start") return "left";
+        if (a === "end") return "right";
+        if (a === "left" || a === "center" || a === "right" || a === "justify") return a;
+        return fallback;
+      }
+      function readStyle(el, base){
+        var s = { bold: base.bold, ital: base.ital, under: base.under };
+        if (!el || el.nodeType !== 1) return s;
+        var tag = el.tagName.toLowerCase();
+        if (tag === "b" || tag === "strong" || tag === "h1" || tag === "h2" || tag === "h3" || tag === "th") s.bold = true;
+        if (tag === "i" || tag === "em") s.ital = true;
+        if (tag === "u") s.under = true;
+        if (el.style) {
+          var fw = String(el.style.fontWeight || "").toLowerCase();
+          if (fw === "bold" || fw === "bolder" || parseInt(fw, 10) >= 600) s.bold = true;
+          else if (fw === "normal" || fw === "lighter" || (fw && parseInt(fw, 10) < 600)) s.bold = false;
+          var fs = String(el.style.fontStyle || "").toLowerCase();
+          if (fs === "italic" || fs === "oblique") s.ital = true;
+          else if (fs === "normal") s.ital = false;
+          var td = String((el.style.textDecoration || "") + " " + (el.style.textDecorationLine || "")).toLowerCase();
+          if (td.indexOf("underline") !== -1) s.under = true;
+          else if (td.indexOf("none") !== -1) s.under = false;
+        }
+        return s;
+      }
+      function hasMeaningfulRuns(runs){
+        for (var i = 0; i < runs.length; i++) {
+          if (runs[i].br) return true;
+          if (runs[i].t && runs[i].t.replace(/[\s\u00A0]+/g, "").length) return true;
+        }
+        return false;
+      }
+      function trimRuns(runs){
+        var out = runs.slice();
+        while (out.length && !out[0].br && !out[0].t) out.shift();
+        return out;
+      }
+      function parseInlineInto(node, sty, runs, blocks, align){
+        if (node.nodeType === 3) {
+          var txt = node.nodeValue || "";
+          if (txt) runs.push({ t: txt, bold: sty.bold, ital: sty.ital, under: sty.under });
+          return;
+        }
+        if (node.nodeType !== 1) return;
+        var tag = node.tagName.toLowerCase();
+        if (tag === "br") { runs.push({ br: true }); return; }
+        if (tag === "img") {
+          if (hasMeaningfulRuns(runs)) blocks.push({ type: "para", align: align, runs: trimRuns(runs) });
+          runs.length = 0;
+          if (node.getAttribute("src")) blocks.push({ type: "image", src: node.getAttribute("src"), align: align });
+          return;
+        }
+        if (tag === "table") {
+          if (hasMeaningfulRuns(runs)) blocks.push({ type: "para", align: align, runs: trimRuns(runs) });
+          runs.length = 0;
+          blocks.push(parseTable(node, align));
+          return;
+        }
+        if (tag === "ul" || tag === "ol") {
+          if (hasMeaningfulRuns(runs)) blocks.push({ type: "para", align: align, runs: trimRuns(runs) });
+          runs.length = 0;
+          parseList(node, tag === "ol", 0, blocks, align);
+          return;
+        }
+        var nextSty = readStyle(node, sty);
+        for (var i = 0; i < node.childNodes.length; i++) {
+          parseInlineInto(node.childNodes[i], nextSty, runs, blocks, readAlign(node, align));
+        }
+      }
+      function parseTable(tbl, baseAlign){
+        var rows = [];
+        var trList = tbl.querySelectorAll("tr");
+        for (var i = 0; i < trList.length; i++) {
+          var tr = trList[i];
+          if (tr.closest("table") !== tbl) continue;
+          var cells = [];
+          for (var j = 0; j < tr.children.length; j++) {
+            var td = tr.children[j];
+            var tag = td.tagName.toLowerCase();
+            if (tag !== "td" && tag !== "th") continue;
+            var isHeader = tag === "th";
+            var cellAlign = readAlign(td, isHeader ? "left" : baseAlign);
+            var cellSty = readStyle(td, { bold: isHeader, ital: false, under: false });
+            var cellRuns = [];
+            var nestedBlocks = [];
+            for (var k = 0; k < td.childNodes.length; k++) {
+              var ch = td.childNodes[k];
+              if (ch.nodeType === 1 && /^(p|div|h1|h2|h3|li)$/i.test(ch.tagName)) {
+                if (cellRuns.length) cellRuns.push({ br: true });
+                cellAlign = readAlign(ch, cellAlign);
+                parseInlineInto(ch, readStyle(ch, cellSty), cellRuns, nestedBlocks, cellAlign);
+              } else {
+                parseInlineInto(ch, cellSty, cellRuns, nestedBlocks, cellAlign);
+              }
+            }
+            nestedBlocks.forEach(function(nb){
+              if (nb.type === "para" && nb.runs && nb.runs.length) {
+                if (cellRuns.length) cellRuns.push({ br: true });
+                cellRuns = cellRuns.concat(nb.runs);
+              }
+            });
+            cells.push({ runs: trimRuns(cellRuns), align: cellAlign, isHeader: isHeader });
+          }
+          if (cells.length) rows.push(cells);
+        }
+        return { type: "table", rows: rows };
+      }
+      function parseList(listEl, ordered, depth, blocks, baseAlign){
+        var listAlign = readAlign(listEl, baseAlign);
+        var idx = 0;
+        for (var i = 0; i < listEl.children.length; i++) {
+          var ch = listEl.children[i];
+          var tag = ch.tagName.toLowerCase();
+          if (tag === "ul" || tag === "ol") {
+            parseList(ch, tag === "ol", depth + 1, blocks, listAlign);
+            continue;
+          }
+          if (tag !== "li") continue;
+          idx++;
+          var liAlign = readAlign(ch, listAlign);
+          var liSty = readStyle(ch, { bold: false, ital: false, under: false });
+          var runs = [];
+          var emitted = false;
+          function flushLi(nested){
+            if (hasMeaningfulRuns(runs) || !emitted) {
+              blocks.push({
+                type: "list",
+                ordered: ordered,
+                index: idx,
+                depth: depth,
+                continued: emitted,
+                align: liAlign,
+                runs: trimRuns(runs)
+              });
+              emitted = true;
+            }
+            runs = [];
+            if (nested) blocks.push(nested);
+          }
+          for (var j = 0; j < ch.childNodes.length; j++) {
+            var n = ch.childNodes[j];
+            if (n.nodeType === 1 && (n.tagName.toLowerCase() === "ul" || n.tagName.toLowerCase() === "ol")) {
+              flushLi(null);
+              parseList(n, n.tagName.toLowerCase() === "ol", depth + 1, blocks, liAlign);
+            } else if (n.nodeType === 1 && n.tagName.toLowerCase() === "table") {
+              flushLi(parseTable(n, liAlign));
+            } else if (n.nodeType === 1 && n.tagName.toLowerCase() === "img") {
+              if (n.getAttribute("src")) flushLi({ type: "image", src: n.getAttribute("src"), align: liAlign });
+            } else if (n.nodeType === 1 && /^(p|div)$/i.test(n.tagName)) {
+              if (runs.length) runs.push({ br: true });
+              liAlign = readAlign(n, liAlign);
+              parseInlineInto(n, readStyle(n, liSty), runs, blocks, liAlign);
+            } else {
+              parseInlineInto(n, liSty, runs, blocks, liAlign);
+            }
+          }
+          if (hasMeaningfulRuns(runs) || !emitted) flushLi(null);
+        }
+      }
+      function parseChildren(container, baseSty, baseAlign, blocks){
+        var pending = [];
+        function flushPending(){
+          if (pending.length) {
+            if (hasMeaningfulRuns(pending)) blocks.push({ type: "para", align: baseAlign, runs: trimRuns(pending) });
+            pending = [];
+          }
+        }
+        for (var i = 0; i < container.childNodes.length; i++) {
+          var node = container.childNodes[i];
+          if (node.nodeType === 3) {
+            if (node.nodeValue && node.nodeValue.length) {
+              pending.push({ t: node.nodeValue, bold: baseSty.bold, ital: baseSty.ital, under: baseSty.under });
+            }
+            continue;
+          }
+          if (node.nodeType !== 1) continue;
+          var tag = node.tagName.toLowerCase();
+          if (tag === "br") {
+            pending.push({ br: true });
+            continue;
+          }
+          if (tag === "img") {
+            flushPending();
+            if (node.getAttribute("src")) blocks.push({ type: "image", src: node.getAttribute("src"), align: readAlign(node, baseAlign) });
+            continue;
+          }
+          if (tag === "table") {
+            flushPending();
+            blocks.push(parseTable(node, baseAlign));
+            continue;
+          }
+          if (tag === "ul" || tag === "ol") {
+            flushPending();
+            parseList(node, tag === "ol", 0, blocks, baseAlign);
+            continue;
+          }
+          if (tag === "h1" || tag === "h2" || tag === "h3") {
+            flushPending();
+            var hAlign = readAlign(node, baseAlign);
+            var hSty = readStyle(node, { bold: true, ital: false, under: false });
+            var hRuns = [];
+            parseInlineInto(node, hSty, hRuns, blocks, hAlign);
+            if (hasMeaningfulRuns(hRuns)) {
+              blocks.push({ type: "heading", level: parseInt(tag.charAt(1), 10), align: hAlign, runs: trimRuns(hRuns) });
+            }
+            continue;
+          }
+          if (tag === "p" || tag === "div" || tag === "blockquote" || tag === "section" || tag === "article") {
+            flushPending();
+            var bAlign = readAlign(node, baseAlign);
+            var bSty = readStyle(node, baseSty);
+            var hasBlockChild = false;
+            for (var c = 0; c < node.childNodes.length; c++) {
+              var ch = node.childNodes[c];
+              if (ch.nodeType === 1 && /^(p|div|h1|h2|h3|ul|ol|table|blockquote|section|article)$/i.test(ch.tagName)) {
+                hasBlockChild = true; break;
+              }
+            }
+            if (hasBlockChild) {
+              parseChildren(node, bSty, bAlign, blocks);
+            } else {
+              var pRuns = [];
+              parseInlineInto(node, bSty, pRuns, blocks, bAlign);
+              if (hasMeaningfulRuns(pRuns)) {
+                blocks.push({ type: "para", align: bAlign, runs: trimRuns(pRuns) });
+              } else {
+                blocks.push({ type: "spacer" });
+              }
+            }
+            continue;
+          }
+          parseInlineInto(node, readStyle(node, baseSty), pending, blocks, readAlign(node, baseAlign));
+        }
+        flushPending();
+      }
+
+      var blocks = [];
+      parseChildren(ed, { bold: false, ital: false, under: false }, "left", blocks);
+      var hasContent = blocks.some(function(b){
+        return b.type !== "spacer" && (b.type !== "table" || b.rows.length > 0);
+      });
+      if (!hasContent) {
+        throw new Error(tx("Tulis isi dokumen dulu sebelum membuat PDF.", "Write some document content first before creating a PDF."));
+      }
+
+      setProgress(15, tx("Menyusun PDF…", "Building the PDF..."));
+      var doc = await PDFLib.PDFDocument.create();
+      var fonts = {
+        reg: await doc.embedFont(PDFLib.StandardFonts.Helvetica),
+        bold: await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),
+        ital: await doc.embedFont(PDFLib.StandardFonts.HelveticaOblique),
+        boldital: await doc.embedFont(PDFLib.StandardFonts.HelveticaBoldOblique)
+      };
+      function pickFont(tok){
+        if (tok.bold && tok.ital) return fonts.boldital;
+        if (tok.bold) return fonts.bold;
+        if (tok.ital) return fonts.ital;
+        return fonts.reg;
+      }
+
+      var pageW = paper === "letter" ? 612 : paper === "f4" ? 609.45 : 595.28;
+      var pageH = paper === "letter" ? 792 : paper === "f4" ? 935.43 : 841.89;
+      var margin = marginMode === "sempit" ? 28 : 56;
+      var contentW = pageW - margin * 2;
+      var maxPageH = pageH - margin * 2;
+      var page = doc.addPage([pageW, pageH]);
+      var y = pageH - margin;
+      function newPage(){
+        page = doc.addPage([pageW, pageH]);
+        y = pageH - margin;
+      }
+
+      function wrapRuns(runs, size, maxW){
+        var tokens = [];
+        runs.forEach(function(r){
+          if (r.br) { tokens.push({ br: true }); return; }
+          var clean = sanitize(r.t).replace(/\r\n?/g, "\n").replace(/\n/g, " ");
+          var parts = clean.split(/(\s+)/);
+          parts.forEach(function(part){
+            if (!part) return;
+            var isSp = /^\s+$/.test(part);
+            if (isSp) {
+              var prev = tokens.length ? tokens[tokens.length - 1] : null;
+              if (prev && prev.space) return;
+              tokens.push({ t: " ", space: true, bold: r.bold, ital: r.ital, under: r.under });
+            } else {
+              tokens.push({ t: part, space: false, bold: r.bold, ital: r.ital, under: r.under });
+            }
+          });
+        });
+
+        var lines = [];
+        var line = [];
+        var lineW = 0;
+        function pushLine(forcedBreak){
+          while (line.length && line[line.length - 1].space) {
+            var rm = line.pop();
+            lineW -= pickFont(rm).widthOfTextAtSize(rm.t, size);
+          }
+          lines.push({ tokens: line, width: lineW, isLast: !!forcedBreak });
+          line = [];
+          lineW = 0;
+        }
+        function splitLongToken(tok){
+          var font = pickFont(tok);
+          var chunk = "";
+          var chunkW = 0;
+          for (var i = 0; i < tok.t.length; i++) {
+            var ch = tok.t.charAt(i);
+            var cw = font.widthOfTextAtSize(ch, size);
+            if (chunk && chunkW + cw > maxW) {
+              line.push({ t: chunk, space: false, bold: tok.bold, ital: tok.ital, under: tok.under });
+              lineW += chunkW;
+              pushLine(false);
+              chunk = ch; chunkW = cw;
+            } else {
+              chunk += ch; chunkW += cw;
+            }
+          }
+          if (chunk) {
+            line.push({ t: chunk, space: false, bold: tok.bold, ital: tok.ital, under: tok.under });
+            lineW += chunkW;
+          }
+        }
+        tokens.forEach(function(tok){
+          if (tok.br) { pushLine(true); return; }
+          if (tok.space && !line.length) return;
+          var tw = pickFont(tok).widthOfTextAtSize(tok.t, size);
+          if (!tok.space && lineW + tw > maxW && line.length) {
+            pushLine(false);
+          }
+          if (!tok.space && tw > maxW) {
+            splitLongToken(tok);
+            return;
+          }
+          if (tok.space && !line.length) return;
+          line.push(tok);
+          lineW += tw;
+        });
+        if (line.length || !lines.length) pushLine(true);
+        else lines[lines.length - 1].isLast = true;
+        return lines;
+      }
+
+      function drawWrappedLine(targetPage, lineObj, x, topY, size, maxW, align){
+        var toks = lineObj.tokens;
+        if (!toks.length) return;
+        var baseLineY = topY - size;
+        var lineW = lineObj.width;
+        var startX = x;
+        var spaceCount = 0;
+        for (var i = 0; i < toks.length; i++) if (toks[i].space) spaceCount++;
+        var extraPerSpace = 0;
+        if (align === "center") startX = x + Math.max(0, (maxW - lineW) / 2);
+        else if (align === "right") startX = x + Math.max(0, maxW - lineW);
+        else if (align === "justify" && !lineObj.isLast && spaceCount > 0 && lineW < maxW) {
+          extraPerSpace = (maxW - lineW) / spaceCount;
+        }
+        var cx = startX;
+        var uStart = null;
+        var uEnd = null;
+        var uY = baseLineY - size * 0.14;
+        var uThick = Math.max(0.6, size * 0.065);
+        function flushUnderline(){
+          if (uStart !== null && uEnd !== null && uEnd > uStart) {
+            targetPage.drawLine({
+              start: { x: uStart, y: uY },
+              end: { x: uEnd, y: uY },
+              thickness: uThick,
+              color: textColor
+            });
+          }
+          uStart = null; uEnd = null;
+        }
+        for (var j = 0; j < toks.length; j++) {
+          var wd = toks[j];
+          var font = pickFont(wd);
+          var ww = font.widthOfTextAtSize(wd.t, size) + (wd.space ? extraPerSpace : 0);
+          if (!wd.space) {
+            targetPage.drawText(wd.t, { x: cx, y: baseLineY, size: size, font: font, color: textColor });
+          }
+          if (wd.under) {
+            if (uStart === null) uStart = cx;
+            uEnd = cx + ww;
+          } else {
+            flushUnderline();
+          }
+          cx += ww;
+        }
+        flushUnderline();
+      }
+
+      function dataUrlToBytes(dataUrl){
+        var comma = dataUrl.indexOf(",");
+        if (comma === -1) throw new Error("invalid data url");
+        var b64 = dataUrl.slice(comma + 1).replace(/\s+/g, "");
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+      function rasterizeToPng(src){
+        return new Promise(function(resolve, reject){
+          var im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = function(){
+            try {
+              var c = document.createElement("canvas");
+              c.width = im.naturalWidth || im.width;
+              c.height = im.naturalHeight || im.height;
+              if (!c.width || !c.height) { reject(new Error("empty image")); return; }
+              var ctx = c.getContext("2d");
+              ctx.drawImage(im, 0, 0);
+              resolve(dataUrlToBytes(c.toDataURL("image/png")));
+            } catch (e) { reject(e); }
+          };
+          im.onerror = function(){ reject(new Error("image load failed")); };
+          im.src = src;
+        });
+      }
+      async function embedImageFromSrc(src){
+        var isPng = /^data:image\/png;base64,/i.test(src);
+        var isJpg = /^data:image\/jpe?g;base64,/i.test(src);
+        if (isPng) {
+          try { return await doc.embedPng(dataUrlToBytes(src)); } catch (e) {}
+        }
+        if (isJpg) {
+          try { return await doc.embedJpg(dataUrlToBytes(src)); } catch (e) {}
+        }
+        var pngBytes = await rasterizeToPng(src);
+        return await doc.embedPng(pngBytes);
+      }
+
+      var skippedImages = 0;
+      var baseSize = 11;
+
+      for (var bi = 0; bi < blocks.length; bi++) {
+        var b = blocks[bi];
+        if (bi % 5 === 0) {
+          setProgress(20 + Math.round((bi / Math.max(1, blocks.length)) * 65), tx("Menyusun halaman…", "Laying out pages..."));
+        }
+        if (b.type === "spacer") {
+          y -= baseSize * 0.85;
+          if (y < margin) newPage();
+          continue;
+        }
+        if (b.type === "heading") {
+          var hs = b.level === 1 ? 20 : b.level === 2 ? 15.5 : 13;
+          var hLineH = hs * 1.32;
+          y -= b.level === 1 ? 10 : 7;
+          var hLines = wrapRuns(b.runs, hs, contentW);
+          for (var hi = 0; hi < hLines.length; hi++) {
+            if (y - hLineH < margin) newPage();
+            drawWrappedLine(page, hLines[hi], margin, y, hs, contentW, b.align || "left");
+            y -= hLineH;
+          }
+          y -= 5;
+          continue;
+        }
+        if (b.type === "para") {
+          var pLineH = baseSize * 1.45;
+          var pLines = wrapRuns(b.runs, baseSize, contentW);
+          for (var pi = 0; pi < pLines.length; pi++) {
+            if (y - pLineH < margin) newPage();
+            drawWrappedLine(page, pLines[pi], margin, y, baseSize, contentW, b.align || "left");
+            y -= pLineH;
+          }
+          y -= 6;
+          continue;
+        }
+        if (b.type === "list") {
+          var lLineH = baseSize * 1.45;
+          var baseIndent = b.depth * 18;
+          var markerText = b.ordered ? (b.index + ". ") : "• ";
+          var markerW = Math.max(16, fonts.reg.widthOfTextAtSize(markerText, baseSize) + 2);
+          var textX = margin + baseIndent + markerW;
+          var textW = Math.max(40, contentW - baseIndent - markerW);
+          var lLines = wrapRuns(b.runs, baseSize, textW);
+          for (var li = 0; li < lLines.length; li++) {
+            if (y - lLineH < margin) newPage();
+            if (li === 0 && !b.continued) {
+              page.drawText(markerText, {
+                x: margin + baseIndent,
+                y: y - baseSize,
+                size: baseSize,
+                font: fonts.reg,
+                color: textColor
+              });
+            }
+            drawWrappedLine(page, lLines[li], textX, y, baseSize, textW, b.align || "left");
+            y -= lLineH;
+          }
+          y -= 3;
+          continue;
+        }
+        if (b.type === "image") {
+          try {
+            var emb = await embedImageFromSrc(b.src);
+            var natW = emb.width * 0.75;
+            var natH = emb.height * 0.75;
+            var scale = Math.min(1, contentW / natW, maxPageH / natH);
+            if (!isFinite(scale) || scale <= 0) scale = 1;
+            var drawW = natW * scale;
+            var drawH = natH * scale;
+            if (y - drawH < margin) newPage();
+            var imgX = margin;
+            if (b.align === "center") imgX = margin + (contentW - drawW) / 2;
+            else if (b.align === "right") imgX = margin + (contentW - drawW);
+            page.drawImage(emb, { x: imgX, y: y - drawH, width: drawW, height: drawH });
+            y -= drawH + 10;
+          } catch (imgErr) {
+            skippedImages++;
+          }
+          continue;
+        }
+        if (b.type === "table" && b.rows.length) {
+          var colCount = 0;
+          for (var ri = 0; ri < b.rows.length; ri++) {
+            if (b.rows[ri].length > colCount) colCount = b.rows[ri].length;
+          }
+          if (!colCount) continue;
+          var colW = contentW / colCount;
+          var tSize = colCount > 6 ? 9 : 10;
+          var tLineH = tSize * 1.38;
+          var padX = 5;
+          var padY = 4.5;
+          y -= 4;
+          for (var rIdx = 0; rIdx < b.rows.length; rIdx++) {
+            var row = b.rows[rIdx];
+            var wrappedCells = [];
+            var maxLineCount = 1;
+            for (var cIdx = 0; cIdx < colCount; cIdx++) {
+              var cell = row[cIdx];
+              var cLines = cell && cell.runs && cell.runs.length
+                ? wrapRuns(cell.runs, tSize, Math.max(12, colW - padX * 2))
+                : [];
+              if (cLines.length > maxLineCount) maxLineCount = cLines.length;
+              wrappedCells.push({ cell: cell, lines: cLines });
+            }
+            var fullRowH = maxLineCount * tLineH + padY * 2;
+            if (fullRowH <= maxPageH && y - fullRowH < margin) newPage();
+            var lineOffset = 0;
+            while (lineOffset < maxLineCount) {
+              var availH = y - margin;
+              var fitLines = Math.floor((availH - padY * 2) / tLineH);
+              if (fitLines < 1) { newPage(); continue; }
+              var take = Math.min(fitLines, maxLineCount - lineOffset);
+              var sliceH = take * tLineH + padY * 2;
+              var rowBottomY = y - sliceH;
+              for (var cx = 0; cx < colCount; cx++) {
+                var cellX = margin + cx * colW;
+                var wc = wrappedCells[cx];
+                var isHdr = wc.cell && wc.cell.isHeader;
+                page.drawRectangle({
+                  x: cellX,
+                  y: rowBottomY,
+                  width: colW,
+                  height: sliceH,
+                  color: isHdr ? headerBg : undefined,
+                  borderColor: borderColor,
+                  borderWidth: 0.6
+                });
+                var cAlign = (wc.cell && wc.cell.align) || "left";
+                for (var kl = 0; kl < take; kl++) {
+                  var ln = wc.lines[lineOffset + kl];
+                  if (ln) {
+                    drawWrappedLine(page, ln, cellX + padX, y - padY - kl * tLineH, tSize, Math.max(12, colW - padX * 2), cAlign);
+                  }
+                }
+              }
+              y = rowBottomY;
+              lineOffset += take;
+              if (lineOffset < maxLineCount) newPage();
+            }
+          }
+          y -= 10;
+        }
+      }
+
+      setProgress(90, tx("Menyimpan hasil…", "Saving the result..."));
+      var bytes = await doc.save();
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var outName = "dokumen.pdf";
+      var url = downloadBlob(blob, outName);
+      setProgress(100, tx("Selesai", "Done"));
+      var msg = tx("PDF berhasil dibuat (<b>", "PDF created (<b>") + doc.getPageCount() +
+        tx(" halaman</b>, ", " pages</b>, ") + fmtSize(blob.size) +
+        tx(") dan sudah terunduh otomatis. Teksnya teks asli, bisa diseleksi dan disalin.", ") and downloaded automatically. The text is real text, selectable and copyable.");
+      if (skippedImages > 0) {
+        msg += tx(" Catatan: ", " Note: ") + skippedImages +
+          tx(" gambar gagal disematkan (misalnya gambar dari tautan luar yang diblokir browser) dan dilewati.", " image(s) could not be embedded (for example external images blocked by the browser) and were skipped.");
+      }
+      showResult(msg, [{ url: url, name: outName }]);
     })();
   },
 
