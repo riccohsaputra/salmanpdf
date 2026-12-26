@@ -37,7 +37,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#FAF9F7; --surface:#FFFFFF; --surface-2:#F3F1ED; --ink:#1C1E21; --ink-2:#4A4F55; --ink-3:#7A8087;
+    --bg:#FAF9F7; --surface:#FFFFFF; --surface-2:#F3F1ED; --ink:#1C1E21; --ink-2:#4A4F55; --ink-3:#626870;
     --line:#E5E1DB; --line-2:#D8D3CC;
     --red:#E5322D; --red-dark:#C92724; --red-soft:#FDECEC;
     --green:#4E7A1F; --green-soft:#EDF4E0;
@@ -47,7 +47,7 @@
   }
   :root[data-theme="dark"]{
     --bg:#121417; --surface:#1C1F24; --surface-2:#262A30; --ink:#F4F1EA;
-    --ink-2:#C9CBCE; --ink-3:#9BA0A6; --line:#2E3238; --line-2:#3D434B;
+    --ink-2:#C9CBCE; --ink-3:#A2A7AD; --line:#2E3238; --line-2:#3D434B;
     --red-soft:#3A2323; --green-soft:#26331A;
     color-scheme:dark;
   }
@@ -57,6 +57,8 @@
   button,[role="button"],select,input{font-family:inherit}
   button{min-height:40px}
   a{color:var(--blue)}
+  :root[data-theme="dark"] a{color:#6EA8EB}
+  input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 
   /* Header */
@@ -70,12 +72,14 @@
   .brand-web{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-2);padding:3px 7px;border-radius:6px;margin-left:2px}
   .header-spacer{flex:1}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
-  .btn:hover{background:var(--surface-2)}
+  .btn:hover:not(:disabled){background:var(--surface-2)}
   .btn-red{background:var(--red);border-color:var(--red);color:#fff}
-  .btn-red:hover{background:var(--red-dark);border-color:var(--red-dark)}
-  .btn-ghost-danger{color:var(--red);border-color:var(--line-2)}
-  .btn-ghost-danger:hover{background:var(--red-soft);border-color:var(--red)}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-red:hover:not(:disabled){background:var(--red-dark);border-color:var(--red-dark)}
+  .btn-ghost-danger{color:var(--red-dark);border-color:var(--line-2)}
+  :root[data-theme="dark"] .btn-ghost-danger{color:#FF7B77}
+  .btn-ghost-danger:hover:not(:disabled){background:var(--red-soft);border-color:var(--red)}
+  :root[data-theme="dark"] .btn-ghost-danger:hover:not(:disabled){border-color:#FF7B77}
+  .btn:disabled,.btn-red:disabled,.btn-big:disabled,.btn-ghost-danger:disabled{opacity:1;background:var(--surface-2);color:var(--ink-2);border-color:var(--line-2);cursor:not-allowed}
   #btnHapusSesiTop{white-space:nowrap}
   .theme-btn{width:72px;height:44px;min-height:44px;padding:0;border-radius:999px;flex:none;position:relative;background:var(--surface);border:1px solid var(--line-2)}
   .theme-btn .knob{position:absolute;top:5px;left:5px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;transition:transform .45s cubic-bezier(.34,1.3,.64,1)}
@@ -204,8 +208,8 @@
   .file-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .file-sub{font-size:12.5px;color:var(--ink-3)}
   .icon-btn{width:44px;height:44px;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);flex:none;padding:0}
-  .icon-btn:hover{background:var(--surface-2);color:var(--ink)}
-  .icon-btn:disabled{opacity:.35;cursor:not-allowed}
+  .icon-btn:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
+  .icon-btn:disabled{opacity:1;background:var(--surface-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
 
   .options{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
   .options h3{margin:0 0 12px;font-size:14px;font-weight:700}
@@ -222,6 +226,7 @@
   #annoEmpty,#editEmpty{text-align:center}
   .radio-row{display:flex;gap:8px;flex-wrap:wrap}
   .radio-pill{border:1px solid var(--line-2);background:var(--surface);border-radius:9px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink-2);min-height:42px;display:inline-flex;align-items:center}
+  .radio-pill:disabled{opacity:1;background:var(--surface-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
   #optIcoTarget .radio-pill.active img{filter:invert(1)}
   .radio-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
   #optWmPos .radio-pill{padding:12px 14px;min-height:0;line-height:0}
@@ -246,6 +251,13 @@
   :root[data-theme="dark"] .wm-swatch.active{border-color:var(--red);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--red)}
 
   .action-zone{margin-top:20px;text-align:center}
+  .action-hint{margin:10px auto 0;max-width:540px;text-align:center;color:var(--ink-3);font-size:13px;line-height:1.5}
+  .action-hint.is-error{color:var(--red-dark);font-weight:600}
+  :root[data-theme="dark"] .action-hint.is-error{color:#FF7B77}
+  .field-error{font-size:12.5px;font-weight:600;color:var(--red-dark);line-height:1.45;margin-top:2px}
+  :root[data-theme="dark"] .field-error{color:#FF7B77}
+  .field input.is-invalid,.field textarea.is-invalid{border-color:var(--red-dark)}
+  :root[data-theme="dark"] .field input.is-invalid,:root[data-theme="dark"] .field textarea.is-invalid{border-color:#FF7B77}
   .progress-wrap{display:none;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;text-align:left}
   .progress-bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:10px}
   .progress-fill{height:100%;background:var(--red);width:0%;transition:width .25s;border-radius:99px}
@@ -290,6 +302,7 @@
   #signPad{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
   .sign-status{font-size:13px;font-weight:600;color:var(--ink-3)}
   .sign-status.ready{color:var(--green)}
+  :root[data-theme="dark"] .sign-status.ready{color:#8CC44B}
   .sign-preview-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
   .sign-preview-wrap canvas{display:block;width:100%;height:auto}
   .sign-preview-empty{padding:38px 16px;text-align:center;color:var(--ink-3);font-size:14px;background:var(--surface-2)}
@@ -310,7 +323,7 @@
   .sign-elem-actions{display:flex;align-items:center;gap:6px;flex:none}
   .sign-move-btn{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
   .sign-move-btn:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
-  .sign-move-btn:disabled{opacity:.35;cursor:not-allowed}
+  .sign-move-btn:disabled{opacity:1;background:var(--surface-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
   .sign-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
   .sign-page-nav span{font-size:13.5px;font-weight:600;color:var(--ink-2);min-width:130px;text-align:center}
   .sign-upload-name{font-size:13px;color:var(--ink-2);margin-top:8px;word-break:break-all}
@@ -329,7 +342,8 @@
   .wm-eye-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:9px;width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .wm-eye-btn:hover{color:var(--ink)}
   .rot-nav-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:9px;width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-  .rot-nav-btn:hover{color:var(--ink)}
+  .rot-nav-btn:hover:not(:disabled){color:var(--ink)}
+  .rot-nav-btn:disabled{opacity:1;background:var(--surface-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
   .radio-pill svg{display:block}
   #optRotateAngle .radio-pill{padding:9px 15px}
   #optRotateAngle .radio-pill svg{width:28px;height:28px}
@@ -349,7 +363,7 @@
   .baca-result{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;font-size:13px;color:var(--ink-2);line-height:1.5}
   .baca-result:last-child{border-bottom:none}
   .baca-result b{color:var(--ink)}
-  .baca-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8A8F98;font-size:13px}
+  .baca-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#626870;font-size:13px}
   .baca-empty{padding:38px 16px;text-align:center;color:var(--ink-2);font-size:14px;line-height:1.6}
   .epub-toc{flex:1;min-width:150px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit}
   .epub-body{max-width:700px;margin:0 auto;background:#fff;color:#1C1E21;padding:30px 26px 38px;border-radius:6px;box-shadow:0 2px 12px rgba(20,20,30,.18);font-family:Georgia,"Times New Roman",serif;line-height:1.78;font-size:18px}
@@ -360,7 +374,7 @@
   .epub-body img,.epub-body svg{max-width:100%;height:auto}
   .epub-body a{color:#2E86C1}
   .epub-body blockquote{margin:1em 0;padding-left:16px;border-left:3px solid #D8D4CC;color:#444}
-  .epub-ch-label{font-family:inherit;font-size:.78em;letter-spacing:.04em;text-transform:uppercase;color:#8A8F98;margin-bottom:6px}
+  .epub-ch-label{font-family:inherit;font-size:.78em;letter-spacing:.04em;text-transform:uppercase;color:#626870;margin-bottom:6px}
   @media (min-width:920px){.wm-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:30px;align-items:start}.wm-side{margin-top:0;position:sticky;top:14px}}
   .wm-overlay span{position:absolute;font-family:Arial,Helvetica,sans-serif;font-weight:700;white-space:nowrap;line-height:1;transform-origin:center center}
   .crop-box{position:absolute;border:2px solid var(--red);box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box;z-index:3}
@@ -380,11 +394,12 @@
   .html-preview-paper{background:#fff;color:#111;margin:0 auto;overflow:hidden;position:relative;box-shadow:0 2px 14px rgba(0,0,0,.14)}
   .html-preview-inner{transform-origin:top left;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:break-word}
   .html-preview-inner img{max-width:100%}
-  .html-preview-empty{padding:38px 16px;text-align:center;color:#7A8087;font-size:14px;line-height:1.6}
+  .html-preview-empty{padding:38px 16px;text-align:center;color:#626870;font-size:14px;line-height:1.6}
   .html-preview-frame{display:block;width:100%;height:100%;border:0;background:#fff}
   /* Isi Formulir, kolom AcroForm */
   .field textarea{border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:15px;background:var(--surface);color:var(--ink);min-height:42px;width:100%;font-family:inherit;resize:vertical}
-  .field input:disabled,.field select:disabled,.field textarea:disabled,.check-row input:disabled,.form-radio input:disabled{opacity:.55;cursor:not-allowed}
+  .field input:disabled,.field select:disabled,.field textarea:disabled{opacity:1;background:var(--surface-2);color:var(--ink-3);cursor:not-allowed}
+  .check-row input:disabled,.form-radio input:disabled{opacity:.55;cursor:not-allowed}
   .form-warn{background:var(--red-soft);border:1px solid #F3C2C0;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55}
   :root[data-theme="dark"] .form-warn{border-color:#6E3432}
   .form-radio-group{display:flex;flex-direction:column;gap:8px}
@@ -554,7 +569,8 @@
     <div id="optionsZone"></div>
 
     <div class="action-zone">
-      <button class="btn btn-red btn-big" id="btnProcess" type="button" disabled>Proses</button>
+      <button class="btn btn-red btn-big" id="btnProcess" type="button" disabled aria-describedby="btnProcessHint">Proses</button>
+      <p class="hint action-hint" id="btnProcessHint" role="status" aria-live="polite" style="display:none"></p>
       <div class="progress-wrap" id="progressWrap">
         <span class="progress-label" id="progressLabel">Memproses…</span>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -1192,6 +1208,7 @@ function openTool(id){
   if (tool.id === "edit-gambar") resetEditState();
   if (tool.id === "zip-file") resetZipState();
   if (tool.id === "anotasi-pdf") resetAnnoPdfState();
+  updateRunState();
   homeView.style.display = "none";
   toolView.style.display = "block";
   if (tool.id === "html-pdf") setTimeout(updateHtmlPreview, 60);
@@ -1288,10 +1305,19 @@ function setLang(l){
   renderToolCards();
   if (state.tool) {
     var savedFiles = state.files;
+    var savedWmText = state.tool.id === "watermark" && $("optWmText") ? $("optWmText").value : null;
+    var savedHtmlCode = state.tool.id === "html-pdf" && $("optHtmlCode") ? $("optHtmlCode").value : null;
+    var savedTeksCode = state.tool.id === "teks-pdf" && $("optTeksCode") ? $("optTeksCode").value : null;
+    var savedDataText = state.tool.id === "konversi-data" && $("optDataText") ? $("optDataText").value : null;
     openTool(state.tool.id);
+    if (savedWmText !== null && $("optWmText")) $("optWmText").value = savedWmText;
+    if (savedHtmlCode !== null && $("optHtmlCode")) { $("optHtmlCode").value = savedHtmlCode; updateHtmlPreview(); }
+    if (savedTeksCode !== null && $("optTeksCode")) $("optTeksCode").value = savedTeksCode;
+    if (savedDataText !== null && $("optDataText")) $("optDataText").value = savedDataText;
     state.files = savedFiles;
     renderFiles();
     refreshToolSetup();
+    updateRunState();
   }
 }
 $("btnLangId").addEventListener("click", function(){ if (LANG !== "id") setLang("id"); });
@@ -1939,7 +1965,8 @@ function buildOptions(tool){
       '<div class="wm-layout"><div class="wm-settings">' +
       '<h3>Teks watermark</h3><div class="opt-row"><div class="field">' +
       '<label for="optWmText">Tulisan yang ditempel di semua halaman</label>' +
-      '<input type="text" id="optWmText" value="DRAFT" maxlength="60" /></div></div>' +
+      '<input type="text" id="optWmText" value="DRAFT" maxlength="60" aria-describedby="optWmTextError" />' +
+      '<div class="field-error" id="optWmTextError" role="status" aria-live="polite" style="display:none"></div></div></div>' +
       '<h3 style="margin-top:18px">Posisi</h3><div class="radio-row" id="optWmPos">' +
       '<button type="button" class="radio-pill active" data-val="diagonal" title="Diagonal di tengah" aria-label="Diagonal di tengah"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><g transform="rotate(-45 24 30)"><rect x="5" y="24.5" width="38" height="11" rx="2.5" fill="currentColor"/></g></svg></button>' +
       '<button type="button" class="radio-pill" data-val="tengah" title="Lurus di tengah" aria-label="Lurus di tengah"><svg width="40" height="50" viewBox="0 0 48 60" aria-hidden="true"><rect x="7" y="4" width="34" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="24.5" width="38" height="11" rx="2.5" fill="currentColor"/></svg></button>' +
@@ -2011,6 +2038,8 @@ function buildOptions(tool){
       var el = box.querySelector("#" + id);
       if (el) el.addEventListener("input", updateWmPreview);
     });
+    var wmTextEl = box.querySelector("#optWmText");
+    if (wmTextEl) wmTextEl.addEventListener("input", updateRunState);
     var wmEyeBtn = box.querySelector("#btnWmTogglePreview");
     if (wmEyeBtn) wmEyeBtn.addEventListener("click", function(){
       var body = box.querySelector("#wmPreviewBody"); if (!body) return;
@@ -2461,6 +2490,8 @@ function buildOptions(tool){
     wirePills(box.querySelector("#optTeksMode"));
     wirePills(box.querySelector("#optTeksPaper"));
     wireSizeSlider(box, "#optTeksSize", "#optTeksSizeVal");
+    var teksTa = box.querySelector("#optTeksCode");
+    if (teksTa) teksTa.addEventListener("input", updateRunState);
     if (state.files.length) setupTeksPdf();
   } else if (tool.options === "nup"){
     box.innerHTML =
@@ -2695,6 +2726,8 @@ function buildOptions(tool){
       '<div class="radio-row"><button type="button" class="radio-pill" id="btnDataCopy">Salin hasil</button></div></div>' +
       '<p class="hint">CSV cocok buat data tabel (daftar baris dengan kolom yang sama). Data bertingkat yang diubah ke CSV akan diratakan, kolom bersarang jadi teks JSON di dalam selnya.</p>';
     wirePills(box.querySelector("#optDataTarget"));
+    var dataTa = box.querySelector("#optDataText");
+    if (dataTa) dataTa.addEventListener("input", updateRunState);
     setupDataConv();
   } else if (tool.options === "subtitle"){
     box.innerHTML =
@@ -2824,6 +2857,7 @@ function setupTeksPdf(){
     if (modeRow && /\.txt$/i.test(file.name)) {
       modeRow.querySelectorAll(".radio-pill").forEach(function(x){ x.classList.toggle("active", x.dataset.val === "biasa"); });
     }
+    updateRunState();
   }).catch(function(){});
 }
 
@@ -2871,21 +2905,30 @@ function insertBpNode(node){
         savedBpRange = r.cloneRange();
       }
       buatPdfDraft = ed.innerHTML;
+      updateRunState();
       return;
     }
   }
   ed.appendChild(node);
   buatPdfDraft = ed.innerHTML;
+  updateRunState();
+}
+function bpHasContent(ed){
+  if (!ed) return false;
+  if ((ed.textContent || "").replace(/\u00A0/g, " ").trim().length > 0) return true;
+  if (ed.querySelector("img, table")) return true;
+  return false;
 }
 function setupBuatPdf(){
   if (!state.tool || state.tool.id !== "buat-pdf") return;
   var ed = $("bpEditor"), tb = $("bpToolbar");
   if (!ed || !tb) return;
-  if (ed.dataset.bpWired === "1") return;
+  if (ed.dataset.bpWired === "1") { updateRunState(); return; }
   ed.dataset.bpWired = "1";
   if (!buatPdfDraft) { try { buatPdfDraft = localStorage.getItem("salmanpdf-buatpdf-draft") || ""; } catch (e) {} }
   if (buatPdfDraft) ed.innerHTML = buatPdfDraft;
-  function syncDraft(){ buatPdfDraft = ed.innerHTML; try { localStorage.setItem("salmanpdf-buatpdf-draft", buatPdfDraft); } catch (e) {} }
+  function syncDraft(){ buatPdfDraft = ed.innerHTML; try { localStorage.setItem("salmanpdf-buatpdf-draft", buatPdfDraft); } catch (e) {} updateRunState(); }
+  updateRunState();
   ed.addEventListener("input", syncDraft);
   ed.addEventListener("keyup", saveBpRange);
   ed.addEventListener("mouseup", saveBpRange);
@@ -3226,8 +3269,109 @@ function renderFiles(){
     row.innerHTML = html;
     list.appendChild(row);
   });
-  $("btnProcess").disabled = !tool || state.files.length < tool.minFiles;
+  updateRunState();
   renderPill();
+}
+function missingFileHint(tool){
+  if (!tool) return "";
+  if (tool.id === "gabung") {
+    if (state.files.length === 0) return tx("Pilih minimal 2 file PDF untuk digabung.", "Choose at least 2 PDF files to merge.");
+    return tx("Gabung PDF butuh minimal 2 file PDF (baru ada 1 file).", "Merge PDF needs at least 2 PDF files (only 1 added so far).");
+  }
+  if (tool.id === "overlay-pdf") {
+    if (state.files.length === 0) return tx("Pilih 2 file PDF: dokumen utama dan file overlay.", "Choose 2 PDF files: the main document and the overlay file.");
+    return tx("Overlay butuh 2 file PDF: dokumen utama dan file overlay (baru ada 1 file).", "Overlay needs 2 PDF files: the main document and the overlay file (only 1 added so far).");
+  }
+  if (tool.accept === ".pdf") return tx("Pilih file PDF terlebih dahulu.", "Choose a PDF file first.");
+  if (tool.accept === ".epub") return tx("Pilih file EPUB terlebih dahulu.", "Choose an EPUB file first.");
+  if (tool.accept === ".docx") return tx("Pilih file Word (.docx) terlebih dahulu.", "Choose a Word (.docx) file first.");
+  if (tool.accept === ".srt,.vtt") return tx("Pilih file subtitle (.srt atau .vtt) terlebih dahulu.", "Choose a subtitle file (.srt or .vtt) first.");
+  if (/\.(jpg|jpeg|png|webp|heic)/i.test(tool.accept || "")) {
+    return tool.multiple
+      ? tx("Pilih minimal 1 gambar terlebih dahulu.", "Choose at least 1 image first.")
+      : tx("Pilih gambar terlebih dahulu.", "Choose an image first.");
+  }
+  return tx("Pilih file terlebih dahulu.", "Choose a file first.");
+}
+function getRunRequirement(tool){
+  if (!tool) return { reason: "", isError: false };
+  if (tool.id === "watermark") {
+    var wmInput = $("optWmText"), wmErr = $("optWmTextError");
+    var wmEmpty = wmInput ? !wmInput.value.trim() : false;
+    if (wmInput) {
+      wmInput.classList.toggle("is-invalid", wmEmpty);
+      wmInput.setAttribute("aria-invalid", wmEmpty ? "true" : "false");
+    }
+    if (wmErr) {
+      wmErr.textContent = wmEmpty ? tx("Teks watermark tidak boleh kosong, isi misalnya DRAFT atau RAHASIA.", "Watermark text cannot be empty - enter e.g. DRAFT or CONFIDENTIAL.") : "";
+      wmErr.style.display = wmEmpty ? "" : "none";
+    }
+    if (state.files.length < tool.minFiles && wmEmpty) {
+      return { reason: tx("Pilih file PDF dan isi teks watermark terlebih dahulu.", "Choose a PDF file and enter watermark text first."), isError: true };
+    }
+    if (state.files.length < tool.minFiles) {
+      return { reason: missingFileHint(tool), isError: false };
+    }
+    if (wmEmpty) {
+      return { reason: tx("Isi teks watermark terlebih dahulu sebelum menambahkan watermark.", "Enter watermark text first before adding the watermark."), isError: true };
+    }
+    return null;
+  }
+  if (tool.id === "buat-pdf") {
+    if (!bpHasContent($("bpEditor"))) {
+      return { reason: tx("Tulis isi dokumen atau sisipkan gambar/tabel di area editor terlebih dahulu.", "Write some document content or insert an image/table in the editor first."), isError: false };
+    }
+    return null;
+  }
+  if (tool.id === "html-pdf") {
+    var htmlEl = $("optHtmlCode");
+    if (!(htmlEl && htmlEl.value.trim()) && state.files.length < 1) {
+      return { reason: tx("Tempel kode HTML di kotak di atas atau pilih file .html terlebih dahulu.", "Paste HTML code in the box above or choose an .html file first."), isError: false };
+    }
+    return null;
+  }
+  if (tool.id === "teks-pdf") {
+    var teksEl = $("optTeksCode");
+    if (!(teksEl && teksEl.value.trim()) && state.files.length < 1) {
+      return { reason: tx("Tulis atau tempel teks di kotak di atas, atau pilih file .txt/.md terlebih dahulu.", "Write or paste text in the box above, or choose a .txt/.md file first."), isError: false };
+    }
+    return null;
+  }
+  if (tool.id === "konversi-data") {
+    var dataEl = $("optDataText");
+    if (!(dataEl && dataEl.value.trim()) && state.files.length < 1) {
+      return { reason: tx("Tempel teks data di kotak di atas atau pilih file JSON, CSV, YAML, atau XML terlebih dahulu.", "Paste data text in the box above or choose a JSON, CSV, YAML, or XML file first."), isError: false };
+    }
+    return null;
+  }
+  if (tool.id === "zip-file") {
+    var zMode = typeof zipMode === "function" ? zipMode() : "buat";
+    if (zMode === "ekstrak") {
+      if (!state.files.length) return { reason: tx("Pilih 1 file .zip terlebih dahulu.", "Choose 1 .zip file first."), isError: false };
+      if (!/\.zip$/i.test(state.files[0].file.name)) {
+        return { reason: tx("Mode Ekstrak butuh file .zip. Ganti file atau pindah ke mode Buat ZIP.", "Extract mode requires a .zip file. Replace the file or switch to Create ZIP mode."), isError: true };
+      }
+      return null;
+    }
+    if (!state.files.length) return { reason: tx("Pilih minimal 1 file untuk dikemas menjadi ZIP.", "Choose at least 1 file to pack into a ZIP."), isError: false };
+    return null;
+  }
+  if (state.files.length < tool.minFiles) {
+    return { reason: missingFileHint(tool), isError: false };
+  }
+  return null;
+}
+function updateRunState(){
+  var btn = $("btnProcess"), hint = $("btnProcessHint");
+  if (!btn) return;
+  var req = getRunRequirement(state.tool);
+  btn.disabled = !!req;
+  if (hint) {
+    var msg = req && req.reason ? req.reason : "";
+    hint.textContent = msg;
+    hint.classList.toggle("is-error", !!(req && req.isError));
+    hint.style.display = msg ? "" : "none";
+  }
 }
 var dragFileIdx = null;
 $("fileList").addEventListener("dragstart", function(e){
@@ -3327,6 +3471,7 @@ function hapusSesi(){
   ["optProtectShow","optUnlockShow"].forEach(function(id){ var el = $(id); if (el) el.checked = false; });
   var pp1 = $("optProtectPw1"), pp2 = $("optProtectPw2"), pu = $("optUnlockPw");
   if (pp1) pp1.type = "password"; if (pp2) pp2.type = "password"; if (pu) pu.type = "password";
+  updateRunState();
   toast(tx("Sesi dibersihkan, semua file sudah dihapus dari memori.", "Session cleared - all files have been removed from memory."));
 }
 $("btnHapusSesi").addEventListener("click", hapusSesi);
@@ -4449,8 +4594,8 @@ function renderRotatePreview(){
     empty.style.display = "none"; canvas.style.display = "";
     if (info) info.textContent = tx("Halaman ", "Page ") + rotState.page + tx(" dari ", " of ") + rotState.total;
     var pb = $("rotPrevPage"), nb = $("rotNextPage");
-    if (pb) { pb.disabled = rotState.page <= 1; pb.style.opacity = pb.disabled ? "0.4" : ""; }
-    if (nb) { nb.disabled = rotState.page >= rotState.total; nb.style.opacity = nb.disabled ? "0.4" : ""; }
+    if (pb) pb.disabled = rotState.page <= 1;
+    if (nb) nb.disabled = rotState.page >= rotState.total;
   }).catch(function(){});
 }
 
@@ -4696,7 +4841,7 @@ var htmlPreviewLastSrcdoc = null;
 function htmlPreviewSrcdoc(code){
   var baseStyle = "html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:break-word}body{padding:24px;box-sizing:border-box}img{max-width:100%}";
   if (!code || !code.trim()) {
-    return "<!doctype html><html><head><meta charset=\"utf-8\"><style>" + baseStyle + "body{padding:0}.empty{padding:38px 16px;text-align:center;color:#7A8087;font-size:14px;line-height:1.6}</style></head><body><div class=\"empty\">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div></body></html>";
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><style>" + baseStyle + "body{padding:0}.empty{padding:38px 16px;text-align:center;color:#626870;font-size:14px;line-height:1.6}</style></head><body><div class=\"empty\">Pratinjau HTML akan muncul di sini.<br>Tempel kode HTML atau pilih file .html untuk melihatnya.</div></body></html>";
   }
   return "<!doctype html><html><head><meta charset=\"utf-8\"><style>" + baseStyle + "</style></head><body>" + sanitizeHtml(code) + "</body></html>";
 }
@@ -4724,7 +4869,7 @@ function scheduleHtmlPreview(){
 function wireHtmlOptions(box){
   htmlPreviewLastSrcdoc = null;
   var ta = box.querySelector("#optHtmlCode");
-  ta.addEventListener("input", scheduleHtmlPreview);
+  ta.addEventListener("input", function(){ scheduleHtmlPreview(); updateRunState(); });
   ["optHtmlPaper", "optHtmlOrient"].forEach(function(id){
     box.querySelector("#" + id).addEventListener("click", function(){ setTimeout(updateHtmlPreview, 0); });
   });
@@ -4741,6 +4886,7 @@ function setupHtmlFromFile(){
     var cur = $("optHtmlCode"); if (!cur) return;
     cur.value = txt;
     updateHtmlPreview();
+    updateRunState();
     toast("Isi " + f.name + " dimasukkan ke kotak kode HTML.");
   }).catch(function(){
     toast("File HTML tidak bisa dibaca sebagai teks.");
@@ -4822,8 +4968,7 @@ function etUpdateChrome(){
   if (undo) undo.disabled = !etState.history.length;
   var cnt = $("etOpCount");
   if (cnt) cnt.textContent = etState.ops.length + tx(" perubahan", " changes") + (etState.ops.length ? tx(", klik Simpan PDF di bawah untuk menerapkan semuanya", " - click Save PDF below to apply them all") : "");
-  var btn = $("btnProcess");
-  if (btn && state.tool && state.tool.id === "edit-teks") btn.disabled = !state.files.length;
+  updateRunState();
 }
 function etFindOp(id){
   for (var i = 0; i < etState.ops.length; i++) if (etState.ops[i].id === id) return etState.ops[i];
@@ -7149,8 +7294,7 @@ function setupZip(){
   if (dzHint) dzHint.textContent = mode === "ekstrak"
     ? tx("atau seret & letakkan file .zip di sini, format: ZIP (satu file)", "or drag & drop a .zip file here - format: ZIP (single file)")
     : tx("atau seret & letakkan file di sini, format: ", "or drag & drop files here - formats: ") + tAccept(state.tool) + tx(" (bisa banyak file)", " (multiple files allowed)");
-  var btnP = $("btnProcess");
-  if (btnP) btnP.disabled = !state.files.length || (mode === "ekstrak" && !/\.zip$/i.test(state.files[0].file.name));
+  updateRunState();
   if (mode !== "ekstrak") return;
   if (!state.files.length) {
     var keepMode = zipState.mode;
@@ -7161,7 +7305,7 @@ function setupZip(){
   }
   var file = state.files[0].file;
   if (!/\.zip$/i.test(file.name)) {
-    contents.innerHTML = '<p class="hint" style="color:#C62828;font-weight:600">' + tx("Mode Ekstrak butuh satu file .zip, file yang dipilih bukan .zip. Ganti file, atau pindah ke mode Buat ZIP untuk mengemasnya.", "Extract mode needs one .zip file - the chosen file is not a .zip. Replace the file, or switch to Create ZIP mode to pack it.") + "</p>";
+    contents.innerHTML = '<p class="hint field-error">' + tx("Mode Ekstrak butuh satu file .zip, file yang dipilih bukan .zip. Ganti file, atau pindah ke mode Buat ZIP untuk mengemasnya.", "Extract mode needs one .zip file - the chosen file is not a .zip. Replace the file, or switch to Create ZIP mode to pack it.") + "</p>";
     return;
   }
   if (zipState.file === file && zipState.zip) { renderZipContents(); return; }
@@ -7608,6 +7752,7 @@ function setupDataConv(){
       }
     });
   }
+  updateRunState();
 }
 
 /* ---------- Subtitle SRT/VTT ---------- */
@@ -11289,10 +11434,10 @@ var processors = {
 };
 
 $("btnProcess").addEventListener("click", function(){
-  if (!state.tool || state.files.length < state.tool.minFiles) return;
+  if (!state.tool || getRunRequirement(state.tool)) { updateRunState(); return; }
   clearFeedback();
   var btn = $("btnProcess");
-  btn.disabled = true; btn.textContent = "Memproses…";
+  btn.disabled = true; btn.textContent = tx("Memproses…", "Processing...");
   setProgress(3, tx("Menyiapkan…", "Preparing..."));
   pillIndeterminate(tx("Menyiapkan…", "Preparing..."));
   processors[state.tool.id]().catch(function(err){
@@ -11308,7 +11453,7 @@ $("btnProcess").addEventListener("click", function(){
     if (state.tool && state.tool.id !== "protect-pdf" && state.tool.id !== "unlock-pdf" && /encrypt|password/i.test(msg)) msg = tx("PDF ini dilindungi kata sandi, jadi tidak bisa dibuka. Lepaskan dulu perlindungannya dengan tool Unlock PDF, lalu coba lagi.", "This PDF is password-protected and cannot be opened. Remove its protection first with the Unlock PDF tool, then try again.");
     showError(tx("Gagal memproses: ", "Processing failed: ") + msg);
   }).finally(function(){
-    btn.disabled = state.files.length < state.tool.minFiles;
+    updateRunState();
     btn.textContent = tAction(state.tool);
   });
 });
