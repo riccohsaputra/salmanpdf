@@ -559,6 +559,7 @@
       <button class="chip" data-filter="atur" type="button">Atur PDF</button>
       <button class="chip" data-filter="konversi" type="button">Konversi</button>
       <button class="chip" data-filter="gambar" type="button">Gambar</button>
+      <button class="chip" data-filter="kompres" type="button">Kompres</button>
     </nav>
 
     <section class="grid" id="toolGrid" aria-label="Daftar tool"></section>
@@ -775,7 +776,7 @@ var TOOLS = [
     title:"Atur Halaman", desc:"Atur ulang PDF-mu halaman demi halaman: putar halaman yang miring, hapus halaman yang tidak perlu, dan geser urutannya, semua lewat gambar kecil tiap halaman. Hasilnya disimpan sebagai PDF baru, file asli tidak berubah.",
     cardDesc:"Putar, hapus, dan urutkan halaman PDF pakai gambar kecil tiap halaman.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Simpan PDF", options:"editpages" },
-  { id:"kompres", cat:"atur", catLabel:"Atur PDF", color:"#7CB342", icon:"compress",
+  { id:"kompres", kompres:true, cat:"atur", catLabel:"Atur PDF", color:"#7CB342", icon:"compress",
     title:"Kompres PDF", desc:"Kecilkan ukuran file PDF. Mode Kuat mengubah halaman menjadi gambar, cocok untuk PDF hasil scan yang besar. Untuk PDF berisi teks, mode Kuat otomatis memakai kompres aman agar teks tidak hilang dan file tidak malah membesar.",
     cardDesc:"Kecilkan ukuran PDF biar gampang dikirim lewat WA atau email.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Kompres PDF", options:"compress" },
@@ -899,7 +900,7 @@ var TOOLS = [
     title:"Word ke PDF", desc:"Punya file Word dan mau jadi PDF? Taruh saja di sini. File kamu tidak dikirim ke mana-mana, semua dikerjakan di browser kamu sendiri. Judul, tulisan tebal dan miring, daftar, tabel, dan gambar di dokumenmu ikut terbawa, dan tulisan di PDF-nya tetap bisa kamu salin. Kalau dokumenmu tampilannya rumit, misalnya banyak kolom atau kotak tulisan yang melayang, hasilnya bisa sedikit berbeda dari aslinya. File Word lama yang akhirannya .doc belum bisa, simpan dulu jadi .docx dari Word ya.",
     cardDesc:"Dokumen Word .docx jadi PDF, judul, daftar, tabel, dan gambar ikut terbawa.",
     accept:".docx", acceptLabel:"Word .docx", multiple:false, reorder:false, minFiles:1, actionLabel:"Ubah ke PDF", options:"wordpdf", dzTitle:"Pilih File Word" },
-  { id:"kompres-word", cat:"konversi", catLabel:"Konversi", color:"#2E5FA3", icon:"edit-teks",
+  { id:"kompres-word", kompres:true, cat:"konversi", catLabel:"Konversi", color:"#2E5FA3", icon:"edit-teks",
     title:"Kompres Word", desc:"File Word kegedean buat diunggah? Taruh saja di sini. Gambar di dalam dokumenmu dikecilkan secukupnya supaya ukuran file-nya turun, isinya tetap sama dan tetap file Word yang bisa kamu edit lagi. Semua dikerjakan di browser kamu sendiri, file tidak dikirim ke mana-mana. Kalau dokumenmu isinya tulisan semua tanpa gambar, ukurannya memang sudah kecil jadi tidak akan menyusut banyak. File Word lama yang akhirannya .doc belum bisa, simpan dulu jadi .docx dari Word ya.",
     cardDesc:"Dokumen Word .docx diperkecil ukurannya, gambar di dalamnya dikompres.",
     accept:".docx", acceptLabel:"Word .docx", multiple:false, reorder:false, minFiles:1, actionLabel:"Kompres Word", options:"kompresword", dzTitle:"Pilih File Word" },
@@ -939,7 +940,7 @@ var TOOLS = [
     title:"Konversi Gambar", desc:"Ubah format gambar PNG, JPG, WebP, dan HEIC, bisa banyak file sekaligus, lengkap dengan atur kualitas & ukuran. Semua diproses di perangkatmu, tanpa diunggah.",
     cardDesc:"PNG, JPG, WebP, dan HEIC, banyak file sekaligus, atur kualitas & ukuran hasil.",
     accept:".jpg,.jpeg,.png,.webp,.heic,.heif", acceptLabel:"JPG / PNG / WebP / HEIC", multiple:true, reorder:false, minFiles:1, actionLabel:"Konversi Gambar", options:"convert" },
-  { id:"kompres-gambar", cat:"gambar", catLabel:"Gambar", color:"#00897B", icon:"compress",
+  { id:"kompres-gambar", kompres:true, cat:"gambar", catLabel:"Gambar", color:"#00897B", icon:"compress",
     title:"Kompres Gambar", desc:"Kecilkan ukuran file gambar sampai di bawah batas yang kamu tentukan, misalnya untuk upload lamaran, berkas, atau formulir yang membatasi ukuran file. Semua proses berjalan di browser ini; gambar kamu tidak diunggah ke server mana pun.",
     cardDesc:"Kecilkan ukuran JPG, PNG, atau WebP sampai di bawah batas KB, pas buat syarat upload berkas.",
     accept:".jpg,.jpeg,.png,.webp", acceptLabel:"JPG / PNG / WebP", multiple:true, reorder:false, minFiles:1, actionLabel:"Kompres Gambar", options:"imgcompress" },
@@ -1212,14 +1213,14 @@ function renderToolCards(){
   TOOLS.forEach(function(tool){
     if (tool.hidden) return;
     var b = document.createElement("button");
-    b.type = "button"; b.className = "tool-card"; b.dataset.cat = tool.cat; b.dataset.tool = tool.id;
+    b.type = "button"; b.className = "tool-card"; b.dataset.cat = tool.cat; b.dataset.tool = tool.id; if (tool.kompres) b.dataset.kompres = "1";
     b.innerHTML = '<span class="tile" style="background:' + tool.color + '">' + ICONS[tool.icon] + '</span>' +
       '<span><h3>' + tTitle(tool) + '</h3><p>' + tCard(tool) + '</p><span class="tool-cat">' + tCat(tool) + '</span></span>';
     b.addEventListener("click", function(){ openTool(tool.id); });
     grid.appendChild(b);
   });
   document.querySelectorAll(".tool-card").forEach(function(card){
-    card.style.display = (currentFilter === "semua" || card.dataset.cat === currentFilter) ? "" : "none";
+    card.style.display = (currentFilter === "semua" || card.dataset.cat === currentFilter || (currentFilter === "kompres" && card.dataset.kompres)) ? "" : "none";
   });
 }
 renderToolCards();
@@ -1229,7 +1230,7 @@ $("filters").addEventListener("click", function(e){
   chip.classList.add("active");
   var f = chip.dataset.filter; currentFilter = f;
   document.querySelectorAll(".tool-card").forEach(function(card){
-    card.style.display = (f === "semua" || card.dataset.cat === f) ? "" : "none";
+    card.style.display = (f === "semua" || card.dataset.cat === f || (f === "kompres" && card.dataset.kompres)) ? "" : "none";
   });
 });
 
@@ -1304,7 +1305,7 @@ function applyStaticLang(){
   S("step2D", "Seret file ke area yang tersedia, atau klik untuk memilih dari perangkatmu. Tenang, file kamu tetap di perangkatmu dan tidak diunggah ke server.", "Drag your file into the area provided, or click to pick it from your device. Don't worry, your file stays on your device and is not uploaded to a server.");
   S("step3T", "Unduh hasilnya", "Download the result");
   S("step3D", "Klik tombol proses, hasil langsung terunduh ke perangkatmu. Selesai, semudah itu.", "Click the process button and the result downloads straight to your device. Done - as easy as that.");
-  var chipTx = [["Semua", "All"], ["Atur PDF", "Organize PDF"], ["Konversi", "Convert"], ["Gambar", "Images"]];
+  var chipTx = [["Semua", "All"], ["Atur PDF", "Organize PDF"], ["Konversi", "Convert"], ["Gambar", "Images"], ["Kompres", "Compress"]];
   document.querySelectorAll(".chip").forEach(function(c, i){ if (chipTx[i]) c.textContent = tx(chipTx[i][0], chipTx[i][1]); });
   S("btnBackLabel", "Semua Tool", "All Tools");
   S("btnHapusSesiTopLabel", "Hapus Sesi", "Clear Session");
