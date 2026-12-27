@@ -275,7 +275,29 @@
   .bg-compare figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:left}
   .bg-compare figcaption{font-size:13px;font-weight:700;margin-bottom:8px}
   .bg-compare img{max-width:100%;max-height:340px;width:auto;height:auto;display:block;margin:0 auto;border-radius:8px}
+  .bg-img-slot{position:relative;border-radius:8px;overflow:hidden}
+  .bg-img-slot.is-skeleton{min-height:180px}
   .bg-checker{background-color:#ffffff;background-image:linear-gradient(45deg,#d9d9d9 25%,transparent 25%),linear-gradient(-45deg,#d9d9d9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d9d9d9 75%),linear-gradient(-45deg,transparent 75%,#d9d9d9 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+  /* Skeleton shimmer untuk pratinjau & thumbnail async */
+  .is-skeleton{position:relative;overflow:hidden;background:var(--surface-2);color:var(--ink-3)}
+  .is-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);animation:sp-shimmer 1.35s ease-in-out infinite;pointer-events:none}
+  :root[data-theme="dark"] .is-skeleton::after{background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.09) 50%,transparent 100%)}
+  @keyframes sp-shimmer{100%{transform:translateX(100%)}}
+  @media (prefers-reduced-motion: reduce){.is-skeleton::after{animation:none;transform:none;background:none}}
+  .preview-skeleton{min-height:220px;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:24px 16px;text-align:center}
+  .thumb-skeleton{aspect-ratio:3/4;background:var(--surface-2)}
+  /* Sticky bottom action bar khusus layar kecil (maks 720px) */
+  @media(max-width:720px){
+    #toolView{padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px))}
+    footer.site{padding-bottom:calc(36px + env(safe-area-inset-bottom, 0px))}
+    .action-zone{position:sticky;bottom:0;z-index:25;margin:18px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+    :root[data-theme="dark"] .action-zone{background:rgba(28,31,36,.94);box-shadow:0 -6px 20px rgba(0,0,0,.3)}
+    .action-zone .btn-big{width:100%;min-width:0}
+    .action-zone .action-hint{margin:8px auto 0;font-size:12.5px;line-height:1.4}
+    .action-zone .progress-wrap{margin-top:10px;padding:12px 14px}
+    .toast{bottom:calc(22px + env(safe-area-inset-bottom, 0px))}
+    body.tool-open .toast{bottom:calc(124px + env(safe-area-inset-bottom, 0px))}
+  }
   /* Edit Halaman, grid thumbnail */
   .edit-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .edit-count{font-size:13.5px;font-weight:600;color:var(--ink-2)}
@@ -294,9 +316,9 @@
   .page-badge{font-size:12px;font-weight:700;color:var(--ink-2);text-align:center;margin-bottom:8px}
   .page-actions{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
   .page-actions .icon-btn{width:40px;height:40px;min-height:40px;border-radius:7px}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:12px 20px;border-radius:10px;z-index:60;transition:transform .25s;max-width:92vw;text-align:center}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(calc(100% + 40px));opacity:0;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:12px 20px;border-radius:10px;z-index:60;transition:transform .25s,opacity .2s;max-width:92vw;text-align:center}
   :root[data-theme="dark"] .toast{background:#F2F0EC;color:#17181A}
-  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
   /* Tanda Tangan, pad & pratinjau */
   .sign-pad-wrap{background-color:#ffffff;background-image:linear-gradient(45deg,#e3e3e3 25%,transparent 25%),linear-gradient(-45deg,#e3e3e3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e3e3e3 75%),linear-gradient(-45deg,transparent 75%,#e3e3e3 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
   #signPad{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
@@ -575,23 +597,24 @@
         <span class="progress-label" id="progressLabel">Memproses…</span>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       </div>
-      <div class="result-box" id="resultBox">
-        <h3 id="resultTitle">Selesai!</h3>
-        <p id="resultText"></p>
-        <div id="resultLinks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-        <p class="hint" id="resultHint" style="display:none">File biasanya langsung terunduh otomatis. Kalau tidak muncul di folder Download, tap tombol Unduh di atas. Bila halaman ini kamu buka dari dalam aplikasi lain (Threads, Instagram, TikTok, dsb.), unduhan sering diblokir, buka halaman ini di browser utama (mis. Chrome) lewat menu titik tiga.</p>
-      </div>
-      <div class="error-box" id="errorBox"></div>
-      <div class="bg-compare" id="bgCompare">
-        <figure>
-          <figcaption id="bgCapBefore">Sebelum</figcaption>
-          <img id="bgBefore" alt="Gambar asli sebelum background dihapus" />
-        </figure>
-        <figure>
-          <figcaption id="bgCapAfter">Sesudah, background transparan</figcaption>
-          <img id="bgAfter" class="bg-checker" alt="Hasil gambar dengan background transparan di atas pola papan catur" />
-        </figure>
-      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <h3 id="resultTitle">Selesai!</h3>
+      <p id="resultText"></p>
+      <div id="resultLinks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <p class="hint" id="resultHint" style="display:none">File biasanya langsung terunduh otomatis. Kalau tidak muncul di folder Download, tap tombol Unduh di atas. Bila halaman ini kamu buka dari dalam aplikasi lain (Threads, Instagram, TikTok, dsb.), unduhan sering diblokir, buka halaman ini di browser utama (mis. Chrome) lewat menu titik tiga.</p>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+    <div class="bg-compare" id="bgCompare">
+      <figure>
+        <figcaption id="bgCapBefore">Sebelum</figcaption>
+        <div class="bg-img-slot"><img id="bgBefore" alt="Gambar asli sebelum background dihapus" /></div>
+      </figure>
+      <figure>
+        <figcaption id="bgCapAfter">Sesudah, background transparan</figcaption>
+        <div class="bg-img-slot"><img id="bgAfter" class="bg-checker" alt="Hasil gambar dengan background transparan di atas pola papan catur" /></div>
+      </figure>
     </div>
 
     <div class="session-bar">
@@ -1060,6 +1083,38 @@ function clearFeedback(){
   $("errorBox").style.display = "none";
   $("progressWrap").style.display = "none";
   var bc = $("bgCompare"); if (bc) bc.style.display = "none";
+  ["bgBefore", "bgAfter"].forEach(function(id){
+    var img = $(id);
+    if (img && img.parentElement) img.parentElement.classList.remove("is-skeleton");
+  });
+}
+function setPreviewSkeleton(emptyEl, canvasEl, loading, text){
+  if (loading) {
+    if (canvasEl) canvasEl.style.display = "none";
+    if (emptyEl) {
+      emptyEl.style.display = "";
+      emptyEl.classList.add("is-skeleton", "preview-skeleton");
+      if (text !== undefined) emptyEl.textContent = text;
+    }
+  } else if (emptyEl) {
+    emptyEl.classList.remove("is-skeleton", "preview-skeleton");
+    if (text !== undefined) {
+      emptyEl.style.display = "";
+      emptyEl.textContent = text;
+    }
+  }
+}
+function wireImageSkeleton(img){
+  var slot = img && img.parentElement;
+  if (!slot || !slot.classList.contains("bg-img-slot")) return;
+  if (img.complete && img.naturalWidth > 0) {
+    slot.classList.remove("is-skeleton");
+    return;
+  }
+  slot.classList.add("is-skeleton");
+  var done = function(){ slot.classList.remove("is-skeleton"); };
+  img.onload = done;
+  img.onerror = done;
 }
 function setProgress(pct, label){
   $("progressWrap").style.display = "block";
@@ -1211,6 +1266,7 @@ function openTool(id){
   updateRunState();
   homeView.style.display = "none";
   toolView.style.display = "block";
+  document.body.classList.add("tool-open");
   if (tool.id === "html-pdf") setTimeout(updateHtmlPreview, 60);
   window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -1219,6 +1275,7 @@ function goHome(){
   revokeResults();
   toolView.style.display = "none";
   homeView.style.display = "block";
+  document.body.classList.remove("tool-open");
   window.scrollTo({top:0, behavior:"smooth"});
 }
 $("btnBack").addEventListener("click", goHome);
@@ -3717,8 +3774,14 @@ function setupEditPages(){
     if (resetBtn) resetBtn.disabled = true;
     return;
   }
-  if (count) count.textContent = "Memuat thumbnail halaman…";
+  if (count) count.textContent = tx("Memuat thumbnail halaman…", "Loading page thumbnails...");
   if (resetBtn) resetBtn.disabled = true;
+  var skelCount = Math.min(state.files[0].pages || 4, 8);
+  var skelHtml = "";
+  for (var sk = 0; sk < skelCount; sk++) {
+    skelHtml += '<div class="page-card" aria-hidden="true"><div class="page-badge">\u2026</div><div class="thumb-wrap thumb-skeleton is-skeleton"></div></div>';
+  }
+  grid.innerHTML = skelHtml;
   var file = state.files[0].file;
   editState.ready = (async function(){
     var buf = await file.arrayBuffer();
@@ -3743,8 +3806,9 @@ function setupEditPages(){
   })();
   editState.ready.catch(function(err){
     console.error(err);
-    if (token === editState.token && $("editCount")) {
-      $("editCount").textContent = "Gagal memuat thumbnail, file mungkin rusak atau terproteksi kata sandi.";
+    if (token === editState.token) {
+      grid.innerHTML = "";
+      if ($("editCount")) $("editCount").textContent = tx("Gagal memuat thumbnail, file mungkin rusak atau terproteksi kata sandi.", "Failed to load thumbnails, the file may be damaged or password-protected.");
     }
   });
 }
@@ -4343,16 +4407,17 @@ function setupSignPreview(){
   signState.pdfDoc = null; signState.numPages = 0; signState.currentPage = 1;
   var canvas = $("signPreviewCanvas"), empty = $("signPreviewEmpty"), info = $("signPageInfo");
   if (!state.files.length) {
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau halaman PDF akan muncul di sini. Setelah gambar ditambahkan ke dokumen, geser elemen terpilih ke posisi yang kamu mau.", "The PDF page preview will appear here. Once an image is added to the document, drag the selected element where you want."));
     if (canvas) canvas.style.display = "none";
-    if (empty) empty.style.display = "";
-    if (info) info.textContent = "Pilih file PDF dulu";
+    if (info) info.textContent = tx("Pilih file PDF dulu", "Choose a PDF file first");
     var p = $("btnSignPrev"), n = $("btnSignNext");
     if (p) p.disabled = true;
     if (n) n.disabled = true;
     renderSignOverlays();
     return;
   }
-  if (info) info.textContent = "Memuat pratinjau\u2026";
+  if (info) info.textContent = tx("Memuat pratinjau\u2026", "Loading preview...");
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau halaman\u2026", "Loading page preview..."));
   var file = state.files[0].file;
   (async function(){
     var buf = await file.arrayBuffer();
@@ -4369,7 +4434,11 @@ function setupSignPreview(){
     await renderSignPage();
   })().catch(function(err){
     console.error(err);
-    if (token === signState.token && info) info.textContent = "Pratinjau gagal dimuat, file mungkin rusak atau terproteksi kata sandi.";
+    if (token === signState.token) {
+      var errMsg = tx("Pratinjau gagal dimuat, file mungkin rusak atau terproteksi kata sandi.", "The preview failed to load, the file may be damaged or password-protected.");
+      setPreviewSkeleton(empty, canvas, false, errMsg);
+      if (info) info.textContent = errMsg;
+    }
   });
 }
 function renderSignPage(){
@@ -4387,8 +4456,10 @@ function renderSignPage(){
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     if (token !== signState.token) return;
+    var empty = $("signPreviewEmpty");
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
     canvas.style.display = "block";
-    var empty = $("signPreviewEmpty"); if (empty) empty.style.display = "none";
     var info = $("signPageInfo");
     if (info) info.textContent = tx("Halaman ", "Page ") + signState.currentPage + tx(" dari ", " of ") + signState.numPages;
     var p = $("btnSignPrev"), n = $("btnSignNext");
@@ -4567,17 +4638,24 @@ function resetRotateState(){ rotState.doc = null; rotState.page = 1; rotState.to
 function setupRotatePreview(){
   var empty = $("rotPreviewEmpty"), canvas = $("rotPreviewCanvas"), info = $("rotPageInfo");
   if (!empty || !canvas) return;
-  if (!state.files.length) { resetRotateState(); empty.style.display = ""; canvas.style.display = "none"; if (info) info.textContent = ""; return; }
+  if (!state.files.length) {
+    resetRotateState();
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau halaman akan muncul di sini setelah kamu memilih file PDF.", "A page preview will appear here after you choose a PDF file."));
+    canvas.style.display = "none";
+    if (info) info.textContent = "";
+    return;
+  }
   var f = state.files[0].file;
   if (rotState.doc && rotState.name === f.name) { renderRotatePreview(); return; }
   resetRotateState(); rotState.name = f.name;
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau halaman\u2026", "Loading page preview..."));
   f.arrayBuffer().then(function(buf){ return loadPdfJs(buf); }).then(function(doc){
     if (rotState.name !== f.name) return;
     rotState.doc = doc; rotState.total = doc.numPages; rotState.page = 1; renderRotatePreview();
   }).catch(function(){
     if (rotState.name !== f.name) return;
-    empty.textContent = tx("Pratinjau tidak bisa dimuat untuk file ini.", "The preview could not be loaded for this file.");
-    empty.style.display = ""; canvas.style.display = "none";
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau tidak bisa dimuat untuk file ini.", "The preview could not be loaded for this file."));
+    canvas.style.display = "none";
   });
 }
 function renderRotatePreview(){
@@ -4591,12 +4669,17 @@ function renderRotatePreview(){
     return page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
   }).then(function(){
     if (my !== rotState.token) return;
+    setPreviewSkeleton(empty, canvas, false);
     empty.style.display = "none"; canvas.style.display = "";
     if (info) info.textContent = tx("Halaman ", "Page ") + rotState.page + tx(" dari ", " of ") + rotState.total;
     var pb = $("rotPrevPage"), nb = $("rotNextPage");
     if (pb) pb.disabled = rotState.page <= 1;
     if (nb) nb.disabled = rotState.page >= rotState.total;
-  }).catch(function(){});
+  }).catch(function(){
+    if (my !== rotState.token) return;
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau tidak bisa dimuat untuk file ini.", "The preview could not be loaded for this file."));
+    canvas.style.display = "none";
+  });
 }
 
 function setupCropPreview(){
@@ -4606,16 +4689,17 @@ function setupCropPreview(){
   cropState.pdfDoc = null; cropState.numPages = 0; cropState.currentPage = 1;
   var canvas = $("cropPreviewCanvas"), empty = $("cropPreviewEmpty"), info = $("cropPageInfo");
   if (!state.files.length) {
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau halaman PDF akan muncul di sini. Geser kotak potongnya, atau tarik gagang di sudutnya untuk mengubah ukuran.", "The PDF page preview will appear here. Drag the crop box, or pull a corner handle to resize it."));
     if (canvas) canvas.style.display = "none";
-    if (empty) empty.style.display = "";
-    if (info) info.textContent = "Pilih file PDF dulu";
+    if (info) info.textContent = tx("Pilih file PDF dulu", "Choose a PDF file first");
     var p = $("btnCropPrev"), n = $("btnCropNext");
     if (p) p.disabled = true;
     if (n) n.disabled = true;
     positionCropBox();
     return;
   }
-  if (info) info.textContent = "Memuat pratinjau\u2026";
+  if (info) info.textContent = tx("Memuat pratinjau\u2026", "Loading preview...");
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau halaman\u2026", "Loading page preview..."));
   positionCropBox();
   var file = state.files[0].file;
   (async function(){
@@ -4628,7 +4712,11 @@ function setupCropPreview(){
     await renderCropPage();
   })().catch(function(err){
     console.error(err);
-    if (token === cropState.token && info) info.textContent = "Pratinjau gagal dimuat, file mungkin rusak atau terproteksi kata sandi.";
+    if (token === cropState.token) {
+      var errMsg = tx("Pratinjau gagal dimuat, file mungkin rusak atau terproteksi kata sandi.", "The preview failed to load, the file may be damaged or password-protected.");
+      setPreviewSkeleton(empty, canvas, false, errMsg);
+      if (info) info.textContent = errMsg;
+    }
   });
 }
 function renderCropPage(){
@@ -4646,8 +4734,10 @@ function renderCropPage(){
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     if (token !== cropState.token) return;
+    var empty = $("cropPreviewEmpty");
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
     canvas.style.display = "block";
-    var empty = $("cropPreviewEmpty"); if (empty) empty.style.display = "none";
     var info = $("cropPageInfo");
     if (info) info.textContent = tx("Halaman ", "Page ") + cropState.currentPage + tx(" dari ", " of ") + cropState.numPages;
     var p = $("btnCropPrev"), n = $("btnCropNext");
@@ -4676,10 +4766,11 @@ function setupWatermarkPreview(){
   var canvas = $("wmPreviewCanvas"), empty = $("wmPreviewEmpty"), overlay = $("wmPreviewOverlay");
   if (overlay) overlay.innerHTML = "";
   if (!state.files.length) {
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.", "A preview of page 1 will appear here after you choose a PDF file."));
     if (canvas) canvas.style.display = "none";
-    if (empty) { empty.style.display = ""; empty.textContent = tx("Pratinjau halaman 1 akan muncul di sini setelah kamu memilih file PDF.", "A preview of page 1 will appear here after you choose a PDF file."); }
     return;
   }
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau halaman 1\u2026", "Loading page 1 preview..."));
   var file = state.files[0].file;
   (async function(){
     var buf = await file.arrayBuffer();
@@ -4696,12 +4787,16 @@ function setupWatermarkPreview(){
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     if (token !== wmState.token) return;
-    canvas.style.display = "block";
+    setPreviewSkeleton(empty, canvas, false);
     if (empty) empty.style.display = "none";
+    canvas.style.display = "block";
     updateWmPreview();
   })().catch(function(err){
     console.error(err);
-    if (token === wmState.token && empty) { empty.style.display = ""; empty.textContent = "Pratinjau gagal dimuat, file mungkin rusak atau terproteksi kata sandi."; }
+    if (token === wmState.token) {
+      if (canvas) canvas.style.display = "none";
+      setPreviewSkeleton(empty, canvas, false, tx("Pratinjau gagal dimuat, file mungkin rusak atau terproteksi kata sandi.", "The preview failed to load, the file may be damaged or password-protected."));
+    }
   });
 }
 function updateWmPreview(){
@@ -4986,10 +5081,10 @@ function resetEtState(){
   etState.lines = []; etState.linesCache = {};
   etState.ops = []; etState.history = []; etState.sel = null; etState.nextOpId = 1;
   var canvas = $("etPreviewCanvas"), empty = $("etPreviewEmpty"), overlay = $("etOverlay"), info = $("etPageInfo");
+  setPreviewSkeleton(empty, canvas, false, tx("Pratinjau halaman PDF akan muncul di sini. Baris teks yang bisa diedit akan bisa diketuk.", "The PDF page preview will appear here. Editable text lines can be tapped."));
   if (canvas) canvas.style.display = "none";
-  if (empty) empty.style.display = "";
   if (overlay) { overlay.style.display = "none"; overlay.innerHTML = ""; }
-  if (info) info.textContent = "Pilih file PDF dulu";
+  if (info) info.textContent = tx("Pilih file PDF dulu", "Choose a PDF file first");
   var warn = $("etNoTextWarn"); if (warn) warn.style.display = "none";
   var p = $("btnEtPrev"), n = $("btnEtNext");
   if (p) p.disabled = true;
@@ -5007,10 +5102,10 @@ function setupEditTeksPreview(){
   etUpdateChrome();
   var canvas = $("etPreviewCanvas"), empty = $("etPreviewEmpty"), overlay = $("etOverlay"), info = $("etPageInfo");
   if (!state.files.length) {
+    setPreviewSkeleton(empty, canvas, false, tx("Pratinjau halaman PDF akan muncul di sini. Baris teks yang bisa diedit akan bisa diketuk.", "The PDF page preview will appear here. Editable text lines can be tapped."));
     if (canvas) canvas.style.display = "none";
-    if (empty) empty.style.display = "";
     if (overlay) { overlay.style.display = "none"; overlay.innerHTML = ""; }
-    if (info) info.textContent = "Pilih file PDF dulu";
+    if (info) info.textContent = tx("Pilih file PDF dulu", "Choose a PDF file first");
     var warn0 = $("etNoTextWarn"); if (warn0) warn0.style.display = "none";
     var p0 = $("btnEtPrev"), n0 = $("btnEtNext");
     if (p0) p0.disabled = true;
@@ -5018,7 +5113,8 @@ function setupEditTeksPreview(){
     etShowPanel(null);
     return;
   }
-  if (info) info.textContent = "Memuat pratinjau\u2026";
+  if (info) info.textContent = tx("Memuat pratinjau\u2026", "Loading preview...");
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau halaman\u2026", "Loading page preview..."));
   var file = state.files[0].file;
   (async function(){
     var buf = await file.arrayBuffer();
@@ -5030,7 +5126,11 @@ function setupEditTeksPreview(){
     await renderEtPage();
   })().catch(function(err){
     console.error(err);
-    if (token === etState.token && info) info.textContent = tx("Pratinjau gagal dimuat, file mungkin terproteksi kata sandi. Lepaskan dulu perlindungannya lewat tool Unlock PDF, lalu coba lagi.", "The preview failed to load - the file may be password-protected. Remove its protection first with the Unlock PDF tool, then try again.");
+    if (token === etState.token) {
+      var errMsg = tx("Pratinjau gagal dimuat, file mungkin terproteksi kata sandi. Lepaskan dulu perlindungannya lewat tool Unlock PDF, lalu coba lagi.", "The preview failed to load, the file may be password-protected. Remove its protection first with the Unlock PDF tool, then try again.");
+      setPreviewSkeleton(empty, canvas, false, errMsg);
+      if (info) info.textContent = errMsg;
+    }
   });
 }
 /* Warna isi teks asli: upaya terbaik dari daftar operator (setFillRGBColor dst.
@@ -5171,8 +5271,10 @@ function renderEtPage(){
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     if (token !== etState.token) return;
+    var empty = $("etPreviewEmpty");
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
     canvas.style.display = "block";
-    var empty = $("etPreviewEmpty"); if (empty) empty.style.display = "none";
     var overlay = $("etOverlay"); if (overlay) overlay.style.display = "";
     var info = $("etPageInfo");
     if (info) info.textContent = tx("Halaman ", "Page ") + etState.currentPage + tx(" dari ", " of ") + etState.numPages;
@@ -5493,7 +5595,7 @@ function bacaAfterFsChange(){
   if (!bacaState.numPages) return;
   setTimeout(function(){
     var sc = $("bacaScroll"); if (!sc) return;
-    sc.querySelectorAll(".baca-page").forEach(function(el){ el.innerHTML = '<div class="baca-ph">' + tx('Halaman ', 'Page ') + el.dataset.page + '</div>'; delete el.dataset.done; });
+    sc.querySelectorAll(".baca-page").forEach(function(el){ el.innerHTML = '<div class="baca-ph is-skeleton">' + tx('Halaman ', 'Page ') + el.dataset.page + '</div>'; delete el.dataset.done; });
     bacaLayoutPages(); bacaObserve(); bacaUpdateChrome();
   }, 60);
 }
@@ -5693,7 +5795,16 @@ function bacaRenderPage(n){
       if (token !== bacaState.token) return;
       el.innerHTML = ""; el.appendChild(canvas); el.dataset.done = "1";
       bacaApplyHighlights(n);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      if (token === bacaState.token) {
+        var ph = el.querySelector(".baca-ph");
+        if (ph) {
+          ph.classList.remove("is-skeleton");
+          ph.textContent = tx("Halaman gagal dimuat.", "Page failed to load.");
+        }
+      }
+    }
     bacaState.rendering[n] = false;
   })();
 }
@@ -5714,7 +5825,7 @@ function setupBacaPdf(){
   bacaState.pdfDoc = null; bacaState.numPages = 0; bacaState.current = 1; bacaState.rendering = {};
   bacaUpdateChrome();
   if (!state.files.length) { resetBacaState(); return; }
-  sc.innerHTML = '<div class="baca-empty">Memuat dokumen…</div>';
+  sc.innerHTML = '<div class="baca-empty is-skeleton preview-skeleton">' + tx("Memuat dokumen\u2026", "Loading document...") + '</div>';
   var file = state.files[0].file;
   (async function(){
     var buf = await file.arrayBuffer();
@@ -5726,7 +5837,7 @@ function setupBacaPdf(){
       var page = await pdf.getPage(n);
       var vp = page.getViewport({ scale: 1 });
       bacaState.dims.push({ w: vp.width, h: vp.height });
-      html += '<div class="baca-page" data-page="' + n + '"><div class="baca-ph">Halaman ' + n + '</div></div>';
+      html += '<div class="baca-page" data-page="' + n + '"><div class="baca-ph is-skeleton">' + tx('Halaman ', 'Page ') + n + '</div></div>';
     }
     if (token !== bacaState.token) return;
     sc.innerHTML = html;
@@ -5749,7 +5860,7 @@ function bacaGoTo(n){
 function bacaSetZoom(f){
   bacaState.factor = Math.max(0.5, Math.min(2.4, Math.round(f * 10) / 10));
   var sc = $("bacaScroll"); if (!sc) return;
-  sc.querySelectorAll(".baca-page").forEach(function(el){ el.innerHTML = '<div class="baca-ph">' + tx('Halaman ', 'Page ') + el.dataset.page + '</div>'; delete el.dataset.done; });
+  sc.querySelectorAll(".baca-page").forEach(function(el){ el.innerHTML = '<div class="baca-ph is-skeleton">' + tx('Halaman ', 'Page ') + el.dataset.page + '</div>'; delete el.dataset.done; });
   bacaLayoutPages(); bacaObserve(); bacaUpdateChrome();
   bacaGoTo(bacaState.current);
 }
@@ -5890,7 +6001,7 @@ function setupBacaEpub(){
   epubState.chapters = []; epubState.current = 0;
   epubChapterChrome();
   if (!state.files.length) { resetBacaEpub(); return; }
-  sc.innerHTML = '<div class="baca-empty">Membuka buku…</div>';
+  sc.innerHTML = '<div class="baca-empty is-skeleton preview-skeleton">' + tx("Membuka buku\u2026", "Opening book...") + '</div>';
   var file = state.files[0].file;
   (async function(){
     var buf = await file.arrayBuffer();
@@ -6827,23 +6938,31 @@ function setupAnnotate(){
   }
   if (!state.files.length) {
     resetAnnoState();
+    setPreviewSkeleton(empty, canvas, false, tx("Pilih gambar untuk mulai menandai. Seret di gambar untuk panah, kotak, dan sorotan; ketuk untuk teks dan nomor.", "Choose an image to start annotating. Drag on the image for arrows, boxes, and highlights; tap for text and numbers."));
     canvas.style.display = "none";
-    if (empty) empty.style.display = "";
     return;
   }
   var file = state.files[0].file;
   if (annoState.file === file && annoState.img) {
-    canvas.style.display = ""; if (empty) empty.style.display = "none";
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
+    canvas.style.display = "";
     redrawAnno();
     return;
   }
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau gambar\u2026", "Loading image preview..."));
   loadImageFromFile(file).then(function(r){
     if (!state.tool || state.tool.id !== "anotasi-gambar" || !state.files.length || state.files[0].file !== file) { URL.revokeObjectURL(r.url); return; }
     resetAnnoState();
     annoState.img = r.img; annoState.url = r.url; annoState.file = file;
-    canvas.style.display = ""; if (empty) empty.style.display = "none";
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
+    canvas.style.display = "";
     redrawAnno();
-  }).catch(function(err){ showError(err.message); });
+  }).catch(function(err){
+    setPreviewSkeleton(empty, canvas, false, err && err.message ? err.message : tx("Gambar gagal dimuat.", "Image failed to load."));
+    showError(err.message);
+  });
 }
 
 /* ---------- Edit Gambar (crop / putar / balik) ---------- */
@@ -7005,17 +7124,20 @@ function setupEditImg(){
   }
   if (!state.files.length) {
     resetEditState();
+    setPreviewSkeleton(empty, canvas, false, tx("Pilih gambar untuk mulai mengedit. Seret kotak terang untuk menggeser area pangkas, tarik sudutnya untuk mengubah ukuran.", "Choose an image to start editing. Drag the bright box to move the crop area, pull its corners to resize."));
     canvas.style.display = "none";
-    if (empty) empty.style.display = "";
     var info = $("editInfo"); if (info) info.textContent = "";
     return;
   }
   var file = state.files[0].file;
   if (editState.file === file && editState.canvas) {
-    canvas.style.display = ""; if (empty) empty.style.display = "none";
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
+    canvas.style.display = "";
     redrawEdit();
     return;
   }
+  setPreviewSkeleton(empty, canvas, true, tx("Memuat pratinjau gambar\u2026", "Loading image preview..."));
   loadImageFromFile(file).then(function(r){
     if (!state.tool || state.tool.id !== "edit-gambar" || !state.files.length || state.files[0].file !== file) { URL.revokeObjectURL(r.url); return; }
     var c = document.createElement("canvas");
@@ -7025,9 +7147,14 @@ function setupEditImg(){
     resetEditState();
     editState.canvas = c; editState.file = file;
     editState.crop = { x: 0, y: 0, w: c.width, h: c.height };
-    canvas.style.display = ""; if (empty) empty.style.display = "none";
+    setPreviewSkeleton(empty, canvas, false);
+    if (empty) empty.style.display = "none";
+    canvas.style.display = "";
     redrawEdit();
-  }).catch(function(err){ showError(err.message); });
+  }).catch(function(err){
+    setPreviewSkeleton(empty, canvas, false, err && err.message ? err.message : tx("Gambar gagal dimuat.", "Image failed to load."));
+    showError(err.message);
+  });
 }
 
 /* ---------- Metadata / EXIF Gambar ---------- */
@@ -7444,11 +7571,18 @@ function apRenderPage(){
       if (token !== apState.token) return;
       apState.base = base;
       canvas.width = base.width; canvas.height = base.height;
-      canvas.style.display = "";
+      setPreviewSkeleton(empty, canvas, false);
       if (empty) empty.style.display = "none";
+      canvas.style.display = "";
       apRedraw(); apUpdateChrome();
     });
-  }).catch(function(e){ console.error(e); });
+  }).catch(function(e){
+    console.error(e);
+    if (token === apState.token) {
+      setPreviewSkeleton(empty, canvas, false, tx("Halaman gagal dimuat.", "Page failed to load."));
+      canvas.style.display = "none";
+    }
+  });
 }
 function setupAnnoPdf(){
   if (!state.tool || state.tool.id !== "anotasi-pdf") return;
@@ -7514,9 +7648,9 @@ function setupAnnoPdf(){
   if (toolRow && !toolRow.dataset.wired) { toolRow.dataset.wired = "1"; toolRow.addEventListener("click", function(){ setTimeout(apRedraw, 0); }); }
   if (!state.files.length) {
     resetAnnoPdfState();
-    canvas.style.display = "none";
     var empty = $("apEmpty");
-    if (empty) { empty.style.display = ""; empty.textContent = tx("Pilih file PDF dulu, halamannya tampil di sini untuk ditandai. Seret di halaman untuk panah, kotak, dan sorotan; ketuk untuk teks dan nomor. Tanda di tiap halaman tersimpan saat kamu pindah halaman.", "Choose a PDF first, its pages appear here for marking. Drag on the page for arrows, boxes, and highlights; tap for text and numbers. Marks on each page are kept as you move between pages."); }
+    setPreviewSkeleton(empty, canvas, false, tx("Pilih file PDF dulu, halamannya tampil di sini untuk ditandai. Seret di halaman untuk panah, kotak, dan sorotan; ketuk untuk teks dan nomor. Tanda di tiap halaman tersimpan saat kamu pindah halaman.", "Choose a PDF first, its pages appear here for marking. Drag on the page for arrows, boxes, and highlights; tap for text and numbers. Marks on each page are kept as you move between pages."));
+    canvas.style.display = "none";
     apUpdateChrome();
     return;
   }
@@ -7525,13 +7659,16 @@ function setupAnnoPdf(){
   resetAnnoPdfState();
   apState.file = file;
   var token = apState.token;
+  var emptyWait = $("apEmpty");
+  setPreviewSkeleton(emptyWait, canvas, true, tx("Memuat pratinjau halaman\u2026", "Loading page preview..."));
   file.arrayBuffer().then(function(buf){ return loadPdfJs(buf.slice(0)); }).then(function(pdf){
     if (token !== apState.token) return;
     apState.pdfDoc = pdf; apState.numPages = pdf.numPages; apState.page = 1;
     apRenderPage();
   }).catch(function(){
+    if (token !== apState.token) return;
     var empty2 = $("apEmpty");
-    if (empty2) { empty2.style.display = ""; empty2.textContent = tx("PDF ini tidak bisa dibuka untuk ditandai, file mungkin rusak atau terproteksi kata sandi. Lepaskan dulu perlindungannya dengan tool Unlock PDF.", "This PDF cannot be opened for marking, it may be damaged or password-protected. Remove its protection first with the Unlock PDF tool."); }
+    setPreviewSkeleton(empty2, canvas, false, tx("PDF ini tidak bisa dibuka untuk ditandai, file mungkin rusak atau terproteksi kata sandi. Lepaskan dulu perlindungannya dengan tool Unlock PDF.", "This PDF cannot be opened for marking, it may be damaged or password-protected. Remove its protection first with the Unlock PDF tool."));
     canvas.style.display = "none";
   });
 }
@@ -8582,6 +8719,8 @@ var processors = {
         var ttdUrl = downloadBlob(ttdBlob, ttdName);
         $("bgBefore").src = beforeUrl;
         $("bgAfter").src = ttdUrl;
+        wireImageSkeleton($("bgBefore"));
+        wireImageSkeleton($("bgAfter"));
         $("bgCompare").style.display = "grid";
         setProgress(100, tx("Selesai", "Done"));
         showResult(tx("Background kertas berhasil dihapus (mode Tanda Tangan / Dokumen). Hasilnya <b>PNG transparan</b> (", "The paper background was removed (Signature / Document mode). The result is a <b>transparent PNG</b> (") + fmtSize(ttdBlob.size) + tx("), terlihat di atas pola papan catur di atas, dan sudah terunduh otomatis. Diproses instan di browser ini, tanpa AI dan tanpa mengunduh apa pun.", ") - shown over the checkerboard pattern above - and has been downloaded automatically. Processed instantly in this browser, with no AI and no downloads."), [{ url: ttdUrl, name: ttdName }]);
@@ -8631,6 +8770,8 @@ var processors = {
       var url = downloadBlob(outBlob, name);
       $("bgBefore").src = beforeUrl;
       $("bgAfter").src = url;
+      wireImageSkeleton($("bgBefore"));
+      wireImageSkeleton($("bgAfter"));
       $("bgCompare").style.display = "grid";
       setProgress(100, tx("Selesai", "Done"));
       showResult(tx("Background berhasil dihapus. Hasilnya <b>PNG transparan</b> (", "The background was removed. The result is a <b>transparent PNG</b> (") + fmtSize(outBlob.size) + tx("), terlihat di atas pola papan catur di atas, dan sudah terunduh otomatis. Gambar asli kamu tidak pernah diunggah; semua proses tadi berjalan di browser ini.", ") - shown over the checkerboard pattern above - and has been downloaded automatically. Your original image was never uploaded; everything ran in this browser."), [{ url: url, name: name }]);
