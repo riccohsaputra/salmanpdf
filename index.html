@@ -11707,7 +11707,16 @@ $("btnProcess").addEventListener("click", function(){
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function(){ deferredPrompt = null; btn.hidden = true; });
   });
-  window.addEventListener("appinstalled", function(){ if (btn) btn.hidden = true; });
+  window.addEventListener("appinstalled", function(){
+    if (btn) btn.hidden = true;
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: "install-salmanpdf", title: "Install SalmanPDF", event: true });
+      } else {
+        new Image().src = "https://salmanpdf.goatcounter.com/count?p=install-salmanpdf&e=true&t=" + encodeURIComponent("Install SalmanPDF");
+      }
+    } catch (err) {}
+  });
 })();
 </script>
 <script data-goatcounter="https://salmanpdf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
