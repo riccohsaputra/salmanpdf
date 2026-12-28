@@ -12,6 +12,12 @@
 <meta name="robots" content="index, follow" />
 <meta name="author" content="Ricco Abu Salman" />
 <meta name="theme-color" content="#FAF9F7" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="SalmanPDF" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/icon.svg" />
 <link rel="canonical" href="https://salmanpdf.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SalmanPDF" />
@@ -528,6 +534,10 @@
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </span>
+    </button>
+    <button class="btn" id="btnInstallApp" type="button" hidden>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span id="btnInstallAppLabel">Pasang Aplikasi</span>
     </button>
     <button class="btn btn-ghost-danger" id="btnHapusSesiTop" type="button">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6"/></svg>
@@ -1316,6 +1326,7 @@ function applyStaticLang(){
   document.querySelectorAll(".chip").forEach(function(c, i){ if (chipTx[i]) c.textContent = tx(chipTx[i][0], chipTx[i][1]); });
   S("btnBackLabel", "Semua Tool", "All Tools");
   S("btnHapusSesiTopLabel", "Hapus Sesi", "Clear Session");
+    S("btnInstallAppLabel", "Pasang Aplikasi", "Install App");
   S("btnHapusSesiLabel", "Hapus Sesi, bersihkan semua file", "Clear Session - remove all files");
   S("sessionNote", "File hanya ada di memori tab ini dan hilang saat tab ditutup.", "Files exist only in this tab's memory and vanish when the tab closes.");
   S("resultTitle", "Selesai!", "Done!");
@@ -11672,6 +11683,28 @@ $("btnProcess").addEventListener("click", function(){
     btn.textContent = tAction(state.tool);
   });
 });
+</script>
+<script>
+(function(){
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("/sw.js").catch(function(){});
+    });
+  }
+  var deferredPrompt = null;
+  var btn = document.getElementById("btnInstallApp");
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) btn.addEventListener("click", function(){
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; btn.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function(){ if (btn) btn.hidden = true; });
+})();
 </script>
 <script data-goatcounter="https://salmanpdf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

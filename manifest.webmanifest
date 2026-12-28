@@ -1,0 +1,15 @@
+{
+  "name": "SalmanPDF | Alat PDF Online Gratis",
+  "short_name": "SalmanPDF",
+  "description": "50 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F7",
+  "theme_color": "#FAF9F7",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
