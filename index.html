@@ -113,16 +113,19 @@
   /* Header mobile: tombol tema + Hapus Sesi jangan sampai keluar layar */
   @media(max-width:720px){
     .header-in{height:64px;padding:0 10px;gap:6px}
-    .brand-logo{height:30px}
+    .brand-logo{height:24px} .brand-name{display:none} .brand{gap:6px}
     .btn-coffee .btn-coffee-label{display:none}
     .btn-coffee{width:44px;height:44px;padding:0;flex:none}
     .lang-switch button{padding:0 8px;min-height:44px}
     #btnHapusSesiTop{width:44px;height:44px;padding:0;font-size:0;flex:none;gap:0} #btnHapusSesiTopLabel{display:none}
-    .theme-btn{width:52px}
+    #btnInstallApp{width:44px;height:44px;padding:0;flex:none;gap:0;justify-content:center} #btnInstallAppLabel{display:none}
+    .theme-btn{width:46px}
     .theme-btn .knob{width:28px;height:28px;top:7px}
     :root[data-theme="dark"] .theme-btn .knob{transform:translateX(12px)}
   }
   @media(min-width:481px) and (max-width:720px){ .brand-logo{height:40px} }
+  @media(max-width:400px){ .header-in{gap:4px;padding:0 8px} .brand-logo{height:22px} .btn-coffee,#btnInstallApp,#btnHapusSesiTop{width:40px;height:40px} .theme-btn{width:42px} .lang-switch button{padding:0 6px} }
+  @media(max-width:340px){ .btn-coffee{display:none} }
   @media(max-width:359px){
     .header-in{padding:0 8px;gap:4px}
     .brand-logo{height:24px}
@@ -536,7 +539,7 @@
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </span>
     </button>
-    <button class="btn btn-install" id="btnInstallApp" type="button" hidden>
+    <button class="btn btn-install" id="btnInstallApp" type="button" hidden aria-label="Pasang Aplikasi" title="Pasang Aplikasi">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M10.5 18.5h3"/></svg>
       <span id="btnInstallAppLabel">Pasang Aplikasi</span>
     </button>
