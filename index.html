@@ -501,6 +501,7 @@
     .bp-sep{display:none}
     .bp-editor{padding:12px;font-size:14px}
   }
+.btn-install{background:var(--red);color:#fff;border:1px solid var(--red);font-weight:700}.btn-install:hover{background:var(--red-dark)}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"SalmanPDF","url":"https://salmanpdf.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"id","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"author":{"@type":"Person","name":"Ricco Abu Salman"},"featureList":"Gabung PDF, Pisah PDF, Kompres PDF, PDF ke JPG/PNG, PDF ke TXT, PDF ke Markdown, JPG/PNG/WebP ke PDF, Konversi Gambar, Kompres Gambar, Hapus Background, Atur Halaman, Edit PDF, Crop PDF, Putar PDF, Watermark PDF, Tanda Tangan PDF, Protect PDF, Unlock PDF, Isi Formulir PDF, HTML ke PDF, Nomor Halaman PDF, OCR PDF, Baca PDF, PDF ke Excel, Baca EPUB, Ekstrak Gambar dari PDF, Metadata PDF, Header & Footer PDF, Overlay / Kop Surat PDF, Optimasi PDF untuk Web, Teks / Markdown ke PDF, Halaman per Lembar (N-up), Buklet PDF, PDF Skala Abu-abu, PDF ke Gambar Panjang, Anotasi Gambar, Edit Gambar (Crop/Putar/Balik), Metadata/EXIF Gambar, ZIP Buat & Ekstrak, Ubah Ukuran Halaman, Potong Halaman Jadi Dua, Anotasi PDF, EPUB ke PDF, PDF ke SVG, Buat ICO Favicon, Konversi Data, Subtitle SRT VTT, Vektorisasi Gambar ke SVG"}
@@ -535,8 +536,8 @@
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </span>
     </button>
-    <button class="btn" id="btnInstallApp" type="button" hidden>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <button class="btn btn-install" id="btnInstallApp" type="button" hidden>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M10.5 18.5h3"/></svg>
       <span id="btnInstallAppLabel">Pasang Aplikasi</span>
     </button>
     <button class="btn btn-ghost-danger" id="btnHapusSesiTop" type="button">
@@ -552,7 +553,7 @@
   <div id="homeView">
     <section class="hero">
       <h1 id="heroTitle">Semua urusan PDF, beres di browser.</h1>
-      <p id="heroSub">Gabung, pisah, kompres, dan konversi PDF &amp; gambar. Tanpa install, tanpa login akun, tanpa ribet.</p>
+      <p id="heroSub">Gabung, pisah, kompres, dan konversi PDF &amp; gambar. Bisa dipasang di HP, tanpa login akun, tanpa ribet.</p>
       <div class="privacy" role="note">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4E7A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5.5V11c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5.5L12 2z"/><path d="m9 12 2 2 4-4.5"/></svg>
         <div>
@@ -1312,7 +1313,7 @@ function applyStaticLang(){
   var gridEl = $("toolGrid"); if (gridEl) gridEl.setAttribute("aria-label", tx("Daftar alat PDF", "List of PDF tools"));
   var S = function(id, idT, enT){ var el = $(id); if (el) el.textContent = tx(idT, enT); };
   S("heroTitle", "Semua urusan PDF, beres di browser.", "All your PDF chores, done in the browser.");
-  S("heroSub", "Gabung, pisah, kompres, dan konversi PDF & gambar. Tanpa install, tanpa login akun, tanpa ribet.", "Merge, split, compress, and convert PDFs & images. No installation, no account login, no hassle.");
+  S("heroSub", "Gabung, pisah, kompres, dan konversi PDF & gambar. Bisa dipasang di HP, tanpa login akun, tanpa ribet.", "Merge, split, compress, and convert PDFs & images. Installable on your phone, no account login, no hassle.");
   S("privTitle", "File kamu tidak diunggah ke server.", "Your files are not uploaded to a server.");
   S("privText", "Semua proses berjalan di browser ini, jadi dokumenmu tetap privat. File hanya hidup di memori selama tab terbuka dan hilang saat tab ditutup, tidak ada yang disimpan, di mana pun.", "Everything runs in this browser, so your documents stay private. Files live only in memory while the tab is open and vanish when the tab closes - nothing is stored, anywhere.");
   S("howTitle", "Gampang, Cuma 3 Langkah", "Easy, Just 3 Steps");
