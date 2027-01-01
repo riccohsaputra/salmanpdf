@@ -11792,19 +11792,19 @@ $("btnProcess").addEventListener("click", function(){
     var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
     var html = '<h2 id="installTitle">' + installTx("Pasang SalmanPDF", "Install SalmanPDF") + '</h2>';
     if (standalone){
-      html += '<p>' + installTx("SalmanPDF sudah terpasang dan kamu sedang membukanya sebagai aplikasi. Semua tool tetap sama, file tetap diproses di perangkatmu sendiri.", "SalmanPDF is already installed and you are opening it as an app. All tools work the same, files still stay on your own device.") + '</p>';
+      html += '<p>' + installTx("SalmanPDF-nya sudah terpasang, dan sekarang kamu lagi membukanya sebagai aplikasi. Alatnya tetap sama semua, file kamu juga tetap diolah di HP atau laptopmu sendiri.", "SalmanPDF is already installed and you are opening it as an app. All tools work the same, files still stay on your own device.") + '</p>';
       body.innerHTML = html;
       return;
     }
     if (installView === "pilih"){
-      html += '<p>' + installTx("SalmanPDF bisa dipasang seperti aplikasi, jadi ada ikonnya di layar dan tinggal ketuk untuk membuka, tanpa buka browser dulu. Isinya sama persis dengan versi web, gratis, tanpa login, dan file tetap diproses di perangkatmu sendiri. Kamu pakai perangkat apa?", "SalmanPDF can be installed like an app, so it gets an icon on your screen and opens with one tap, no browser needed first. It is exactly the same as the web version, free, no sign-in, and files still stay on your own device. Which device do you use?") + '</p>';
+      html += '<p>' + installTx("SalmanPDF bisa nongkrong di layar kamu kayak aplikasi biasa. Tinggal ketuk ikonnya, langsung kebuka, nggak perlu buka browser dulu. Alatnya sama persis kayak di web, gratis, tanpa login, dan file kamu nggak ke mana-mana, diolahnya di perangkatmu sendiri. Kamu pakai apa nih?", "SalmanPDF can live on your screen like a normal app. One tap and it opens, no need to open the browser first. Same tools as the website, free, no sign-in, and your files never leave your device. What are you using?") + '</p>';
       var devs = [["android", "Android", "HP Android"], ["iphone", "iPhone", "iPhone"], ["laptop", installTx("Laptop / Komputer", "Laptop / Computer"), "Laptop"]];
       html += '<div style="display:flex;gap:10px;justify-content:center;margin:16px 0 6px">';
       devs.forEach(function(d){
         html += '<button type="button" class="btn" data-install-dev="' + d[0] + '" style="flex:1;flex-direction:column;gap:8px;padding:16px 6px;border-radius:14px">' + installIcon(d[0]) + '<span>' + d[1] + '</span></button>';
       });
       html += '</div>';
-      html += '<p>' + installTx("Tidak mau pasang juga tidak apa-apa, versi web di salmanpdf.com tetap bisa dipakai seperti biasa.", "Prefer not to install? No problem, the web version at salmanpdf.com works just the same.") + '</p>';
+      html += '<p>' + installTx("Nggak mau pasang juga santai aja, buka salmanpdf.com seperti biasa tetap bisa.", "Don't feel like installing? No worries, salmanpdf.com works just fine as it is.") + '</p>';
       body.innerHTML = html;
       body.querySelectorAll("[data-install-dev]").forEach(function(b){
         b.addEventListener("click", function(){ installView = b.getAttribute("data-install-dev"); renderInstall(); });
@@ -11813,16 +11813,16 @@ $("btnProcess").addEventListener("click", function(){
     }
     var titles = { android: installTx("Pasang di HP Android", "Install on Android"), iphone: installTx("Pasang di iPhone", "Install on iPhone"), laptop: installTx("Pasang di Laptop / Komputer", "Install on Laptop / Computer") };
     var steps = {
-      android: installTx("1. Buka salmanpdf.com di Chrome HP kamu.<br>2. Ketuk tombol titik tiga di kanan atas Chrome.<br>3. Pilih \u201cPasang aplikasi\u201d atau \u201cTambahkan ke layar utama\u201d.<br>4. Ketuk \u201cPasang\u201d, ikon SalmanPDF muncul di layar HP dan tinggal ketuk untuk membuka.", "1. Open salmanpdf.com in Chrome on your phone.<br>2. Tap the three-dot button at the top right of Chrome.<br>3. Choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.<br>4. Tap \u201cInstall\u201d, the SalmanPDF icon appears on your phone screen and opens with one tap."),
-      iphone: installTx("1. Buka salmanpdf.com di Safari iPhone kamu.<br>2. Ketuk tombol Bagikan (kotak dengan panah ke atas) di bawah layar.<br>3. Gulir ke bawah, pilih \u201cTambahkan ke Layar Utama\u201d.<br>4. Ketuk \u201cTambah\u201d, ikon SalmanPDF muncul di layar HP dan tinggal ketuk untuk membuka.", "1. Open salmanpdf.com in Safari on your iPhone.<br>2. Tap the Share button (box with an arrow pointing up) at the bottom.<br>3. Scroll down and choose \u201cAdd to Home Screen\u201d.<br>4. Tap \u201cAdd\u201d, the SalmanPDF icon appears on your phone screen and opens with one tap."),
-      laptop: installTx("1. Buka salmanpdf.com di Chrome atau Edge.<br>2. Klik ikon pasang di ujung kanan kolom alamat, atau menu titik tiga lalu \u201cPasang SalmanPDF\u201d.<br>3. Klik \u201cPasang\u201d, SalmanPDF terbuka sebagai aplikasi sendiri dan ikonnya ada di desktop atau menu aplikasi.", "1. Open salmanpdf.com in Chrome or Edge.<br>2. Click the install icon at the right end of the address bar, or the three-dot menu then \u201cInstall SalmanPDF\u201d.<br>3. Click \u201cInstall\u201d, SalmanPDF opens as its own app with an icon on your desktop or app menu.")
+      android: installTx("1. Buka salmanpdf.com di Chrome HP kamu.<br>2. Ketuk titik tiga di pojok kanan atas.<br>3. Pilih \u201cPasang aplikasi\u201d atau \u201cTambahkan ke layar utama\u201d.<br>4. Ketuk \u201cPasang\u201d. Beres, ikon SalmanPDF nongol di layar HP kamu, tinggal ketuk kalau mau pakai.", "1. Open salmanpdf.com in Chrome on your phone.<br>2. Tap the three-dot button at the top right of Chrome.<br>3. Choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.<br>4. Tap \u201cInstall\u201d, the SalmanPDF icon appears on your phone screen and opens with one tap."),
+      iphone: installTx("1. Buka salmanpdf.com di Safari iPhone kamu.<br>2. Ketuk tombol Bagikan, yang gambarnya kotak dengan panah ke atas, di bawah layar.<br>3. Geser ke bawah, pilih \u201cTambahkan ke Layar Utama\u201d.<br>4. Ketuk \u201cTambah\u201d. Beres, ikon SalmanPDF nongol di layar HP kamu, tinggal ketuk kalau mau pakai.", "1. Open salmanpdf.com in Safari on your iPhone.<br>2. Tap the Share button (box with an arrow pointing up) at the bottom.<br>3. Scroll down and choose \u201cAdd to Home Screen\u201d.<br>4. Tap \u201cAdd\u201d, the SalmanPDF icon appears on your phone screen and opens with one tap."),
+      laptop: installTx("1. Buka salmanpdf.com di Chrome atau Edge.<br>2. Klik ikon pasang di ujung kanan kolom alamat. Kalau nggak ketemu, klik titik tiga lalu pilih \u201cPasang SalmanPDF\u201d.<br>3. Klik \u201cPasang\u201d. Beres, SalmanPDF kebuka kayak aplikasi sendiri, ikonnya ada di desktop atau menu aplikasi.", "1. Open salmanpdf.com in Chrome or Edge.<br>2. Click the install icon at the right end of the address bar, or the three-dot menu then \u201cInstall SalmanPDF\u201d.<br>3. Click \u201cInstall\u201d, SalmanPDF opens as its own app with an icon on your desktop or app menu.")
     };
     html = '<p style="margin:0 0 4px"><button type="button" class="btn" id="btnInstallBack" style="padding:6px 12px;border-radius:999px">\u2190 ' + installTx("Pilih perangkat lain", "Choose another device") + '</button></p>';
     html += '<div style="text-align:center;margin:8px 0 2px">' + installIcon(installView) + '</div>';
     html += '<h2 id="installTitle">' + titles[installView] + '</h2>';
     html += '<p>' + steps[installView] + '</p>';
     html += '<p><button class="btn btn-red" id="btnInstallNow" type="button" style="width:100%">' + installTx("Pasang Aplikasi", "Install App") + '</button></p><p id="installNote" style="display:none"></p>';
-    html += '<p>' + installTx("Sudah terpasang, isinya sama persis dengan versi web, gratis, tanpa login, dan file tetap diproses di perangkatmu sendiri.", "Once installed it is exactly the same as the web version, free, no sign-in, and files still stay on your own device.") + '</p>';
+    html += '<p>' + installTx("Sudah terpasang pun alatnya tetap sama kayak di web, gratis, tanpa login, dan file kamu tetap diolah di perangkatmu sendiri.", "Once installed it is exactly the same as the web version, free, no sign-in, and files still stay on your own device.") + '</p>';
     body.innerHTML = html;
     var back = document.getElementById("btnInstallBack");
     if (back) back.addEventListener("click", function(){ installView = "pilih"; renderInstall(); });
@@ -11833,7 +11833,7 @@ $("btnProcess").addEventListener("click", function(){
         deferredPrompt.userChoice.then(function(){ deferredPrompt = null; closeInstall(); });
       } else {
         var note = document.getElementById("installNote");
-        if (note){ note.style.display = ""; note.textContent = installTx("Browser kamu belum menampilkan dialog pasangnya, jadi ikuti langkah di atas ya, cuma sebentar kok.", "Your browser is not showing the install dialog yet, so follow the steps above, it only takes a moment."); }
+        if (note){ note.style.display = ""; note.textContent = installTx("Browser kamu belum mau nampilin tombol pasangnya nih, jadi ikuti langkah di atas aja ya, sebentar kok.", "Your browser is not showing the install dialog yet, so follow the steps above, it only takes a moment."); }
       }
     });
   }
