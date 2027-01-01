@@ -661,7 +661,7 @@
     <button class="coffee-close" id="btnInstallClose" type="button" aria-label="Tutup">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
-    <div id="installBody"></div>
+    <div id="installBody" style="font-size:14px;line-height:1.55;text-align:justify"></div>
   </div>
 </div>
 
@@ -11789,21 +11789,25 @@ $("btnProcess").addEventListener("click", function(){
       html += '<p>' + installTx("SalmanPDF sudah terpasang dan kamu sedang membukanya sebagai aplikasi. Semua tool tetap sama, file tetap diproses di perangkatmu sendiri.", "SalmanPDF is already installed and you are opening it as an app. All tools work the same, files still stay on your own device.") + '</p>';
     } else {
       html += '<p>' + installTx("SalmanPDF bisa dipasang seperti aplikasi, jadi ada ikonnya di layar HP dan tinggal ketuk untuk membuka, tanpa buka browser dulu. Isinya sama persis dengan versi web, gratis, tanpa login, dan file tetap diproses di perangkatmu sendiri.", "SalmanPDF can be installed like an app, so it gets an icon on your phone screen and opens with one tap, no browser needed first. It is exactly the same as the web version, free, no sign-in, and files still stay on your own device.") + '</p>';
-      if (deferredPrompt) html += '<p><button class="btn btn-red" id="btnInstallNow" type="button" style="width:100%">' + installTx("Pasang Sekarang", "Install Now") + '</button></p>';
-      html += '<p style="text-align:left"><b>' + installTx("Di HP Android (Chrome):", "On Android (Chrome):") + '</b><br>' +
+      html += '<p><button class="btn btn-red" id="btnInstallNow" type="button" style="width:100%">' + installTx("Pasang Aplikasi", "Install App") + '</button></p><p id="installNote" style="display:none"></p>';
+      html += '<p><b>' + installTx("Di HP Android (Chrome):", "On Android (Chrome):") + '</b><br>' +
         installTx("1. Ketuk tombol titik tiga di kanan atas Chrome.<br>2. Pilih \u201cPasang aplikasi\u201d atau \u201cTambahkan ke layar utama\u201d.<br>3. Ketuk \u201cPasang\u201d, ikon SalmanPDF muncul di layar HP.", "1. Tap the three-dot button at the top right of Chrome.<br>2. Choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.<br>3. Tap \u201cInstall\u201d, the SalmanPDF icon appears on your phone screen.") + '</p>';
-      html += '<p style="text-align:left"><b>' + installTx("Di iPhone (Safari):", "On iPhone (Safari):") + '</b><br>' +
+      html += '<p><b>' + installTx("Di iPhone (Safari):", "On iPhone (Safari):") + '</b><br>' +
         installTx("1. Ketuk tombol Bagikan (kotak dengan panah ke atas).<br>2. Gulir ke bawah, pilih \u201cTambahkan ke Layar Utama\u201d.<br>3. Ketuk \u201cTambah\u201d, ikon SalmanPDF muncul di layar HP.", "1. Tap the Share button (box with an arrow pointing up).<br>2. Scroll down and choose \u201cAdd to Home Screen\u201d.<br>3. Tap \u201cAdd\u201d, the SalmanPDF icon appears on your phone screen.") + '</p>';
-      html += '<p style="text-align:left"><b>' + installTx("Di laptop atau komputer (Chrome/Edge):", "On a laptop or computer (Chrome/Edge):") + '</b><br>' +
+      html += '<p><b>' + installTx("Di laptop atau komputer (Chrome/Edge):", "On a laptop or computer (Chrome/Edge):") + '</b><br>' +
         installTx("Klik ikon pasang di ujung kanan kolom alamat, atau menu titik tiga lalu \u201cPasang SalmanPDF\u201d.", "Click the install icon at the right end of the address bar, or the three-dot menu then \u201cInstall SalmanPDF\u201d.") + '</p>';
       html += '<p>' + installTx("Tidak mau pasang juga tidak apa-apa, versi web di salmanpdf.com tetap bisa dipakai seperti biasa.", "Prefer not to install? No problem, the web version at salmanpdf.com works just the same.") + '</p>';
     }
     body.innerHTML = html;
     var now = document.getElementById("btnInstallNow");
     if (now) now.addEventListener("click", function(){
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; closeInstall(); });
+      if (deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){ deferredPrompt = null; closeInstall(); });
+      } else {
+        var note = document.getElementById("installNote");
+        if (note){ note.style.display = ""; note.textContent = installTx("Browser kamu belum menampilkan dialog pasangnya, jadi ikuti langkah sesuai perangkatmu di bawah ini ya.", "Your browser is not showing the install dialog yet, so follow the steps for your device below."); }
+      }
     });
   }
   function openInstall(){ renderInstall(); installModal.classList.add("open"); document.body.style.overflow = "hidden"; var c = document.getElementById("btnInstallClose"); if (c) c.focus(); }
