@@ -7,7 +7,7 @@
 <meta name="google-site-verification" content="aQpCPPv7HGCLG1kQ2vLwUkHUzLoHa9rOcUkJconS-Lk" />
 <meta name="google-site-verification" content="Nwak_M_T7J5VfQE1UYx0-s6F0PYZyeR9Ynrb6jOPw9Q" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="SalmanPDF, 50 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
+<meta name="description" content="SalmanPDF, 51 alat PDF online gratis: gabung, pisah, kompres, putar, crop, watermark, tanda tangan, protect & unlock PDF, konversi gambar & HTML. Semua diproses 100% di browser; file tidak diunggah ke server." />
 <meta name="keywords" content="salmanpdf, salman pdf, gabung pdf, pisah pdf, kompres pdf, edit pdf online, tanda tangan pdf, watermark pdf, putar pdf, crop pdf, kunci pdf, buka password pdf, html ke pdf, kompres gambar" />
 <meta name="robots" content="index, follow" />
 <meta name="author" content="Ricco Abu Salman" />
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SalmanPDF" />
 <meta property="og:title" content="SalmanPDF | Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
-<meta property="og:description" content="50 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
+<meta property="og:description" content="51 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server. Gabung, pisah, kompres, edit, tanda tangan, kunci & buka PDF, dan lainnya." />
 <meta property="og:url" content="https://salmanpdf.com/" />
 <meta property="og:locale" content="id_ID" />
 <meta property="og:image" content="https://salmanpdf.com/og-image.png" />
@@ -32,7 +32,7 @@
 <meta name="twitter:image" content="https://salmanpdf.com/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="SalmanPDF | Alat PDF Online Gratis: Gabung, Pisah, Kompres & Edit PDF" />
-<meta name="twitter:description" content="50 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server." />
+<meta name="twitter:description" content="51 alat PDF online gratis, diproses 100% di browser, file tidak diunggah ke server." />
 <meta name="color-scheme" content="light dark" />
 <script>
 (function(){var t="light";try{var s=localStorage.getItem("salmanpdf-theme");if(s==="dark"||s==="light"){t=s;}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){t="dark";}}catch(e){}document.documentElement.setAttribute("data-theme",t);})();
@@ -902,6 +902,10 @@ var TOOLS = [
     title:"PDF ke Markdown", desc:"Ubah PDF menjadi Markdown (.md) terstruktur, judul, subjudul, paragraf, daftar, dan tabel sederhana dikenali otomatis. Hasilnya siap ditempel ke AI (ChatGPT, Claude, dll.) atau diedit di mana saja, dan semua diproses 100% di browser. PDF hasil scan tidak punya teks yang bisa diseleksi (OCR dulu dengan tool OCR PDF); tabel rumit atau tanpa garis serta tata letak dua kolom padat bisa kurang rapi; gambar di dalam PDF tidak ikut (pakai tool Ekstrak Gambar dari PDF).",
     cardDesc:"PDF jadi Markdown (.md) terstruktur, siap ditempel ke AI.",
     accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Ubah ke Markdown", dzTitle:"Pilih PDF" },
+  { id:"pdf-ppt", cat:"konversi", catLabel:"Konversi", color:"#D24726", icon:"image",
+    title:"PDF ke PPT", desc:"Punya file PDF dan mau jadi slide PowerPoint? Taruh saja di sini. Tiap halaman PDF jadi satu slide, tampilannya persis seperti aslinya. Semua dikerjakan di browser kamu sendiri, file tidak dikirim ke mana-mana. Karena slide-nya berupa gambar halaman, tulisan di dalamnya tidak bisa diedit per kata, tapi kamu tetap bisa menambah tulisan, panah, atau coretan baru di atasnya di PowerPoint.",
+    cardDesc:"Tiap halaman PDF jadi satu slide PowerPoint (.pptx).",
+    accept:".pdf", acceptLabel:"PDF", multiple:false, reorder:false, minFiles:1, actionLabel:"Ubah ke PPT", dzTitle:"Pilih PDF" },
   { id:"pdf-excel", cat:"konversi", catLabel:"Konversi", color:"#217346", icon:"excel",
     title:"PDF ke Excel", desc:"Ubah tabel di dalam PDF menjadi file Excel (.xlsx) yang bisa diedit: baris dan kolomnya disusun ulang otomatis dari posisi teks di halaman, dan angka diformat sebagai angka sungguhan. Ini hasil susunan ulang otomatis, bukan file Excel asal dokumen, periksa lagi hasilnya, terutama sel gabungan dan tabel tanpa garis. PDF hasil scan tidak punya teks yang bisa diseleksi; OCR dulu dengan tool OCR PDF, lalu proses hasilnya di sini.",
     cardDesc:"Tabel di PDF jadi file Excel (.xlsx) yang bisa diedit.",
@@ -1010,6 +1014,7 @@ var TOOLS_EN = {
   "edit-teks": { title:"Edit PDF", desc:"Change text that already exists in a PDF: tap a line of text, type its replacement, done. The old text is covered and rewritten in the same place - not deleted from inside the file, so do not use this tool to censor confidential data. Works line by line on PDFs with a text layer; scanned PDFs cannot be edited.", cardDesc:"Tap a line of text in a PDF and change it in place - no installation.", action:"Save PDF", dz:"Choose a PDF" },
   "baca-pdf": { title:"Read PDF", desc:"Read PDFs right in your browser with no extra app: scroll through the pages like a regular document, and jump to any page using the page-number box or the arrow buttons. Great for theses, ebooks, and long reports. Your file stays on your device and is never uploaded anywhere.", cardDesc:"Read PDFs in the browser - scroll casually, jump to your page.", action:"Open Reader", dz:"Choose a PDF" },
   "baca-epub": { title:"Read EPUB", desc:"Read EPUB ebooks right in your browser with no extra app: the content flows like a web page, so it is comfortable on any screen size. Jump between chapters via the table of contents, and enlarge or shrink the font to suit your eyes. Your file stays on your device and is never uploaded anywhere. DRM-locked EPUBs cannot be opened - just like in official reading apps without the owner's account.", cardDesc:"Read EPUB ebooks in the browser - table of contents + adjustable font size.", action:"Open Book", dz:"Choose an EPUB" },
+  "pdf-ppt": { title:"PDF to PPT", desc:"Got a PDF and want PowerPoint slides? Drop it here. Each PDF page becomes one slide, looking exactly like the original. Everything happens in your own browser, your file is not sent anywhere. Because each slide is a picture of the page, the words inside cannot be edited word by word, but you can still add new text, arrows, or notes on top in PowerPoint.", cardDesc:"Each PDF page becomes one PowerPoint slide (.pptx).", action:"Convert to PPT", dz:"Choose a PDF" },
   "pdf-gambar": { title:"PDF to JPG / PNG", desc:"Turn PDF pages into images - pick specific pages or convert them all. Multiple pages are bundled into a single ZIP file.", cardDesc:"Turn selected PDF pages into high-quality JPG or PNG images.", action:"Convert to Images" },
   "pdf-teks": { title:"PDF to TXT", desc:"Extract all text from a PDF into a plain text file (.txt) you can edit anywhere.", cardDesc:"Pull the text out of a PDF into a plain .txt file.", action:"Extract Text" },
   "pdf-markdown": { title:"PDF to Markdown", desc:"Turn a PDF into structured Markdown (.md) - headings, subheadings, paragraphs, lists, and simple tables are recognized automatically. The result is ready to paste into AI tools (ChatGPT, Claude, etc.) or edit anywhere, processed 100% in your browser. Scanned PDFs have no selectable text (run OCR first with the OCR PDF tool); complex or borderless tables and dense two-column layouts may come out less tidy; images inside the PDF are not included (use Extract Images from PDF).", cardDesc:"Turn a PDF into structured Markdown (.md) - ready to paste into AI.", action:"Convert to Markdown", dz:"Choose a PDF" },
@@ -8265,6 +8270,66 @@ var processors = {
       showResult(tx("Mode baca aktif. Gulir di kotak pembaca untuk membaca; ketik nomor halaman lalu tekan Enter, atau pakai tombol panah, untuk melompat ke halaman tujuan.", "Reading mode is active. Scroll inside the reader box to read; type a page number and press Enter, or use the arrow buttons, to jump to a page."), []);
       var sc = $("bacaScroll");
       if (sc) setTimeout(function(){ sc.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
+    })();
+  },
+
+  "pdf-ppt": function(){
+    return (async function(){
+      var item = state.files[0];
+      if (!item) throw new Error(tx("Pilih file PDF dulu.", "Choose a PDF file first."));
+      var buf = await item.file.arrayBuffer();
+      var pdf = await loadPdfJs(buf);
+      var base = baseName(item.file.name);
+      var imgs = [], ratios = [];
+      for (var i = 1; i <= pdf.numPages; i++){
+        setProgress(Math.round(i / pdf.numPages * 80), tx("Merender halaman ", "Rendering page ") + i + tx(" dari ", " of ") + pdf.numPages + "…");
+        var page = await pdf.getPage(i);
+        var vp0 = page.getViewport({ scale: 1 });
+        ratios.push(vp0.width / vp0.height);
+        var viewport = page.getViewport({ scale: 2 });
+        var canvas = document.createElement("canvas");
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        imgs.push(await canvasToBlob(canvas, "image/jpeg", 0.92));
+      }
+      setProgress(88, tx("Menyusun slide PowerPoint…", "Building PowerPoint slides..."));
+      var ratio = ratios[0] || 16/9;
+      var slideW = 12192000, slideH = Math.round(slideW / ratio);
+      if (slideH > 6858000 * 2){ slideH = 6858000 * 2; slideW = Math.round(slideH * ratio); }
+      var zip = new JSZip();
+      var n = imgs.length;
+      var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>';
+      for (var a = 1; a <= n; a++) ct += '<Override PartName="/ppt/slides/slide' + a + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+      ct += '</Types>';
+      zip.file("[Content_Types].xml", ct);
+      zip.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>');
+      var presRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>';
+      var sldIds = '';
+      for (var b = 1; b <= n; b++){ presRels += '<Relationship Id="rId' + (b + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + b + '.xml"/>'; sldIds += '<p:sldId id="' + (255 + b) + '" r:id="rId' + (b + 2) + '"/>'; }
+      presRels += '</Relationships>';
+      zip.file("ppt/_rels/presentation.xml.rels", presRels);
+      zip.file("ppt/presentation.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' + sldIds + '</p:sldIdLst><p:sldSz cx="' + slideW + '" cy="' + slideH + '"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>');
+      zip.file("ppt/slideMasters/slideMaster1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>');
+      zip.file("ppt/slideMasters/_rels/slideMaster1.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>');
+      zip.file("ppt/slideLayouts/slideLayout1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>');
+      zip.file("ppt/slideLayouts/_rels/slideLayout1.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>');
+      zip.file("ppt/theme/theme1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="44546A"/></a:dk2><a:lt2><a:srgbClr val="E7E6E6"/></a:lt2><a:accent1><a:srgbClr val="4472C4"/></a:accent1><a:accent2><a:srgbClr val="ED7D31"/></a:accent2><a:accent3><a:srgbClr val="A5A5A5"/></a:accent3><a:accent4><a:srgbClr val="FFC000"/></a:accent4><a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="70AD47"/></a:accent6><a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri Light"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme><a:fmtScheme name="Office"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>');
+      for (var c = 1; c <= n; c++){
+        var r = ratios[c - 1] || ratio;
+        var w = slideW, h = Math.round(slideW / r), x = 0, y = 0;
+        if (h > slideH){ h = slideH; w = Math.round(slideH * r); x = Math.round((slideW - w) / 2); }
+        else y = Math.round((slideH - h) / 2);
+        zip.file("ppt/media/image" + c + ".jpeg", imgs[c - 1]);
+        zip.file("ppt/slides/slide" + c + ".xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr><p:pic><p:nvPicPr><p:cNvPr id="2" name="Halaman ' + c + '"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>');
+        zip.file("ppt/slides/_rels/slide" + c + ".xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image' + c + '.jpeg"/></Relationships>');
+      }
+      var outBlob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+      var outName = base + ".pptx";
+      var url = downloadBlob(outBlob, outName);
+      setProgress(100, tx("Selesai", "Done"));
+      showResult(tx("PDF berhasil diubah jadi PowerPoint: <b>" + n + " slide</b> (" + fmtSize(outBlob.size) + "), tiap halaman jadi satu slide. Hasilnya sudah terunduh otomatis.", "PDF converted to PowerPoint: <b>" + n + " slides</b> (" + fmtSize(outBlob.size) + "), one slide per page. The result has been downloaded automatically."), [{ url: url, name: outName }]);
     })();
   },
 
