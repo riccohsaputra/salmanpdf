@@ -540,7 +540,7 @@
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </span>
     </button>
-    <button class="btn btn-install" id="btnInstallApp" type="button" hidden aria-label="Pasang Aplikasi" title="Pasang Aplikasi">
+    <button class="btn btn-install" id="btnInstallApp" type="button" aria-label="Pasang Aplikasi" title="Pasang Aplikasi">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M10.5 18.5h3"/></svg>
       <span id="btnInstallAppLabel">Pasang Aplikasi</span>
     </button>
@@ -655,6 +655,15 @@
     <div class="license" id="footerLicense">Open Source di bawah <a href="LICENSE">Lisensi MIT</a> | SalmanPDF tercatat di DJKI Kementerian Hukum RI</div>
   </div>
 </footer>
+
+<div class="coffee-overlay" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="coffee-card">
+    <button class="coffee-close" id="btnInstallClose" type="button" aria-label="Tutup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div id="installBody"></div>
+  </div>
+</div>
 
 <div class="coffee-overlay" id="coffeeModal" role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
   <div class="coffee-card">
@@ -11767,14 +11776,44 @@ $("btnProcess").addEventListener("click", function(){
     e.preventDefault();
     deferredPrompt = e;
     if (btn) btn.hidden = false;
+    if (installModal && installModal.classList.contains("open")) renderInstall();
   });
-  if (btn) btn.addEventListener("click", function(){
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; btn.hidden = true; });
-  });
+  var installModal = document.getElementById("installModal");
+  function installTx(id, en){ return (document.documentElement.lang === "en") ? en : id; }
+  function renderInstall(){
+    var body = document.getElementById("installBody");
+    if (!body) return;
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
+    var html = '<h2 id="installTitle">' + installTx("Pasang SalmanPDF di HP", "Install SalmanPDF on Your Phone") + '</h2>';
+    if (standalone){
+      html += '<p>' + installTx("SalmanPDF sudah terpasang dan kamu sedang membukanya sebagai aplikasi. Semua tool tetap sama, file tetap diproses di perangkatmu sendiri.", "SalmanPDF is already installed and you are opening it as an app. All tools work the same, files still stay on your own device.") + '</p>';
+    } else {
+      html += '<p>' + installTx("SalmanPDF bisa dipasang seperti aplikasi, jadi ada ikonnya di layar HP dan tinggal ketuk untuk membuka, tanpa buka browser dulu. Isinya sama persis dengan versi web, gratis, tanpa login, dan file tetap diproses di perangkatmu sendiri.", "SalmanPDF can be installed like an app, so it gets an icon on your phone screen and opens with one tap, no browser needed first. It is exactly the same as the web version, free, no sign-in, and files still stay on your own device.") + '</p>';
+      if (deferredPrompt) html += '<p><button class="btn btn-red" id="btnInstallNow" type="button" style="width:100%">' + installTx("Pasang Sekarang", "Install Now") + '</button></p>';
+      html += '<p style="text-align:left"><b>' + installTx("Di HP Android (Chrome):", "On Android (Chrome):") + '</b><br>' +
+        installTx("1. Ketuk tombol titik tiga di kanan atas Chrome.<br>2. Pilih \u201cPasang aplikasi\u201d atau \u201cTambahkan ke layar utama\u201d.<br>3. Ketuk \u201cPasang\u201d, ikon SalmanPDF muncul di layar HP.", "1. Tap the three-dot button at the top right of Chrome.<br>2. Choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.<br>3. Tap \u201cInstall\u201d, the SalmanPDF icon appears on your phone screen.") + '</p>';
+      html += '<p style="text-align:left"><b>' + installTx("Di iPhone (Safari):", "On iPhone (Safari):") + '</b><br>' +
+        installTx("1. Ketuk tombol Bagikan (kotak dengan panah ke atas).<br>2. Gulir ke bawah, pilih \u201cTambahkan ke Layar Utama\u201d.<br>3. Ketuk \u201cTambah\u201d, ikon SalmanPDF muncul di layar HP.", "1. Tap the Share button (box with an arrow pointing up).<br>2. Scroll down and choose \u201cAdd to Home Screen\u201d.<br>3. Tap \u201cAdd\u201d, the SalmanPDF icon appears on your phone screen.") + '</p>';
+      html += '<p style="text-align:left"><b>' + installTx("Di laptop atau komputer (Chrome/Edge):", "On a laptop or computer (Chrome/Edge):") + '</b><br>' +
+        installTx("Klik ikon pasang di ujung kanan kolom alamat, atau menu titik tiga lalu \u201cPasang SalmanPDF\u201d.", "Click the install icon at the right end of the address bar, or the three-dot menu then \u201cInstall SalmanPDF\u201d.") + '</p>';
+      html += '<p>' + installTx("Tidak mau pasang juga tidak apa-apa, versi web di salmanpdf.com tetap bisa dipakai seperti biasa.", "Prefer not to install? No problem, the web version at salmanpdf.com works just the same.") + '</p>';
+    }
+    body.innerHTML = html;
+    var now = document.getElementById("btnInstallNow");
+    if (now) now.addEventListener("click", function(){
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; closeInstall(); });
+    });
+  }
+  function openInstall(){ renderInstall(); installModal.classList.add("open"); document.body.style.overflow = "hidden"; var c = document.getElementById("btnInstallClose"); if (c) c.focus(); }
+  function closeInstall(){ installModal.classList.remove("open"); document.body.style.overflow = ""; if (btn) btn.focus(); }
+  if (btn) btn.addEventListener("click", openInstall);
+  var btnInstallClose = document.getElementById("btnInstallClose");
+  if (btnInstallClose) btnInstallClose.addEventListener("click", closeInstall);
+  if (installModal) installModal.addEventListener("click", function(e){ if (e.target === installModal) closeInstall(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && installModal && installModal.classList.contains("open")) closeInstall(); });
   window.addEventListener("appinstalled", function(){
-    if (btn) btn.hidden = true;
     try {
       if (window.goatcounter && window.goatcounter.count) {
         window.goatcounter.count({ path: "install-salmanpdf", title: "Install SalmanPDF", event: true });
